@@ -768,6 +768,9 @@ function render(){
       +' · קבוצה '+groupForWeek(state.weekStart)+'</span>'
       +'<button class="icon-btn" data-act="weekNext" aria-label="שבוע הבא">‹</button>'
       +'<button class="btn small" data-act="weekToday">השבוע</button></div>';
+  if(!state.previewAsSoldier)
+    html+='<button class="btn small danger" style="white-space:nowrap" data-act="leaveUnit" '
+      +'aria-label="יציאה מהחשבון במכשיר זה">יציאה מהחשבון</button>';
   html+='</div></header>';
   html+='<main class="wrap">';
   if(state.previewAsSoldier){
@@ -1789,7 +1792,7 @@ function settingsHtml(){
        +'<button class="btn" data-act="regenCode">יצירת קוד בסיס אקראי</button></div>')
     +'<div class="divider">מכשיר זה</div>'
     +'<div class="toolbar"><button class="btn small" data-act="lockCommander">נעילת מסך מפקד</button>'
-    +'<button class="btn small danger" data-act="leaveUnit">יציאה מהיחידה במכשיר זה</button></div>'
+    +'<button class="btn small danger" data-act="leaveUnit">יציאה מהחשבון במכשיר זה</button></div>'
     +(state.localOnly?'<p class="sub">מצב מקומי: הנתונים נשמרים רק במכשיר הזה. '
       +'לסנכרון עם החיילים צא מהיחידה וצור יחידה חדשה עם חיבור לאינטרנט.</p>':'')
     +'</div>';
@@ -2206,8 +2209,19 @@ function handleAction(b){
     render();toast("השבוע בבסיס: קבוצה "+state.anchorGroup);
   }
   else if(act==="leaveUnit"){
-    confirmSheet("יציאה מהיחידה","המכשיר יתנתק מהיחידה. הנתונים בענן לא יימחקו.",
-      "יציאה","leaveUnitYes");
+    var leaveMsg;
+    if(state.localOnly)
+      leaveMsg="היחידה במצב מקומי בלבד — הנתונים שמורים רק במכשיר הזה. "
+        +"יציאה מהחשבון תמחק אותם מהמכשיר ולא ניתן יהיה לשחזר אותם. להמשיך?";
+    else if(state.commander)
+      leaveMsg="תצא מחשבון המפקד במכשיר הזה. כדי להיכנס שוב תצטרך את קוד הבסיס "
+        +"ואת סיסמת המפקד. הנתונים בענן לא יימחקו.";
+    else if(state.memberStatus==="approved")
+      leaveMsg="תצא מהחשבון במכשיר הזה. כדי להיכנס שוב תצטרך שם פרטי, שם משפחה, "
+        +"קוד בסיס ואישור מפקד מחדש. הנתונים בענן לא יימחקו.";
+    else
+      leaveMsg="המכשיר יתנתק מהיחידה. הנתונים בענן לא יימחקו.";
+    confirmSheet("יציאה מהחשבון",leaveMsg,"יציאה מהחשבון","leaveUnitYes");
   }
   else if(act==="leaveUnitYes"){
     unsubs.forEach(function(u){try{u();}catch(e){}});unsubs=[];
@@ -2217,7 +2231,7 @@ function handleAction(b){
     state.members=[];state.memberId="";state.memberStatus="";state.memberName="";
     state.previewAsSoldier=false;state.previewSoldierId="";state.settings=null;state.entryMode="soldier";
     try{localStorage.removeItem(LS_KEY);}catch(e){}
-    closeSheet();render();
+    closeSheet();render();toast("יצאת מהחשבון");
   }
 }
 function bindMain(){
