@@ -387,24 +387,52 @@ function ensureFirebase(){
   }catch(e){fbDb=null;}
   return fbDb;
 }
-function unitRef(){return fbDb.collection("shiftUnits").doc(state.unitCode);}
+/* מבנה הנתונים ב-Firestore (פרויקט our-app-c520d):
+   units/{קוד בסיס} — מסמך היחידה (שם, סיסמת מפקד מגובבת, הגדרות)
+   units/{קוד}/soldiers|constraints|schedules|members/{id} — תת-אוספים
+   חוקי האבטחה מתירים get/create/update/delete למסמך יחידה כשהקוד באורך 6+
+   וקריאה/כתיבה לתת-האוספים; רשימת אוסף units עצמה חסומה, לכן תמיד
+   ניגשים ליחידה ב-get לפי קוד, לעולם לא בשאילתת list על units. */
+function unitRefFor(code){return fbDb.collection("units").doc(code);}
+function unitRef(){return unitRefFor(state.unitCode);}
+function unitMeta(){
+  return {name:state.unitName,commanderHash:state.commanderHash,
+    anchorWeek:state.anchorWeek,anchorGroup:state.anchorGroup,settings:state.settings};
+}
+function connError(e){
+  if(e&&e.code==="permission-denied")
+    return "השרת חסם את הגישה (הרשאות Firebase) — זה לא האינטרנט שלך. נסה שוב, ואם זה חוזר פנה למפקד";
+  if(e&&(e.code==="unavailable"||e.code==="deadline-exceeded"))
+    return "אין חיבור לשרת כרגע — בדוק אינטרנט ונסה שוב";
+  return "החיבור לשרת נכשל — נסה שוב בעוד רגע";
+}
 function startSync(){
   unsubs.forEach(function(u){try{u();}catch(e){}});unsubs=[];
   if(state.localOnly||!state.unitCode){state.sync="off";return;}
   if(!ensureFirebase()){state.sync="error";render();return;}
   state.sync="connecting";
   unsubs.push(unitRef().onSnapshot(function(snap){
-    state.sync="on";
-    if(snap.exists){
-      var d=snap.data()||{};
-      state.unitName=d.name||state.unitName;
-      state.commanderHash=d.commanderHash||state.commanderHash;
-      state.anchorWeek=d.anchorWeek||state.anchorWeek;
-      state.anchorGroup=d.anchorGroup||state.anchorGroup;
-      if(d.settings){state.settings=mergeSettings(d.settings);applySettings();}
-      saveLocal();
+    var d=snap.exists?(snap.data()||{}):null;
+    if(!d||d.invalid){
+      /* יחידה שנוצרה מקומית כשהסנכרון נכשל — יוצרים אותה בענן מהמצב המקומי */
+      if(!d&&state.commander&&state.unitCode.length>=6){
+        state.sync="connecting";
+        unitRef().set(unitMeta()).then(function(){
+          state.soldiers.forEach(function(x){cloudSet("soldiers",x.id,x);});
+          Object.keys(state.constraints||{}).forEach(function(k){cloudSet("constraints",k,state.constraints[k]);});
+          Object.keys(state.schedules||{}).forEach(function(k){cloudSet("schedules",k,state.schedules[k]);});
+          state.members.forEach(function(x){cloudSet("members",x.id,x);});
+        }).catch(function(){state.sync="error";render();});
+      }else state.sync="error";
+      render();return;
     }
-    render();
+    state.sync="on";
+    state.unitName=d.name||state.unitName;
+    state.commanderHash=d.commanderHash||state.commanderHash;
+    state.anchorWeek=d.anchorWeek||state.anchorWeek;
+    state.anchorGroup=d.anchorGroup||state.anchorGroup;
+    if(d.settings){state.settings=mergeSettings(d.settings);applySettings();}
+    saveLocal();render();
   },function(){state.sync="error";render();}));
   if(state.memberId){
     unsubs.push(unitRef().collection("members").doc(state.memberId).onSnapshot(function(snap){
@@ -417,7 +445,8 @@ function startSync(){
         if(d.soldierId) state.myId=d.soldierId;
       }else state.memberStatus="";
       saveLocal();
-      if(prev!==state.memberStatus&&hasAccess()){if(!state.commander)state.tab="myshifts";startSync();} else render();
+      if(prev!==state.memberStatus&&hasAccess()){if(!state.commander)state.tab="myshifts";startSync();}
+      else render();
     },function(){state.sync="error";render();}));
   }
   if(!hasAccess()) return;
@@ -448,8 +477,8 @@ function cloudSet(coll,id,data){
   if(coll==="soldiers"||coll==="members") normalizeNameFields(data);
   saveLocal();
   if(state.localOnly||!ensureFirebase()) return Promise.resolve();
-  return unitRef().collection(coll).doc(id).set(data).catch(function(){
-    toast("השמירה בענן נכשלה — נשמר במכשיר וינסה שוב בחיבור הבא");
+  return unitRef().collection(coll).doc(id).set(data).catch(function(e){
+    toast("השמירה בענן נכשלה — נשמר במכשיר. "+connError(e));
   });
 }
 function cloudDelete(coll,id){
@@ -713,7 +742,7 @@ function saveSchedule(weekKey,sched){
 function syncBadge(){
   if(state.localOnly) return '<span class="sync-dot err"></span> מצב מקומי';
   if(state.sync==="on") return '<span class="sync-dot on"></span> מסונכרן';
-  if(state.sync==="error") return '<span class="sync-dot err"></span> אין חיבור';
+  if(state.sync==="error") return '<span class="sync-dot err"></span> אין סנכרון';
   return '<span class="sync-dot"></span> מתחבר…';
 }
 function render(){
@@ -853,8 +882,8 @@ function createUnit(localOnly){
     saveLocal();
     if(!localOnly&&ensureFirebase()){
       unitRef().set({name:name,commanderHash:hash,anchorWeek:state.anchorWeek,
-        anchorGroup:state.anchorGroup,settings:state.settings,createdAt:Date.now()}).catch(function(){
-        toast("נוצר במכשיר — הסנכרון יתחיל כשיהיה חיבור");
+        anchorGroup:state.anchorGroup,settings:state.settings,createdAt:Date.now()}).catch(function(e){
+        toast("היחידה נוצרה במכשיר, אבל הסנכרון נכשל. "+connError(e));
       });
     }
     startSync();render();
@@ -865,8 +894,8 @@ function createUnit(localOnly){
   });
 }
 function fetchUnit(code){
-  if(!ensureFirebase()){toast("אין חיבור כרגע — נסה שוב כשיהיה אינטרנט");return null;}
-  return fbDb.collection("shiftUnits").doc(code).get();
+  if(!ensureFirebase()){toast("רכיב החיבור לשרת לא נטען — בדוק אינטרנט ורענן את הדף");return null;}
+  return unitRefFor(code).get();
 }
 function adoptUnit(code,d){
   state.unitCode=code;state.unitName=d.name||"";state.commanderHash=d.commanderHash||"";
@@ -882,11 +911,11 @@ function soldierJoin(){
   var code=(document.getElementById("joinCode").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(!firstName){toast("הזן שם פרטי");return;}
   if(!lastName){toast("הזן שם משפחה");return;}
-  if(code.length<4){toast("הזן קוד בסיס תקין");return;}
+  if(code.length<6){toast("הזן קוד בסיס תקין (לפחות 6 תווים)");return;}
   var req=fetchUnit(code); if(!req) return;
   toast("מתחבר לבסיס…");
   req.then(function(snap){
-    if(!snap.exists){toast("קוד הבסיס לא נמצא — בדוק את הקוד ונסה שוב");return;}
+    if(!snap.exists||(snap.data()||{}).invalid){toast("קוד הבסיס לא נמצא — בדוק את הקוד ונסה שוב");return;}
     adoptUnit(code,snap.data()||{});
     state.commander=false;state.myId="";state.consSoldierId="";state.consDraft=null;
     var id=uid();
@@ -900,17 +929,17 @@ function soldierJoin(){
       startSync();render();
       toast("הבקשה נשלחה — ממתין לאישור המפקד");
     });
-  }).catch(function(){toast("החיבור נכשל — בדוק אינטרנט ונסה שוב");});
+  }).catch(function(e){toast(connError(e));});
 }
 function commanderJoin(){
   var code=(document.getElementById("cmdJoinCode").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
   var pass=document.getElementById("cmdJoinPass").value||"";
-  if(code.length<4){toast("הזן קוד בסיס תקין");return;}
+  if(code.length<6){toast("הזן קוד בסיס תקין (לפחות 6 תווים)");return;}
   if(!pass){toast("הזן סיסמת מפקד");return;}
   var req=fetchUnit(code); if(!req) return;
   toast("מתחבר לבסיס…");
   req.then(function(snap){
-    if(!snap.exists){toast("קוד הבסיס לא נמצא — בדוק את הקוד ונסה שוב");return;}
+    if(!snap.exists||(snap.data()||{}).invalid){toast("קוד הבסיס לא נמצא — בדוק את הקוד ונסה שוב");return;}
     var d=snap.data()||{};
     return sha256(code+":"+pass).then(function(hash){
       if(hash!==d.commanderHash){toast("סיסמת מפקד שגויה");return;}
@@ -918,7 +947,7 @@ function commanderJoin(){
       state.commander=true;state.memberId="";state.memberStatus="";state.memberName="";state.tab="schedule";
       saveLocal();startSync();render();toast("שלום המפקד");
     });
-  }).catch(function(){toast("החיבור נכשל — בדוק אינטרנט ונסה שוב");});
+  }).catch(function(e){toast(connError(e));});
 }
 function joinUnit(){soldierJoin();}
 
@@ -1408,7 +1437,7 @@ function registerMember(){
   if(!lastName){toast("הזן שם משפחה");return;}
   if(code!==state.unitCode){toast("קוד הבסיס שגוי — בדוק את הקוד שקיבלת מהמפקד");return;}
   if(state.localOnly){toast("במצב מקומי אין רישום חיילים");return;}
-  if(!ensureFirebase()){toast("אין חיבור כרגע — נסה שוב כשיהיה אינטרנט");return;}
+  if(!ensureFirebase()){toast("רכיב החיבור לשרת לא נטען — בדוק אינטרנט ורענן את הדף");return;}
   var id=uid();
   var data={firstName:firstName,lastName:lastName,name:firstName+" "+lastName,
     role:"guard",service:"regular",group:"A",status:"pending",
@@ -1417,7 +1446,7 @@ function registerMember(){
   state.memberName=firstName+" "+lastName;saveLocal();
   unitRef().collection("members").doc(id).set(data).then(function(){
     startSync();render();toast("הבקשה נשלחה למפקד");
-  }).catch(function(){toast("השליחה נכשלה — בדוק חיבור ונסה שוב");});
+  }).catch(function(e){toast("השליחה נכשלה. "+connError(e));});
 }
 function membersHtml(){
   if(state.localOnly) return "";
@@ -1903,7 +1932,7 @@ function applyImport(){
   syncColl("schedules",mapItems(state.schedules));
   if(Array.isArray(data.members)) syncColl("members",state.members);
   Promise.all(jobs).then(function(){toast("הגיבוי יובא וסונכרן ✓");render();})
-    .catch(function(){toast("הייבוא נשמר במכשיר, הסנכרון נכשל — בדוק חיבור");});
+    .catch(function(e){toast("הייבוא נשמר במכשיר, הסנכרון נכשל. "+connError(e));});
 }
 function regenCode(custom){
   var pass=(document.getElementById("regenPass")||{}).value||"";
@@ -1912,10 +1941,10 @@ function regenCode(custom){
   if(custom){
     target=(document.getElementById("customBaseCode").value||"")
       .trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
-    if(target.length<4||target.length>12){
-      toast("קוד בסיס: 4–12 אותיות באנגלית או ספרות");return;}
+    if(target.length<6||target.length>12){
+      toast("קוד בסיס: 6–12 אותיות באנגלית או ספרות");return;}
     if(target===state.unitCode){toast("זה כבר קוד הבסיס הנוכחי");return;}
-    if(!ensureFirebase()){toast("אין חיבור כרגע — נסה שוב כשיהיה אינטרנט");return;}
+    if(!ensureFirebase()){toast("רכיב החיבור לשרת לא נטען — בדוק אינטרנט ורענן את הדף");return;}
   }
   sha256(state.unitCode+":"+pass).then(function(hash){
     if(hash!==state.commanderHash){toast("סיסמת מפקד שגויה");return;}
@@ -1929,22 +1958,22 @@ function regenCode(custom){
         "החלפת קוד הבסיס","regenCodeYes");
     };
     if(!target){confirmIt();return;}
-    return fbDb.collection("shiftUnits").doc(target).get().then(function(snap){
-      if(snap.exists){toast("קוד הבסיס הזה כבר תפוס — בחר קוד אחר");return;}
+    return unitRefFor(target).get().then(function(snap){
+      if(snap.exists&&!(snap.data()||{}).invalid){toast("קוד הבסיס הזה כבר תפוס — בחר קוד אחר");return;}
       confirmIt();
     });
-  }).catch(function(){toast("הבדיקה נכשלה — בדוק חיבור ונסה שוב");});
+  }).catch(function(e){toast("הבדיקה נכשלה. "+connError(e));});
 }
 function regenCodeYes(){
   var pass=state._regenPass; if(!pass||!ensureFirebase()) return;
   var oldCode=state.unitCode,newCode=state._regenTarget||genCode();
-  var oldRef=fbDb.collection("shiftUnits").doc(oldCode);
-  var newRef=fbDb.collection("shiftUnits").doc(newCode);
+  var oldRef=unitRefFor(oldCode);
+  var newRef=unitRefFor(newCode);
   var colls=["soldiers","constraints","schedules","members"];
   toast("מעביר נתונים לקוד הבסיס החדש…");
   var checkTaken=state._regenTarget
     ?newRef.get().then(function(snap){
-        if(snap.exists) throw new Error("taken");})
+        if(snap.exists&&!(snap.data()||{}).invalid) throw new Error("taken");})
     :Promise.resolve();
   checkTaken.then(function(){
     return sha256(newCode+":"+pass);
@@ -1964,10 +1993,13 @@ function regenCodeYes(){
         return oldRef.collection(c).get().then(function(snap){
           var ps=[]; snap.forEach(function(doc){ps.push(doc.ref.delete());});
           return Promise.all(ps);
-        });
+        }).catch(function(){});
       }));
-    }).then(function(){return oldRef.delete();})
-    .then(function(){
+    }).then(function(){
+      return oldRef.delete().catch(function(){
+        return oldRef.update({invalid:true,commanderHash:"",name:""}).catch(function(){});
+      });
+    }).then(function(){
       state.unitCode=newCode;state.commanderHash=newHash;
       state._regenPass="";state._regenTarget="";
       saveLocal();startSync();render();
@@ -1980,7 +2012,7 @@ function regenCodeYes(){
   }).catch(function(e){
     toast(e&&e.message==="taken"
       ?"קוד הבסיס הזה כבר תפוס — בחר קוד אחר"
-      :"החלפת קוד הבסיס נכשלה — בדוק חיבור ונסה שוב");
+      :"החלפת קוד הבסיס נכשלה. "+connError(e));
   });
 }
 
