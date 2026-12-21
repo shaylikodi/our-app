@@ -544,10 +544,16 @@ function normalizeNameFields(p){
   p.name=fullNameOf(p);
   return p;
 }
+/* מפתח שם להשוואה: בלי רווחים כפולים, גרשיים/מירכאות או הבדלי אותיות גדולות,
+   כדי ש״כהן״ ו״כהן ״ או שם עם ״ יזוהו כאותו חייל */
+function memberNameKey(firstName,lastName){
+  return (cleanNamePart(firstName)+"|"+cleanNamePart(lastName))
+    .toLowerCase().replace(/["'׳״`]/g,"");
+}
 function samePersonName(p,firstName,lastName){
   var parts=namePartsOf(p);
-  return parts.firstName.toLowerCase()===cleanNamePart(firstName).toLowerCase()
-      &&parts.lastName.toLowerCase()===cleanNamePart(lastName).toLowerCase();
+  return memberNameKey(parts.firstName,parts.lastName)
+      ===memberNameKey(firstName,lastName);
 }
 /* מוצא רשומת חייל קיימת לאותו שם, כדי לחבר כניסה לרשומה במקום ליצור כפילות.
    רשומה ישנה עם שם פרטי בלבד תתאים רק אם היא היחידה עם אותו שם פרטי. */
@@ -835,7 +841,8 @@ function setupHtml(){
   if(mode==="soldier"){
     html+='<div class="card"><h2>כניסת חייל</h2>'
       +'<p class="sub">הזן שם פרטי, שם משפחה וקוד בסיס שקיבלת מהמפקד. בכניסה הראשונה המפקד יאשר אותך, '
-      +'ומאז המערכת תזכור אותך במכשיר הזה ותיכנס ישר בלי אישור נוסף. '
+      +'ומאז תיכנס ישר בלי אישור נוסף — גם אם יצאת מהחשבון או עברת למסך המפקד וחזרת, '
+      +'כל עוד תזין את אותו שם בדיוק. '
       +'אם המפקד כבר הוסיף אותך לרשימת החיילים, האישור יחבר אותך לרשומה הקיימת שלך.</p>'
       +'<div class="row">'
       +'<label class="f"><span>שם פרטי</span>'
@@ -908,6 +915,83 @@ function adoptUnit(code,d){
   state.soldiers=[];state.constraints={};state.schedules={};state.members=[];
   state.memberName="";state.previewAsSoldier=false;
 }
+/* מזהה בקשת כניסה קבוע לפי יחידה+שם, כדי שכניסה חוזרת של אותו חייל
+   תמצא את הבקשה/האישור הקיימים במקום ליצור בקשה חדשה בכל פעם */
+function deterministicMemberId(firstName,lastName){
+  return sha256(state.unitCode+":"+memberNameKey(firstName,lastName))
+    .then(function(h){return "m"+h.slice(0,40);});
+}
+function enterAsMember(m){
+  normalizeNameFields(m);
+  state.commander=false;state.previewAsSoldier=false;
+  state.memberId=m.id;state.memberStatus=m.status||"pending";
+  state.memberName=fullNameOf(m);
+  state.myId=m.soldierId||"";
+  state.consSoldierId="";state.consDraft=null;
+  if(state.memberStatus==="approved") state.tab="myshifts";
+  saveLocal();startSync();render();
+  if(state.memberStatus==="approved")
+    toast("שלום "+state.memberName+" — כבר אושרת, נכנסת ישר");
+  else if(state.memberStatus==="blocked")
+    toast("הגישה של "+state.memberName+" חסומה — פנה למפקד");
+  else
+    toast("הבקשה שלך כבר ממתינה לאישור המפקד");
+}
+function createPendingMember(firstName,lastName){
+  return deterministicMemberId(firstName,lastName).then(function(id){
+    var data={id:id,firstName:firstName,lastName:lastName,
+      name:firstName+" "+lastName,role:"guard",service:"regular",group:"A",
+      status:"pending",soldierId:"",requestedAt:Date.now()};
+    return unitRef().collection("members").doc(id).set(data).then(function(){
+      state.commander=false;state.previewAsSoldier=false;
+      state.memberId=id;state.memberStatus="pending";
+      state.memberName=data.name;state.myId="";
+      state.consSoldierId="";state.consDraft=null;
+      saveLocal();startSync();render();
+      toast("הבקשה נשלחה — ממתין לאישור המפקד");
+    });
+  }).catch(function(e){toast("השליחה נכשלה. "+connError(e));});
+}
+/* כניסת חייל: קודם בודקים בענן אם לאותו שם כבר יש אישור/בקשה ממתינה
+   (למשל אחרי יציאה מהחשבון או מעבר למסך המפקד וחזרה) ומשתמשים בהם,
+   ורק אם אין שום רשומה לאותו שם יוצרים בקשת אישור חדשה. */
+function submitSoldierEntry(firstName,lastName){
+  if(!ensureFirebase()){toast("רכיב החיבור לשרת לא נטען — בדוק אינטרנט ורענן את הדף");return;}
+  toast("מתחבר לבסיס…");
+  unitRef().collection("members").get().then(function(snap){
+    var same=[];
+    snap.forEach(function(doc){
+      var d=doc.data()||{};d.id=doc.id;normalizeNameFields(d);
+      if(samePersonName(d,firstName,lastName)) same.push(d);
+    });
+    if(!same.length) return createPendingMember(firstName,lastName);
+    same.sort(function(a,b){return (a.requestedAt||0)-(b.requestedAt||0);});
+    var approved=same.filter(function(m){return m.status==="approved";})[0];
+    var pending=same.filter(function(m){return m.status==="pending";})[0];
+    var chosen=approved||pending||same[0];
+    if(approved){
+      /* בקשות ממתינות כפולות של אותו שם (שנוצרו בכניסה חוזרת לפני התיקון)
+         נסגרות כמאושרות לאותה רשומה, כדי שלא יישארו בתור האישורים */
+      same.forEach(function(m){
+        if(m.id!==approved.id&&m.status==="pending"){
+          m.status="approved";m.soldierId=approved.soldierId||m.soldierId||"";
+          m.approvedAt=Date.now();
+          unitRef().collection("members").doc(m.id).set(m).catch(function(){});
+        }
+      });
+    }
+    enterAsMember(chosen);
+  },function(){
+    /* אם רשימת הבקשות חסומה לקריאה, נופלים למסמך הקבוע של אותו שם */
+    deterministicMemberId(firstName,lastName).then(function(id){
+      return unitRef().collection("members").doc(id).get().then(function(snap){
+        if(snap.exists){
+          var d=snap.data()||{};d.id=snap.id;enterAsMember(d);
+        }else return createPendingMember(firstName,lastName);
+      });
+    }).catch(function(e){toast(connError(e));});
+  });
+}
 function soldierJoin(){
   var firstName=cleanNamePart(document.getElementById("regFirstName").value);
   var lastName=cleanNamePart(document.getElementById("regLastName").value);
@@ -920,18 +1004,7 @@ function soldierJoin(){
   req.then(function(snap){
     if(!snap.exists||(snap.data()||{}).invalid){toast("קוד הבסיס לא נמצא — בדוק את הקוד ונסה שוב");return;}
     adoptUnit(code,snap.data()||{});
-    state.commander=false;state.myId="";state.consSoldierId="";state.consDraft=null;
-    var id=uid();
-    state.memberId=id;state.memberStatus="pending";
-    state.memberName=firstName+" "+lastName;saveLocal();
-    return unitRef().collection("members").doc(id).set({
-      firstName:firstName,lastName:lastName,name:firstName+" "+lastName,
-      role:"guard",service:"regular",group:"A",status:"pending",
-      soldierId:"",requestedAt:Date.now()
-    }).then(function(){
-      startSync();render();
-      toast("הבקשה נשלחה — ממתין לאישור המפקד");
-    });
+    submitSoldierEntry(firstName,lastName);
   }).catch(function(e){toast(connError(e));});
 }
 function commanderJoin(){
@@ -1414,7 +1487,8 @@ function gateHtml(){
   return head
     +'<div class="card"><h2>כניסת חייל — בקשת אישור</h2>'
     +'<p class="sub">הזן שם פרטי, שם משפחה וקוד בסיס, ושלח בקשת כניסה. '
-    +'אחרי אישור המפקד תוכל להזין אילוצים ולראות את הסידור, והמכשיר יזכור אותך.</p>'
+    +'אם כבר אושרת בעבר עם אותו שם, תיכנס ישר בלי אישור נוסף. '
+    +'אחרי אישור המפקד תוכל להזין אילוצים ולראות את הסידור.</p>'
     +'<div class="row">'
     +'<label class="f"><span>שם פרטי</span>'
     +'<input type="text" id="regFirstName" placeholder="השם הפרטי שלך" autocomplete="given-name"></label>'
@@ -1440,16 +1514,7 @@ function registerMember(){
   if(!lastName){toast("הזן שם משפחה");return;}
   if(code!==state.unitCode){toast("קוד הבסיס שגוי — בדוק את הקוד שקיבלת מהמפקד");return;}
   if(state.localOnly){toast("במצב מקומי אין רישום חיילים");return;}
-  if(!ensureFirebase()){toast("רכיב החיבור לשרת לא נטען — בדוק אינטרנט ורענן את הדף");return;}
-  var id=uid();
-  var data={firstName:firstName,lastName:lastName,name:firstName+" "+lastName,
-    role:"guard",service:"regular",group:"A",status:"pending",
-    soldierId:"",requestedAt:Date.now()};
-  state.memberId=id;state.memberStatus="pending";
-  state.memberName=firstName+" "+lastName;saveLocal();
-  unitRef().collection("members").doc(id).set(data).then(function(){
-    startSync();render();toast("הבקשה נשלחה למפקד");
-  }).catch(function(e){toast("השליחה נכשלה. "+connError(e));});
+  submitSoldierEntry(firstName,lastName);
 }
 function membersHtml(){
   if(state.localOnly) return "";
@@ -1457,7 +1522,7 @@ function membersHtml(){
   var others=state.members.filter(function(m){return m.status!=="pending";});
   var html='<div class="card"><h2>אישורי כניסה</h2>'
     +'<p class="sub">חייל נכנס עם שם פרטי, שם משפחה וקוד בסיס, וממתין כאן לאישורך בכניסה הראשונה. '
-    +'אחרי האישור המכשיר שלו זוכר אותו והוא נכנס ישר. '
+    +'אחרי האישור הוא נכנס ישר עם אותו שם וקוד בסיס — גם אם יצא מהחשבון — בלי בקשת אישור נוספת. '
     +'אם חייל עם אותו שם כבר קיים ברשימה, האישור יחבר את הכניסה לרשומה הקיימת במקום ליצור כפילות. '
     +'רק חייל מאושר יכול להזין אילוצים ולראות את הסידור. '
     +'זהו מנגנון אישור בתוך המערכת בלבד — אינו אישור צבאי רשמי.</p>';
@@ -1537,13 +1602,15 @@ function approveMember(id){
     soldier.active=true;soldier.updatedAt=Date.now();
   }
   cloudSet("soldiers",soldier.id,soldier);
-  m.status="approved";m.soldierId=soldier.id;
+  m.status="approved";m.soldierId=soldier.id;m.approvedAt=Date.now();
   cloudSet("members",id,m);
-  /* בקשות ממתינות נוספות של אותו שם (למשל ממכשיר אחר) מחוברות לאותה רשומה */
+  /* כל הבקשות הנוספות של אותו שם (ממתינות או חסומות, למשל ממכשיר אחר
+     או מכניסה חוזרת) מחוברות לאותה רשומה ומאושרות יחד */
   state.members.forEach(function(other){
-    if(other.id!==id&&other.status==="pending"
+    if(other.id!==id&&other.status!=="approved"
        &&samePersonName(other,m.firstName,m.lastName)){
       other.status="approved";other.soldierId=soldier.id;
+      other.approvedAt=Date.now();
       cloudSet("members",other.id,other);
     }
   });
@@ -1553,8 +1620,18 @@ function approveMember(id){
 function blockMember(id){
   var m=state.members.filter(function(x){return x.id===id;})[0];
   if(!m) return;
-  m.status="blocked";
+  normalizeNameFields(m);
+  m.status="blocked";m.blockedAt=Date.now();
   cloudSet("members",id,m);
+  /* חסימה חלה על כל רשומות הכניסה של אותו שם, כדי שכניסה חוזרת
+     לא תמצא רשומה מאושרת כפולה ותעקוף את החסימה */
+  state.members.forEach(function(other){
+    if(other.id!==id&&other.status!=="blocked"
+       &&samePersonName(other,m.firstName,m.lastName)){
+      other.status="blocked";other.blockedAt=Date.now();
+      cloudSet("members",other.id,other);
+    }
+  });
   if(m.soldierId){
     var s=soldierById(m.soldierId);
     if(s){s.active=false;s.updatedAt=Date.now();cloudSet("soldiers",s.id,s);}
@@ -2217,8 +2294,8 @@ function handleAction(b){
       leaveMsg="תצא מחשבון המפקד במכשיר הזה. כדי להיכנס שוב תצטרך את קוד הבסיס "
         +"ואת סיסמת המפקד. הנתונים בענן לא יימחקו.";
     else if(state.memberStatus==="approved")
-      leaveMsg="תצא מהחשבון במכשיר הזה. כדי להיכנס שוב תצטרך שם פרטי, שם משפחה, "
-        +"קוד בסיס ואישור מפקד מחדש. הנתונים בענן לא יימחקו.";
+      leaveMsg="תצא מהחשבון במכשיר הזה. כדי להיכנס שוב תזין את אותו שם פרטי, שם משפחה "
+        +"וקוד בסיס — ותיכנס ישר בלי אישור מפקד נוסף. הנתונים בענן לא יימחקו.";
     else
       leaveMsg="המכשיר יתנתק מהיחידה. הנתונים בענן לא יימחקו.";
     confirmSheet("יציאה מהחשבון",leaveMsg,"יציאה מהחשבון","leaveUnitYes");
