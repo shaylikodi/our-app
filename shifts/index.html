@@ -1,0 +1,2228 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>סידור משמרות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --bg:#edf0e8; --surface:#ffffff; --surface2:#f4f6f0; --ink:#1d2618; --muted:#5d6a55;
+  --line:#d8ded0; --accent:#47663c; --accent-ink:#ffffff; --amber:#b45309; --danger:#b3261e;
+  --north:#2563eb; --north-bg:#e3ecfd; --south:#be185d; --south-bg:#fbe4ef;
+  --batash:#0f766e; --batash-bg:#dcf2ef; --warn-bg:#fef3c7; --warn-ink:#92400e;
+  --bad-bg:#fee2e2; --bad-ink:#991b1b; --ok-bg:#dcfce7; --ok-ink:#166534;
+  --shadow:0 1px 3px rgba(29,38,24,.12),0 4px 14px rgba(29,38,24,.07);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#11150e; --surface:#1b2117; --surface2:#232b1e; --ink:#e8ede1; --muted:#a7b39c;
+    --line:#333d2c; --accent:#7ba86b; --accent-ink:#10160c; --amber:#f59e0b; --danger:#f87171;
+    --north:#7aa7f8; --north-bg:#1d2c4d; --south:#f48fb8; --south-bg:#472033;
+    --batash:#5ec9bc; --batash-bg:#173b37; --warn-bg:#453408; --warn-ink:#fcd34d;
+    --bad-bg:#4a1714; --bad-ink:#fca5a5; --ok-bg:#14351f; --ok-ink:#86efac;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Heebo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 28px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;background:var(--surface);
+  border-bottom:1px solid var(--line);box-shadow:var(--shadow);
+}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.15rem;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);display:inline-block}
+.unit-chip{font-size:.82rem;color:var(--muted);background:var(--surface2);border:1px solid var(--line);
+  padding:4px 10px;border-radius:999px;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.sync-dot.on{background:#22c55e}.sync-dot.err{background:var(--danger)}
+.spacer{flex:1}
+.week-nav{display:flex;align-items:center;gap:6px}
+.week-nav .wk-label{font-weight:700;font-size:.95rem;min-width:9.5em;text-align:center}
+.icon-btn{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--surface2);
+  border-radius:10px;font-size:1.05rem;line-height:1;padding:6px 10px}
+.icon-btn:hover{border-color:var(--accent)}
+
+/* ---------- buttons / forms ---------- */
+.btn{min-height:44px;padding:9px 16px;border-radius:11px;border:1px solid var(--line);
+  background:var(--surface);font-weight:600;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--danger);border-color:var(--danger);background:transparent}
+.btn.small{min-height:38px;padding:6px 12px;font-size:.9rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=password],select,textarea{
+  min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;
+  background:var(--surface);width:100%}
+textarea{min-height:64px;resize:vertical}
+label.f{display:block;font-size:.88rem;font-weight:600;color:var(--muted);margin-bottom:12px}
+label.f>span{display:block;margin-bottom:5px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 150px}
+.check{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:500;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+
+/* ---------- cards / sections ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:1.08rem}
+.card .sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;
+  padding:2px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:transparent}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:transparent}
+.badge.bad{background:var(--bad-bg);color:var(--bad-ink);border-color:transparent}
+.badge.pub{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.empty{color:var(--muted);text-align:center;padding:26px 12px;font-size:.95rem}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar .spacer{flex:1}
+
+/* ---------- schedule table ---------- */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+table.sched{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;font-size:.92rem}
+table.sched th,table.sched td{border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);
+  padding:7px 8px;text-align:center;vertical-align:middle}
+table.sched thead th{background:var(--surface2);font-weight:700;position:sticky;top:0;z-index:2}
+table.sched thead th .dnum{display:block;font-size:.78rem;color:var(--muted);font-weight:500}
+table.sched th.rowhead,table.sched td.rowhead{position:sticky;inset-inline-start:0;z-index:3;
+  background:var(--surface2);text-align:right;font-weight:700;white-space:nowrap;min-width:118px}
+table.sched thead th.rowhead{z-index:4}
+tr.shift-sep td{background:var(--ink);color:var(--bg);font-weight:800;text-align:right;
+  padding:8px 12px;font-size:.95rem;border-inline-start:none}
+tr.team-north td.cell{background:var(--north-bg)}
+tr.team-south td.cell{background:var(--south-bg)}
+tr.team-batash td.cell{background:var(--batash-bg)}
+td.cell{min-width:96px;height:44px}
+td.cell .nm{font-weight:600}
+td.cell.empty-cell .nm{color:var(--danger);font-weight:700}
+td.cell.clickable{cursor:pointer}
+td.cell.clickable:hover{outline:2px solid var(--accent);outline-offset:-2px}
+td.cell .flag{display:block;font-size:.7rem;font-weight:700;color:var(--warn-ink)}
+.role-tag{font-size:.78rem;color:var(--muted);font-weight:600}
+table.sched thead th.closing{background:var(--warn-bg);color:var(--warn-ink);box-shadow:inset 0 0 0 2px var(--amber)}
+table.sched td.cell.closing{box-shadow:inset 0 0 0 2px var(--amber)}
+.cons-day.closing .dh{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--amber);border-radius:10px;padding:4px 2px}
+.badge.reserve{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--amber)}
+td.cell .flag.manual{color:var(--accent)}
+td.cell .flag.reserve-flag{color:var(--warn-ink)}
+.mode-toggle{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.team-name{font-size:.95rem}
+tr.team-north .team-name{color:var(--north)}
+tr.team-south .team-name{color:var(--south)}
+tr.team-batash .team-name{color:var(--batash)}
+
+/* ---------- constraints grid ---------- */
+.cons-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+.cons-day{display:flex;flex-direction:column;gap:6px}
+.cons-day .dh{text-align:center;font-weight:700;font-size:.88rem}
+.cons-day .dh .dnum{display:block;color:var(--muted);font-size:.76rem;font-weight:500}
+.cons-btn{min-height:52px;border-radius:11px;border:1px solid var(--line);background:var(--surface2);
+  font-size:.82rem;font-weight:600;padding:5px 3px;line-height:1.25}
+.cons-btn .sh{display:block;font-size:.72rem;color:var(--muted);font-weight:500}
+.cons-btn.st1{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--danger)}
+.cons-btn.st2{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--amber)}
+@media (max-width:640px){
+  .cons-grid{grid-template-columns:repeat(4,1fr)}
+  .week-nav .wk-label{min-width:0;font-size:.88rem}
+}
+
+/* ---------- lists ---------- */
+.list-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list-row:last-child{border-bottom:none}
+.list-row .grow{flex:1;min-width:140px}
+.list-row .nm{font-weight:700}
+.list-row .meta{color:var(--muted);font-size:.85rem}
+.inactive{opacity:.5}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.filter-chip{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);font-weight:600;font-size:.9rem}
+.filter-chip.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* ---------- bottom tabs ---------- */
+.tabs{position:fixed;bottom:0;inset-inline:0;z-index:40;background:var(--surface);
+  border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.08);
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+.tabs-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tab-btn{min-height:58px;background:none;border:none;font-weight:700;font-size:.92rem;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px}
+.tab-btn .ic{font-size:1.25rem;line-height:1}
+.tab-btn.sel{color:var(--accent)}
+.tab-btn.sel .ic{transform:translateY(-1px)}
+
+/* ---------- sheet / modal ---------- */
+.sheet-back{position:fixed;inset:0;background:rgba(10,14,8,.55);z-index:60;display:flex;
+  align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:620px;max-height:88dvh;overflow-y:auto;
+  border-radius:18px 18px 0 0;padding:18px 16px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+@media (min-width:700px){.sheet-back{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{margin:0 0 4px;font-size:1.1rem}
+.sheet .sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.cand{display:flex;align-items:center;gap:9px;width:100%;text-align:right;min-height:52px;
+  padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:8px}
+.cand:hover{border-color:var(--accent)}
+.cand:disabled{opacity:.45;cursor:not-allowed}
+.cand .grow{flex:1}
+.cand .nm{font-weight:700}
+.cand .meta{font-size:.82rem;color:var(--muted)}
+.toast{position:fixed;bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  inset-inline:0;display:flex;justify-content:center;z-index:80;pointer-events:none;padding:0 16px}
+.toast span{background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:600;
+  box-shadow:var(--shadow);max-width:520px;text-align:center}
+.setup{max-width:560px;margin:26px auto;padding:0 14px}
+.setup .hero{text-align:center;margin-bottom:18px}
+.setup .hero h1{font-size:1.7rem;margin:0 0 6px}
+.setup .hero p{color:var(--muted);margin:0}
+.code-big{font-size:1.6rem;font-weight:800;letter-spacing:.18em;text-align:center;direction:ltr;
+  background:var(--surface2);border:1px dashed var(--accent);border-radius:12px;padding:12px;margin:10px 0}
+.report-list{margin:8px 0;padding-inline-start:20px;color:var(--muted);font-size:.92rem}
+.report-list li{margin-bottom:3px}
+.my-shift{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.my-shift:last-child{border-bottom:none}
+
+.entry-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.entry-btn{min-height:96px;border:2px solid var(--line);background:var(--surface);border-radius:var(--radius);
+  padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+.entry-btn b{display:block;font-size:1.2rem;margin-bottom:4px}
+.entry-btn span{color:var(--muted);font-size:.88rem;line-height:1.35;display:block}
+.entry-btn.sel{border-color:var(--accent);background:var(--surface2)}
+.preview-banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--warn-bg);
+  color:var(--warn-ink);border:1px solid var(--amber);border-radius:var(--radius);
+  padding:10px 14px;margin-bottom:14px;font-weight:600}
+.preview-banner select{width:auto;min-height:40px;flex:0 1 220px}
+.switch-row{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.switch-row:last-of-type{border-bottom:none}
+.switch-row input{width:26px;height:26px;accent-color:var(--accent);flex:none;margin-top:2px}
+.switch-row b{display:block}
+.switch-row span{color:var(--muted);font-size:.88rem}
+input[type=time],input[type=file]{min-height:44px;padding:9px 12px;border:1px solid var(--line);
+  border-radius:11px;background:var(--surface);width:100%}
+.tab-badge{background:var(--danger);color:#fff;font-size:.68rem;font-weight:800;border-radius:999px;
+  padding:1px 6px;margin-inline-start:4px;vertical-align:2px}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.88rem;margin:16px 0}
+.divider:before,.divider:after{content:"";flex:1;border-top:1px solid var(--line)}
+@media print{
+  .topbar,.tabs,.no-print{display:none!important}
+  body{padding:0;background:#fff}
+  .table-scroll{overflow:visible;box-shadow:none}
+  table.sched{min-width:0;font-size:.78rem}
+  td.cell{min-width:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+<script>
+"use strict";
+/* ================= קבועים ================= */
+var TEAMS = [
+  {id:"north",  name:"יירוט צפוני"},
+  {id:"south",  name:"יירוט דרומי"},
+  {id:"batash", name:"בט״ש", standby:true}
+];
+var SHIFTS = [
+  {id:"m", name:"בוקר", hours:"09:00–21:00"},
+  {id:"n", name:"לילה", hours:"21:00–09:00"}
+];
+var ROLES = [
+  {id:"mk",     name:"מ״כ"},
+  {id:"driver", name:"נהג"},
+  {id:"guard",  name:"מאבטח"}
+];
+var DAYS = ["שני","שלישי","רביעי","חמישי","שישי","שבת","ראשון","שני (יציאה/חילוף)"]; /* שבוע שני עד שני כולל שני הקצוות: 8 ימי שיבוץ, שני הפתיחה עד שני הסגירה (יציאה/חילוף) */
+var NUM_DAYS = 8;
+var TOTAL_CELLS = NUM_DAYS*2*3*3; /* 144 */
+var LS_KEY = "shiftSchedulerV1";
+function teamLabel(team){return team.name+(team.standby?" · כוננות":"");}
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAK6ZlBdXRsCIs8EVEYJcfFaFNPhLFOL3Y",
+  authDomain: "our-app-c520d.firebaseapp.com",
+  projectId: "our-app-c520d",
+  storageBucket: "our-app-c520d.firebasestorage.app",
+  messagingSenderId: "372043162574",
+  appId: "1:372043162574:web:7770daf430609c660a819f"
+};
+
+/* ================= מצב ================= */
+var state = {
+  unitCode:"", unitName:"", commanderHash:"", anchorWeek:"", anchorGroup:"A",
+  soldiers:[], constraints:{}, schedules:{}, members:[], memberId:"", memberStatus:"", memberName:"",
+  sync:"off", localOnly:false, commander:false,
+  tab:"schedule", weekStart:"", myId:"", consSoldierId:"", consDraft:null,
+  roleFilter:"all", serviceFilter:"all", buildMode:"manual", search:"", editSoldierId:"", lastReport:null,
+  settings:null, previewAsSoldier:false, previewSoldierId:"", entryMode:"soldier", pendingImport:null
+};
+function defaultSettings(){
+  return {
+    morningStart:"09:00", morningEnd:"21:00", nightStart:"21:00", nightEnd:"09:00",
+    teamNames:{north:"יירוט צפוני",south:"יירוט דרומי",batash:"בט״ש"},
+    rules:{rotation:true,batashStandby:true,driverAsGuard:true,restAfterNight:true},
+    deadlineOffset:"", deadlineTime:"18:00"
+  };
+}
+function mergeSettings(incoming){
+  var d=defaultSettings(); if(!incoming) return d;
+  ["morningStart","morningEnd","nightStart","nightEnd","deadlineOffset","deadlineTime"].forEach(function(k){
+    if(incoming[k]!==undefined&&incoming[k]!==null) d[k]=incoming[k];
+  });
+  if(incoming.teamNames) ["north","south","batash"].forEach(function(k){
+    if(incoming.teamNames[k]) d.teamNames[k]=incoming.teamNames[k];});
+  if(incoming.rules) Object.keys(d.rules).forEach(function(k){
+    if(incoming.rules[k]!==undefined) d.rules[k]=!!incoming.rules[k];});
+  return d;
+}
+function applySettings(){
+  if(!state.settings) state.settings=defaultSettings();
+  TEAMS[0].name=state.settings.teamNames.north;
+  TEAMS[1].name=state.settings.teamNames.south;
+  TEAMS[2].name=state.settings.teamNames.batash;
+  SHIFTS[0].hours=state.settings.morningStart+"–"+state.settings.morningEnd;
+  SHIFTS[1].hours=state.settings.nightStart+"–"+state.settings.nightEnd;
+}
+function ruleOn(name){
+  return !state.settings||!state.settings.rules||state.settings.rules[name]!==false;
+}
+function isSoldierView(){return state.previewAsSoldier||!state.commander;}
+function effectiveMyId(){return state.previewAsSoldier?state.previewSoldierId:state.myId;}
+function deadlineInfo(weekKey){
+  if(!state.settings||state.settings.deadlineOffset===""||state.settings.deadlineOffset===null
+     ||state.settings.deadlineOffset===undefined) return null;
+  var d=parseKey(weekKey); d.setDate(d.getDate()+Number(state.settings.deadlineOffset));
+  var t=String(state.settings.deadlineTime||"18:00").split(":");
+  d.setHours(Number(t[0])||18,Number(t[1])||0,0,0);
+  var names=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+  return {date:d,passed:Date.now()>d.getTime(),
+    text:"יום "+names[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1)
+      +" בשעה "+(state.settings.deadlineTime||"18:00")};
+}
+var fbDb = null, unsubs = [];
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function uid(){return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function toast(msg){
+  var r=document.getElementById("toastRoot");
+  r.innerHTML='<div class="toast"><span>'+esc(msg)+"</span></div>";
+  setTimeout(function(){r.innerHTML="";},3400);
+}
+
+/* ================= תאריכים / שבועות ================= */
+function pad(n){return (n<10?"0":"")+n;}
+function dateKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function parseKey(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function sundayOf(d){return mondayOf(d);} /* תאימות לאחור: תחילת שבוע = יום שני */
+function addDaysKey(k,n){var d=parseKey(k);d.setDate(d.getDate()+n);return dateKey(d);}
+function fmtDay(k){var d=parseKey(k);return d.getDate()+"/"+(d.getMonth()+1);}
+function weekLabel(k){
+  return "שני "+fmtDay(k)+" – שני "+fmtDay(addDaysKey(k,7));
+}
+function weekRangeText(k){
+  return "שני עד שני כולל שני הקצוות: 8 ימי שיבוץ, מיום שני "+fmtDay(k)+" ועד יום שני "+fmtDay(addDaysKey(k,7))+" (יציאה/חילוף) — כולל בוקר ולילה של שני הסוגר";
+}
+function groupForWeek(weekKey){
+  if(!state.anchorWeek) return "A";
+  var diff=Math.round((parseKey(weekKey)-parseKey(state.anchorWeek))/(7*864e5));
+  var g=state.anchorGroup||"A";
+  return (Math.abs(diff)%2===0)?g:(g==="A"?"B":"A");
+}
+function soldierInWeek(s,weekKey){
+  if(!s.active) return false;
+  if(s.group==="both") return true;
+  return s.group===groupForWeek(weekKey);
+}
+state.weekStart = dateKey(mondayOf(new Date()));
+
+/* ================= אחסון מקומי (מטמון + קוד בסיס) ================= */
+function saveLocal(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify({
+    unitCode:state.unitCode,unitName:state.unitName,commanderHash:state.commanderHash,
+    anchorWeek:state.anchorWeek,anchorGroup:state.anchorGroup,localOnly:state.localOnly,
+    soldiers:state.soldiers,constraints:state.constraints,schedules:state.schedules,
+    myId:state.myId,commander:state.commander,memberId:state.memberId,memberStatus:state.memberStatus,memberName:state.memberName,settings:state.settings
+  }));}catch(e){}
+}
+function loadLocal(){
+  try{
+    var s=JSON.parse(localStorage.getItem(LS_KEY)||"null");
+    if(!s) return;
+    ["unitCode","unitName","commanderHash","anchorWeek","anchorGroup","localOnly",
+     "soldiers","constraints","schedules","myId","commander","memberId","memberStatus","memberName","settings"].forEach(function(k){
+      if(s[k]!==undefined) state[k]=s[k];
+    });
+    if(Array.isArray(state.soldiers)) state.soldiers.forEach(normalizeNameFields);
+  }catch(e){}
+}
+
+function hasAccess(){return state.commander||state.memberStatus==="approved";}
+
+/* ================= Firebase ================= */
+function ensureFirebase(){
+  if(fbDb) return fbDb;
+  if(typeof firebase==="undefined") return null;
+  try{
+    if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    fbDb=firebase.firestore();
+    try{fbDb.enablePersistence().catch(function(){});}catch(e){}
+  }catch(e){fbDb=null;}
+  return fbDb;
+}
+function unitRef(){return fbDb.collection("shiftUnits").doc(state.unitCode);}
+function startSync(){
+  unsubs.forEach(function(u){try{u();}catch(e){}});unsubs=[];
+  if(state.localOnly||!state.unitCode){state.sync="off";return;}
+  if(!ensureFirebase()){state.sync="error";render();return;}
+  state.sync="connecting";
+  unsubs.push(unitRef().onSnapshot(function(snap){
+    state.sync="on";
+    if(snap.exists){
+      var d=snap.data()||{};
+      state.unitName=d.name||state.unitName;
+      state.commanderHash=d.commanderHash||state.commanderHash;
+      state.anchorWeek=d.anchorWeek||state.anchorWeek;
+      state.anchorGroup=d.anchorGroup||state.anchorGroup;
+      if(d.settings){state.settings=mergeSettings(d.settings);applySettings();}
+      saveLocal();
+    }
+    render();
+  },function(){state.sync="error";render();}));
+  if(state.memberId){
+    unsubs.push(unitRef().collection("members").doc(state.memberId).onSnapshot(function(snap){
+      state.sync="on";
+      var prev=state.memberStatus;
+      if(snap.exists){
+        var d=snap.data()||{};
+        state.memberStatus=d.status||"pending";
+        state.memberName=fullNameOf(d);
+        if(d.soldierId) state.myId=d.soldierId;
+      }else state.memberStatus="";
+      saveLocal();
+      if(prev!==state.memberStatus&&hasAccess()){if(!state.commander)state.tab="myshifts";startSync();} else render();
+    },function(){state.sync="error";render();}));
+  }
+  if(!hasAccess()) return;
+  unsubs.push(unitRef().collection("soldiers").onSnapshot(function(snap){
+    state.sync="on";var arr=[];
+    snap.forEach(function(doc){var d=doc.data()||{};d.id=doc.id;normalizeNameFields(d);arr.push(d);});
+    state.soldiers=arr;saveLocal();render();
+  },function(){state.sync="error";render();}));
+  unsubs.push(unitRef().collection("constraints").onSnapshot(function(snap){
+    state.sync="on";var map={};
+    snap.forEach(function(doc){map[doc.id]=doc.data()||{};});
+    state.constraints=map;saveLocal();render();
+  },function(){state.sync="error";render();}));
+  unsubs.push(unitRef().collection("schedules").onSnapshot(function(snap){
+    state.sync="on";var map={};
+    snap.forEach(function(doc){map[doc.id]=doc.data()||{};});
+    state.schedules=map;saveLocal();render();
+  },function(){state.sync="error";render();}));
+  if(state.commander){
+    unsubs.push(unitRef().collection("members").onSnapshot(function(snap){
+      state.sync="on";var arr=[];
+      snap.forEach(function(doc){var d=doc.data()||{};d.id=doc.id;normalizeNameFields(d);arr.push(d);});
+      state.members=arr;render();
+    },function(){state.sync="error";render();}));
+  }
+}
+function cloudSet(coll,id,data){
+  if(coll==="soldiers"||coll==="members") normalizeNameFields(data);
+  saveLocal();
+  if(state.localOnly||!ensureFirebase()) return Promise.resolve();
+  return unitRef().collection(coll).doc(id).set(data).catch(function(){
+    toast("השמירה בענן נכשלה — נשמר במכשיר וינסה שוב בחיבור הבא");
+  });
+}
+function cloudDelete(coll,id){
+  saveLocal();
+  if(state.localOnly||!ensureFirebase()) return Promise.resolve();
+  return unitRef().collection(coll).doc(id).delete().catch(function(){});
+}
+function cloudUnit(data){
+  saveLocal();
+  if(state.localOnly||!ensureFirebase()) return Promise.resolve();
+  return unitRef().set(data,{merge:true}).catch(function(){});
+}
+function sha256(text){
+  if(window.crypto&&crypto.subtle){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){
+        return ("0"+b.toString(16)).slice(-2);}).join("");
+    });
+  }
+  var h=0;for(var i=0;i<text.length;i++){h=(h*31+text.charCodeAt(i))>>>0;}
+  return Promise.resolve("x"+h.toString(16));
+}
+function genCode(){
+  var abc="ABCDEFGHJKMNPQRSTUVWXYZ23456789",out="";
+  if(window.crypto&&crypto.getRandomValues){
+    var buf=new Uint8Array(8);crypto.getRandomValues(buf);
+    for(var i=0;i<8;i++)out+=abc[buf[i]%abc.length];
+  }else{for(var j=0;j<8;j++)out+=abc[Math.floor(Math.random()*abc.length)];}
+  return out;
+}
+
+/* ================= לוגיקת תפקידים ואילוצים ================= */
+function roleName(id){var r=ROLES.filter(function(x){return x.id===id;})[0];return r?r.name:id;}
+function serviceOf(s){return (s&&s.service)==="reserve"?"reserve":"regular";}
+function serviceName(s){return serviceOf(s)==="reserve"?"מילואים":"סדיר";}
+function serviceBadge(s){
+  return serviceOf(s)==="reserve"
+    ?' <span class="badge reserve">מילואים</span>'
+    :' <span class="badge">סדיר</span>';
+}
+/* שם פרטי ושם משפחה נפרדים, עם תאימות לרשומות ישנות שיש בהן רק name מלא */
+function cleanNamePart(v){return String(v==null?"":v).replace(/\s+/g," ").trim();}
+function splitFullName(name){
+  var parts=cleanNamePart(name).split(" ").filter(Boolean);
+  if(!parts.length) return {firstName:"",lastName:""};
+  return {firstName:parts[0],lastName:parts.slice(1).join(" ")};
+}
+function namePartsOf(p){
+  if(!p) return {firstName:"",lastName:""};
+  var f=cleanNamePart(p.firstName),l=cleanNamePart(p.lastName);
+  if(f||l) return {firstName:f,lastName:l};
+  return splitFullName(p.name);
+}
+function fullNameOf(p){
+  if(!p) return "";
+  var parts=namePartsOf(p);
+  return cleanNamePart(parts.firstName+" "+parts.lastName)||cleanNamePart(p.name);
+}
+function normalizeNameFields(p){
+  if(!p) return p;
+  var parts=namePartsOf(p);
+  p.firstName=parts.firstName;p.lastName=parts.lastName;
+  p.name=fullNameOf(p);
+  return p;
+}
+function samePersonName(p,firstName,lastName){
+  var parts=namePartsOf(p);
+  return parts.firstName.toLowerCase()===cleanNamePart(firstName).toLowerCase()
+      &&parts.lastName.toLowerCase()===cleanNamePart(lastName).toLowerCase();
+}
+/* מוצא רשומת חייל קיימת לאותו שם, כדי לחבר כניסה לרשומה במקום ליצור כפילות.
+   רשומה ישנה עם שם פרטי בלבד תתאים רק אם היא היחידה עם אותו שם פרטי. */
+function findSoldierForName(firstName,lastName){
+  var exact=state.soldiers.filter(function(s){
+    return samePersonName(s,firstName,lastName);})[0];
+  if(exact) return exact;
+  var partial=state.soldiers.filter(function(s){
+    var parts=namePartsOf(s);
+    return !parts.lastName
+      &&parts.firstName.toLowerCase()===cleanNamePart(firstName).toLowerCase();
+  });
+  return partial.length===1?partial[0]:null;
+}
+function canFill(s,role){
+  if(role==="mk") return s.role==="mk";
+  if(role==="driver") return s.role==="driver"||(s.role==="mk"&&s.canDrive);
+  if(role==="guard") return s.role==="guard"||(s.role==="driver"&&ruleOn("driverAsGuard"))||(s.role==="mk"&&s.canGuard);
+  return false;
+}
+function isFallback(s,role){
+  return role==="guard"&&(s.role==="driver"||s.role==="mk");
+}
+function soldierById(id){
+  return state.soldiers.filter(function(s){return s.id===id;})[0]||null;
+}
+function consKey(soldierId,weekKey){return soldierId+"|"+weekKey;}
+function constraintVal(soldierId,weekKey,day,shift){
+  var c=state.constraints[consKey(soldierId,weekKey)];
+  if(!c||!c.slots) return 0;
+  return c.slots[day+"|"+shift]||0;
+}
+function slotKey(day,shift,team,role){return day+"|"+shift+"|"+team+"|"+role;}
+function scheduleOf(weekKey){
+  return state.schedules[weekKey]||{assignments:{},published:false};
+}
+function sortedSoldiers(list){
+  var order={mk:0,driver:1,guard:2};
+  return list.slice().sort(function(a,b){
+    var pa=namePartsOf(a),pb=namePartsOf(b);
+    return (order[a.role]-order[b.role])
+      ||pa.lastName.localeCompare(pb.lastName,"he")
+      ||pa.firstName.localeCompare(pb.firstName,"he");
+  });
+}
+
+/* בדיקת מנוחה/כפילות מול שיבוצים קיימים של חייל.
+   מחזיר מערך אזהרות; "hard" = הפרה קשיחה לשיבוץ אוטומטי. */
+function soldierSlots(assignments,soldierId){
+  var out=[];
+  Object.keys(assignments).forEach(function(k){
+    if(assignments[k]!==soldierId) return;
+    var p=k.split("|");
+    out.push({day:+p[0],shift:p[1],team:p[2],role:p[3]});
+  });
+  return out;
+}
+function placementWarnings(assignments,soldierId,day,shift,ignoreKey,team){
+  var warns=[],hard=false;
+  soldierSlots(assignments,soldierId).forEach(function(s){
+    var k=slotKey(s.day,s.shift,s.team,s.role);
+    if(k===ignoreKey) return;
+    if(s.day===day&&s.shift===shift){warns.push("כבר משובץ באותה משמרת");hard=true;return;}
+    if((team==="batash"||s.team==="batash")&&ruleOn("batashStandby")) return;
+    var restHard=ruleOn("restAfterNight");
+    if(s.day===day&&s.shift!==shift){warns.push("משמרת צמודה באותו יום (24 שעות)");if(restHard)hard=true;}
+    else if(shift==="m"&&s.shift==="n"&&s.day===day-1){warns.push("בוקר אחרי לילה — בלי מנוחה");if(restHard)hard=true;}
+    else if(shift==="n"&&s.shift==="m"&&s.day===day+1){warns.push("לילה לפני בוקר למחרת — בלי מנוחה");if(restHard)hard=true;}
+  });
+  return {warns:warns,hard:hard};
+}
+function hasAdjacentShift(assignments,soldierId,day,shift){
+  return soldierSlots(assignments,soldierId).some(function(s){
+    return (s.day===day&&s.shift!==shift)
+      ||(shift==="m"&&s.shift==="n"&&s.day===day-1)
+      ||(shift==="n"&&s.shift==="m"&&s.day===day+1);
+  });
+}
+function effectivePrevShift(soldier,weekKey){
+  var prev=scheduleOf(addDaysKey(weekKey,-14)).assignments||{};
+  var m=0,n=0;
+  Object.keys(prev).forEach(function(k){
+    if(prev[k]!==soldier.id) return;
+    if(k.split("|")[1]==="m") m++; else n++;
+  });
+  if(m+n>0) return m===n?"":(m>n?"m":"n");
+  return soldier.prevShift||"";
+}
+
+/* ================= שיבוץ אוטומטי ================= */
+function driverFixedShifts(pool,weekKey){
+  var drivers=pool.filter(function(s){return s.role==="driver";});
+  if(drivers.length!==2) return {};
+  function cost(s,shift){
+    var c=0;
+    if(ruleOn("rotation")&&effectivePrevShift(s,weekKey)===shift) c+=55;
+    for(var day=0;day<NUM_DAYS;day++){
+      var v=constraintVal(s.id,weekKey,day,shift);
+      if(v===1)c+=200; else if(v===2)c+=26;
+    }
+    return c;
+  }
+  var optA=cost(drivers[0],"m")+cost(drivers[1],"n");
+  var optB=cost(drivers[0],"n")+cost(drivers[1],"m");
+  var map={};
+  if(optA<=optB){map[drivers[0].id]="m";map[drivers[1].id]="n";}
+  else{map[drivers[0].id]="n";map[drivers[1].id]="m";}
+  return map;
+}
+function autoBuild(weekKey,keepExisting){
+  var pool=state.soldiers.filter(function(s){return soldierInWeek(s,weekKey);});
+  var fixedDrivers=driverFixedShifts(pool,weekKey);
+  var existing=keepExisting?JSON.parse(JSON.stringify(scheduleOf(weekKey).assignments||{})):{};
+  var best=null;
+  for(var attempt=0;attempt<90;attempt++){
+    var assignments=JSON.parse(JSON.stringify(existing)),counts={},unfilled=[],preferUsed=0,fallbackUsed=0,rotationUsed=0;
+    pool.forEach(function(s){counts[s.id]={total:0,night:0,morning:0,weekend:0,days:{}};});
+    Object.keys(assignments).forEach(function(k){
+      var sid=assignments[k]; if(!counts[sid])return;
+      var pp=k.split("|"); counts[sid].total++; counts[sid].days[+pp[0]]=1;
+      if(pp[1]==="n")counts[sid].night++; else counts[sid].morning++;
+      if(+pp[0]===4||+pp[0]===5)counts[sid].weekend++;
+    });
+    for(var day=0;day<NUM_DAYS;day++){
+      for(var si=0;si<SHIFTS.length;si++){
+        var shift=SHIFTS[si].id;
+        for(var ri=0;ri<ROLES.length;ri++){
+          var role=ROLES[ri].id;
+          var teams=TEAMS.slice();
+          /* סיבוב צוותים אקראי כדי לא להעדיף צוות קבוע */
+          teams.sort(function(){return Math.random()-.5;});
+          for(var ti=0;ti<teams.length;ti++){
+            var team=teams[ti].id;
+            if(assignments[slotKey(day,shift,team,role)]) continue;
+            var cands=pool.filter(function(s){
+              if(fixedDrivers[s.id]&&fixedDrivers[s.id]!==shift) return false;
+              if(!canFill(s,role)) return false;
+              if(constraintVal(s.id,weekKey,day,shift)===1) return false;
+              if(placementWarnings(assignments,s.id,day,shift,null,team).hard) return false;
+              return true;
+            });
+            if(!cands.length){unfilled.push({day:day,shift:shift,team:team,role:role});continue;}
+            var scored=cands.map(function(s){
+              var c=counts[s.id],score=Math.random()*1.2;
+              score+=c.total*3.2;
+              if(shift==="n") score+=c.night*4.5;
+              if(day===4||day===5) score+=c.weekend*3.5;
+              if((shift==="n"&&c.morning>0)||(shift==="m"&&c.night>0)) score+=90; /* קבוע בוקר או לילה כל השבוע */
+              if(c.days[day-1]) score+=1.6;               /* פיזור ימים */
+              if(constraintVal(s.id,weekKey,day,shift)===2) score+=26;
+              if(ruleOn("rotation")&&effectivePrevShift(s,weekKey)===shift) score+=55;
+              if(team==="batash"&&hasAdjacentShift(assignments,s.id,day,shift)) score+=3;
+              if(isFallback(s,role)) score+=s.role==="driver"?42:18;
+              return {s:s,score:score};
+            }).sort(function(a,b){return a.score-b.score;});
+            var pick=scored[0].s;
+            assignments[slotKey(day,shift,team,role)]=pick.id;
+            var pc=counts[pick.id];
+            pc.total++;pc.days[day]=1;
+            if(shift==="n")pc.night++; else pc.morning++;
+            if(day===4||day===5)pc.weekend++;
+            if(constraintVal(pick.id,weekKey,day,shift)===2)preferUsed++;
+            if(isFallback(pick,role))fallbackUsed++;
+            if(ruleOn("rotation")&&effectivePrevShift(pick,weekKey)===shift)rotationUsed++;
+          }
+        }
+      }
+    }
+    var fairness=0;
+    pool.forEach(function(s){
+      var c=counts[s.id];
+      fairness+=c.total*c.total*.12+c.night*c.night*.2;
+    });
+    var total=unfilled.length*1000+preferUsed*26+fallbackUsed*42+rotationUsed*55+fairness;
+    if(!best||total<best.total){
+      var mixed=pool.filter(function(s){return counts[s.id].morning>0&&counts[s.id].night>0;}).length;
+      best={assignments:assignments,unfilled:unfilled,preferUsed:preferUsed,
+            fallbackUsed:fallbackUsed,rotationUsed:rotationUsed,total:total,poolSize:pool.length,
+            fixedDrivers:fixedDrivers,mixedCount:mixed,keptExisting:!!keepExisting};
+    }
+    if(unfilled.length===0&&preferUsed===0&&fallbackUsed===0&&attempt>25) break;
+  }
+  return best;
+}
+function saveSchedule(weekKey,sched){
+  sched.updatedAt=Date.now();
+  state.schedules[weekKey]=sched;
+  return cloudSet("schedules",weekKey,sched);
+}
+
+/* ================= רינדור כללי ================= */
+function syncBadge(){
+  if(state.localOnly) return '<span class="sync-dot err"></span> מצב מקומי';
+  if(state.sync==="on") return '<span class="sync-dot on"></span> מסונכרן';
+  if(state.sync==="error") return '<span class="sync-dot err"></span> אין חיבור';
+  return '<span class="sync-dot"></span> מתחבר…';
+}
+function render(){
+  var app=document.getElementById("app");
+  applySettings();
+  if(isSoldierView()&&["build","soldiers","settings"].indexOf(state.tab)>=0) state.tab="schedule";
+  if(!isSoldierView()&&state.tab==="myshifts") state.tab="schedule";
+  if(!state.unitCode){app.innerHTML=setupHtml();bindSetup();return;}
+  if(!hasAccess()){app.innerHTML=gateHtml();bindMain();return;}
+  var html="";
+  html+='<header class="topbar no-print"><div class="topbar-in">';
+  html+='<div class="brand"><span class="dot"></span>סידור משמרות</div>';
+  html+='<span class="unit-chip">'+esc(state.unitName||"היחידה")+' · '+syncBadge()+'</span>';
+  if(state.previewAsSoldier) html+='<span class="badge warn">תצוגה כחייל</span>';
+  else if(state.commander) html+='<span class="badge pub">מפקד</span>';
+  else{var me=soldierById(state.myId);
+    html+='<span class="badge ok">חייל'+(me?": "+esc(fullNameOf(me))
+      :(state.memberName?": "+esc(state.memberName):""))+'</span>';}
+  html+='<div class="spacer"></div>';
+  html+='<div class="week-nav">'
+      +'<button class="icon-btn" data-act="weekPrev" aria-label="שבוע קודם">›</button>'
+      +'<span class="wk-label">'+weekLabel(state.weekStart)
+      +' · קבוצה '+groupForWeek(state.weekStart)+'</span>'
+      +'<button class="icon-btn" data-act="weekNext" aria-label="שבוע הבא">‹</button>'
+      +'<button class="btn small" data-act="weekToday">השבוע</button></div>';
+  html+='</div></header>';
+  html+='<main class="wrap">';
+  if(state.previewAsSoldier){
+    var pv=soldierById(state.previewSoldierId);
+    html+='<div class="preview-banner no-print"><span>אתה צופה כחייל'
+      +(pv?": "+esc(fullNameOf(pv)):"")+' — ככה בדיוק החייל רואה את המערכת.</span>'
+      +'<select id="previewSelect" aria-label="בחירת חייל לתצוגה">'
+      +sortedSoldiers(state.soldiers.filter(function(x){return x.active;})).map(function(x){
+          return '<option value="'+x.id+'"'+(state.previewSoldierId===x.id?" selected":"")+'>'
+            +esc(fullNameOf(x))+' ('+roleName(x.role)+')</option>';}).join("")
+      +'</select><div class="spacer"></div>'
+      +'<button class="btn small primary" data-act="exitPreview">חזרה לתצוגת מפקד</button></div>';
+  }
+  if(state.tab==="schedule") html+=scheduleHtml(false);
+  else if(state.tab==="myshifts") html+=myShiftsTabHtml();
+  else if(state.tab==="constraints") html+=constraintsHtml();
+  else if(state.tab==="build") html+=buildHtml();
+  else if(state.tab==="soldiers") html+=soldiersHtml();
+  else if(state.tab==="settings") html+=settingsHtml();
+  html+='</main>';
+  var tabs=isSoldierView()
+    ?[["myshifts","המשמרות שלי"],["constraints","האילוצים שלי"],["schedule","הסידור"]]
+    :[["schedule","סידור"],["constraints","אילוצים"],["build","בנייה"],["soldiers","חיילים"],["settings","הגדרות"]];
+  var pendingCount=state.members.filter(function(m){return m.status==="pending";}).length;
+  html+='<nav class="tabs no-print"><div class="tabs-in" style="grid-template-columns:repeat('
+    +tabs.length+',1fr)">'
+    +tabs.map(function(t){
+        return tabBtn(t[0],t[1],t[0]==="settings"&&pendingCount?pendingCount:0);}).join("")
+    +'</div></nav>';
+  app.innerHTML=html;
+  bindMain();
+}
+var TAB_ICONS={
+  schedule:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  constraints:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.2"/>',
+  build:'<path d="M14.5 6.5a4 4 0 0 1 5.6-3.6l-3 3 1.4 2.8 3-1A4 4 0 0 1 17.9 12L8 21.9a2 2 0 0 1-2.8 0l-2.1-2.1a2 2 0 0 1 0-2.8z"/>',
+  soldiers:'<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.8-3.4 3.2-5 6.2-5s5.4 1.6 6.2 5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.4 15.2c2.4.2 4.1 1.7 4.8 4.3"/>',
+  myshifts:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  settings:'<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>'
+};
+function tabBtn(id,label,badge){
+  return '<button class="tab-btn'+(state.tab===id?" sel":"")+'" data-act="tab" data-tab="'+id+'">'
+    +'<svg class="ic" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    +'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    +TAB_ICONS[id]+'</svg><span>'+label
+    +(badge?'<span class="tab-badge">'+badge+'</span>':'')+'</span></button>';
+}
+
+/* ================= מסך פתיחה / הצטרפות ================= */
+function setupHtml(){
+  var mode=state.entryMode==="commander"?"commander":"soldier";
+  var html='<div class="setup">'
+    +'<div class="hero"><h1>סידור משמרות</h1>'
+    +'<p>'+esc(TEAMS.map(function(t){return t.name;}).join(" · "))
+    +' — משמרות 12/12, שני עד שני כולל שני הסוגר (8 ימים), שבוע בבסיס / שבוע בבית</p></div>'
+    +'<div class="entry-choice" role="group" aria-label="סוג כניסה">'
+    +'<button class="entry-btn'+(mode==="soldier"?" sel":"")+'" data-act="entryMode" data-mode="soldier">'
+    +'<b>כניסת חייל</b><span>שם פרטי, שם משפחה וקוד בסיס — אילוצים, המשמרות שלי והסידור</span></button>'
+    +'<button class="entry-btn'+(mode==="commander"?" sel":"")+'" data-act="entryMode" data-mode="commander">'
+    +'<b>כניסת מפקד</b><span>בניית סידור, ניהול חיילים, אישורים והגדרות</span></button>'
+    +'</div>';
+  if(mode==="soldier"){
+    html+='<div class="card"><h2>כניסת חייל</h2>'
+      +'<p class="sub">הזן שם פרטי, שם משפחה וקוד בסיס שקיבלת מהמפקד. בכניסה הראשונה המפקד יאשר אותך, '
+      +'ומאז המערכת תזכור אותך במכשיר הזה ותיכנס ישר בלי אישור נוסף. '
+      +'אם המפקד כבר הוסיף אותך לרשימת החיילים, האישור יחבר אותך לרשומה הקיימת שלך.</p>'
+      +'<div class="row">'
+      +'<label class="f"><span>שם פרטי</span>'
+      +'<input type="text" id="regFirstName" placeholder="השם הפרטי שלך" autocomplete="given-name"></label>'
+      +'<label class="f"><span>שם משפחה</span>'
+      +'<input type="text" id="regLastName" placeholder="שם המשפחה שלך" autocomplete="family-name"></label>'
+      +'</div>'
+      +'<label class="f"><span>קוד בסיס</span>'
+      +'<input type="text" id="joinCode" dir="ltr" style="text-align:center;letter-spacing:.15em;text-transform:uppercase" placeholder="ABCD2345" autocomplete="off"></label>'
+      +'<button class="btn primary" style="width:100%" data-act="soldierJoin">כניסה / שליחת בקשת אישור</button>'
+      +'</div>';
+  }else{
+    html+='<div class="card"><h2>כניסת מפקד ליחידה קיימת</h2>'
+      +'<label class="f"><span>קוד בסיס</span>'
+      +'<input type="text" id="cmdJoinCode" dir="ltr" style="text-align:center;letter-spacing:.15em;text-transform:uppercase" placeholder="ABCD2345" autocomplete="off"></label>'
+      +'<label class="f"><span>סיסמת מפקד</span><input type="password" id="cmdJoinPass"></label>'
+      +'<button class="btn primary" style="width:100%" data-act="commanderJoin">כניסה כמפקד</button>'
+      +'<div class="divider">או יצירת יחידה חדשה</div>'
+      +'<label class="f"><span>שם היחידה / המחלקה</span>'
+      +'<input type="text" id="newUnitName" placeholder="למשל: מחלקת אבטחה"></label>'
+      +'<label class="f"><span>סיסמת מפקד</span>'
+      +'<input type="password" id="newUnitPass" placeholder="בחר סיסמה"></label>'
+      +'<label class="f"><span>איזו קבוצה בבסיס השבוע?</span>'
+      +'<select id="newUnitGroup"><option value="A">קבוצה א</option><option value="B">קבוצה ב</option></select></label>'
+      +'<button class="btn primary" style="width:100%" data-act="create">יצירת יחידה</button>'
+      +'<button class="btn" style="width:100%;margin-top:8px" data-act="createLocal">התחלה במצב מקומי בלבד (בלי סנכרון)</button>'
+      +'</div>';
+  }
+  return html+'</div>';
+}
+function bindSetup(){
+  document.querySelectorAll("[data-act]").forEach(function(b){
+    b.onclick=function(){handleAction(b);};
+  });
+}
+function createUnit(localOnly){
+  var name=(document.getElementById("newUnitName").value||"").trim()||"היחידה שלי";
+  var pass=document.getElementById("newUnitPass").value||"";
+  if(pass.length<8){toast("בחר סיסמת מפקד של 8 תווים לפחות");return;}
+  var code=localOnly?"LOCAL":genCode();
+  sha256(code+":"+pass).then(function(hash){
+    state.unitCode=code;state.unitName=name;state.commanderHash=hash;
+    state.anchorWeek=dateKey(mondayOf(new Date()));
+    state.anchorGroup=document.getElementById("newUnitGroup").value;
+    state.localOnly=!!localOnly;state.commander=true;state.tab="soldiers";
+    state.settings=defaultSettings();state.previewAsSoldier=false;applySettings();
+    saveLocal();
+    if(!localOnly&&ensureFirebase()){
+      unitRef().set({name:name,commanderHash:hash,anchorWeek:state.anchorWeek,
+        anchorGroup:state.anchorGroup,settings:state.settings,createdAt:Date.now()}).catch(function(){
+        toast("נוצר במכשיר — הסנכרון יתחיל כשיהיה חיבור");
+      });
+    }
+    startSync();render();
+    openSheet('<h3>היחידה נוצרה</h3><p class="sub">שתף את קוד הבסיס עם החיילים — כל חייל ייכנס עם שם פרטי, שם משפחה וקוד הבסיס, ימתין לאישורך בכניסה הראשונה, ומאז המכשיר שלו יזכור אותו.</p>'
+      +'<div class="code-big">'+esc(code)+'</div>'
+      +'<div class="row"><button class="btn primary" data-act="copyCode">העתקת קוד הבסיס</button>'
+      +'<button class="btn" data-act="closeSheet">התחל לעבוד</button></div>');
+  });
+}
+function fetchUnit(code){
+  if(!ensureFirebase()){toast("אין חיבור כרגע — נסה שוב כשיהיה אינטרנט");return null;}
+  return fbDb.collection("shiftUnits").doc(code).get();
+}
+function adoptUnit(code,d){
+  state.unitCode=code;state.unitName=d.name||"";state.commanderHash=d.commanderHash||"";
+  state.anchorWeek=d.anchorWeek||dateKey(mondayOf(new Date()));
+  state.anchorGroup=d.anchorGroup||"A";state.localOnly=false;
+  state.settings=mergeSettings(d.settings);applySettings();
+  state.soldiers=[];state.constraints={};state.schedules={};state.members=[];
+  state.memberName="";state.previewAsSoldier=false;
+}
+function soldierJoin(){
+  var firstName=cleanNamePart(document.getElementById("regFirstName").value);
+  var lastName=cleanNamePart(document.getElementById("regLastName").value);
+  var code=(document.getElementById("joinCode").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!firstName){toast("הזן שם פרטי");return;}
+  if(!lastName){toast("הזן שם משפחה");return;}
+  if(code.length<4){toast("הזן קוד בסיס תקין");return;}
+  var req=fetchUnit(code); if(!req) return;
+  toast("מתחבר לבסיס…");
+  req.then(function(snap){
+    if(!snap.exists){toast("קוד הבסיס לא נמצא — בדוק את הקוד ונסה שוב");return;}
+    adoptUnit(code,snap.data()||{});
+    state.commander=false;state.myId="";state.consSoldierId="";state.consDraft=null;
+    var id=uid();
+    state.memberId=id;state.memberStatus="pending";
+    state.memberName=firstName+" "+lastName;saveLocal();
+    return unitRef().collection("members").doc(id).set({
+      firstName:firstName,lastName:lastName,name:firstName+" "+lastName,
+      role:"guard",service:"regular",group:"A",status:"pending",
+      soldierId:"",requestedAt:Date.now()
+    }).then(function(){
+      startSync();render();
+      toast("הבקשה נשלחה — ממתין לאישור המפקד");
+    });
+  }).catch(function(){toast("החיבור נכשל — בדוק אינטרנט ונסה שוב");});
+}
+function commanderJoin(){
+  var code=(document.getElementById("cmdJoinCode").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  var pass=document.getElementById("cmdJoinPass").value||"";
+  if(code.length<4){toast("הזן קוד בסיס תקין");return;}
+  if(!pass){toast("הזן סיסמת מפקד");return;}
+  var req=fetchUnit(code); if(!req) return;
+  toast("מתחבר לבסיס…");
+  req.then(function(snap){
+    if(!snap.exists){toast("קוד הבסיס לא נמצא — בדוק את הקוד ונסה שוב");return;}
+    var d=snap.data()||{};
+    return sha256(code+":"+pass).then(function(hash){
+      if(hash!==d.commanderHash){toast("סיסמת מפקד שגויה");return;}
+      adoptUnit(code,d);
+      state.commander=true;state.memberId="";state.memberStatus="";state.memberName="";state.tab="schedule";
+      saveLocal();startSync();render();toast("שלום המפקד");
+    });
+  }).catch(function(){toast("החיבור נכשל — בדוק אינטרנט ונסה שוב");});
+}
+function joinUnit(){soldierJoin();}
+
+/* ================= טבלת סידור ================= */
+function scheduleTableHtml(weekKey,editable){
+  var sched=scheduleOf(weekKey),a=sched.assignments||{};
+  var html='<div class="table-scroll"><table class="sched"><thead><tr><th class="rowhead">צוות · תפקיד</th>';
+  for(var d=0;d<NUM_DAYS;d++){
+    html+='<th'+(d===NUM_DAYS-1?' class="closing"':'')+'>'+DAYS[d]+'<span class="dnum">'+fmtDay(addDaysKey(weekKey,d))+'</span></th>';
+  }
+  html+='</tr></thead><tbody>';
+  SHIFTS.forEach(function(sh){
+    html+='<tr class="shift-sep"><td colspan="9">משמרת '+sh.name+' · '+sh.hours+'</td></tr>';
+    TEAMS.forEach(function(team){
+      ROLES.forEach(function(role,ri){
+        html+='<tr class="team-'+team.id+'"><td class="rowhead">'
+          +(ri===0?'<span class="team-name">'+teamLabel(team)+'</span><br>':'')
+          +'<span class="role-tag">'+role.name+'</span></td>';
+        for(var day=0;day<NUM_DAYS;day++){
+          var k=slotKey(day,sh.id,team.id,role.id);
+          var sid=a[k],s=sid?soldierById(sid):null;
+          var flag="";
+          if(s&&serviceOf(s)==="reserve") flag+='<span class="flag reserve-flag">מילואים</span>';
+          if(sched.manual&&sched.manual[k]) flag+='<span class="flag manual">ידני · נעול</span>';
+          if(s&&isFallback(s,role.id)) flag+='<span class="flag">'+roleName(s.role)+' כמאבטח</span>';
+          if(s&&constraintVal(s.id,weekKey,day,sh.id)===1) flag+='<span class="flag">בניגוד לאילוץ!</span>';
+          html+='<td class="cell'+(s?"":" empty-cell")+(editable?" clickable":"")+(day===NUM_DAYS-1?" closing":"")+'"'
+            +(editable?' data-act="cell" data-key="'+k+'"':'')+'>'
+            +'<span class="nm">'+(s?esc(fullNameOf(s)):(editable?"+ שבץ":"— חסר —"))+'</span>'+flag+'</td>';
+        }
+        html+='</tr>';
+      });
+    });
+  });
+  html+='</tbody></table></div>';
+  return html;
+}
+function filledCount(weekKey){
+  var a=scheduleOf(weekKey).assignments||{},n=0;
+  Object.keys(a).forEach(function(k){if(a[k])n++;});
+  return n;
+}
+function scheduleHtml(){
+  var wk=state.weekStart,sched=scheduleOf(wk);
+  var soldierView=isSoldierView();
+  var pool=state.soldiers.filter(function(s){return soldierInWeek(s,wk);});
+  var html='<div class="toolbar no-print">';
+  html+=sched.published?'<span class="badge pub">פורסם</span>':'<span class="badge warn">טיוטה — טרם פורסם</span>';
+  html+='<span class="badge">'+filledCount(wk)+'/'+TOTAL_CELLS+' תאים מאוישים</span>';
+  html+='<span class="badge">קבוצה '+groupForWeek(wk)+' בבסיס · '+pool.length+' חיילים</span>';
+  html+='<span class="badge">'+weekRangeText(wk)+'</span>';
+  html+='<div class="spacer"></div>';
+  if(!soldierView){
+    html+='<button class="btn small" data-act="copyText">העתקת טקסט</button>';
+    html+='<button class="btn small" data-act="exportPrint">ייצוא להדפסה</button>';
+    html+='<a class="btn small" style="text-decoration:none" target="_blank" rel="noopener" href="'
+      +whatsappUrl(wk)+'">שליחה בוואטסאפ</a>';
+  }
+  html+='</div>';
+  if(!state.soldiers.length){
+    html+='<div class="card"><div class="empty">עדיין אין חיילים ביחידה.<br>'
+      +(state.commander?'הוסף חיילים בלשונית ״חיילים״ ואז בנה סידור בלשונית ״בנייה״.'
+                       :'המפקד עוד לא הוסיף חיילים. אפשר להזין אילוצים אחרי ששמך יופיע ברשימה.')
+      +'</div></div>';
+  }else if(soldierView&&!sched.published){
+    html+='<div class="card"><div class="empty">הסידור לשבוע הזה טרם פורסם על ידי המפקד.<br>'
+      +'ברגע שיפורסם הוא יופיע כאן, והמשמרות שלך יופיעו בלשונית ״המשמרות שלי״.</div></div>';
+  }else{
+    html+=scheduleTableHtml(wk,false);
+  }
+  /* המשמרות שלי — למפקד בתוך מסך הסידור; לחייל יש לשונית נפרדת */
+  if(!soldierView) html+='<div class="card no-print" style="margin-top:14px"><h2>המשמרות שלי</h2>'
+    +'<p class="sub">בחר את שמך כדי לראות רק את המשמרות שלך השבוע.</p>'
+    +'<select id="mySelect"><option value="">— בחירת שם —</option>'
+    +sortedSoldiers(state.soldiers.filter(function(s){return s.active;})).map(function(s){
+        return '<option value="'+s.id+'"'+(state.myId===s.id?" selected":"")+'>'
+          +esc(fullNameOf(s))+' ('+roleName(s.role)+' · '+serviceName(s)+')</option>';}).join("")
+    +'</select><div id="myShifts">'+myShiftsHtml(wk)+'</div></div>';
+  return html;
+}
+function myShiftsHtml(wk){
+  var mid=effectiveMyId();
+  if(!mid) return "";
+  var a=scheduleOf(wk).assignments||{},rows=[];
+  for(var day=0;day<NUM_DAYS;day++){
+    SHIFTS.forEach(function(sh){
+      TEAMS.forEach(function(team){
+        ROLES.forEach(function(role){
+          if(a[slotKey(day,sh.id,team.id,role.id)]===mid){
+            rows.push({day:day,sh:sh,team:team,role:role});
+          }
+        });
+      });
+    });
+  }
+  if(!rows.length) return '<div class="empty">אין לך משמרות בשבוע הזה.</div>';
+  return rows.map(function(r){
+    return '<div class="my-shift"><span class="badge '+(r.sh.id==="n"?"warn":"ok")+'">'
+      +r.sh.name+' '+r.sh.hours+'</span><div><b>יום '+DAYS[r.day]+' '+fmtDay(addDaysKey(wk,r.day))+'</b>'
+      +' · '+teamLabel(r.team)+' · '+r.role.name+'</div></div>';
+  }).join("");
+}
+function myShiftsTabHtml(){
+  var wk=state.weekStart,sched=scheduleOf(wk),mid=effectiveMyId();
+  var me=soldierById(mid);
+  var html='<div class="card"><h2>המשמרות שלי — '+weekLabel(wk)+'</h2>'
+    +'<p class="sub">'+weekRangeText(wk)+'.</p>';
+  if(!mid){
+    html+='<p class="sub">בחר את שמך כדי לראות את המשמרות שלך. הבחירה תישמר במכשיר.</p>'
+      +'<select id="mySelect"><option value="">— בחירת שם —</option>'
+      +sortedSoldiers(state.soldiers.filter(function(x){return x.active;})).map(function(x){
+          return '<option value="'+x.id+'">'+esc(fullNameOf(x))+' ('+roleName(x.role)+' · '
+            +serviceName(x)+')</option>';}).join("")
+      +'</select></div>';
+    return html;
+  }
+  html+='<p class="sub">'+esc(me?fullNameOf(me):"")+(me?' · '+roleName(me.role)+' · '+serviceName(me):"")+'</p>';
+  if(!sched.published){
+    html+='<div class="empty">הסידור לשבוע הזה טרם פורסם על ידי המפקד.</div></div>';
+    return html;
+  }
+  html+=myShiftsHtml(wk)+'</div>';
+  return html;
+}
+function scheduleText(wk){
+  var a=scheduleOf(wk).assignments||{};
+  var lines=["סידור משמרות — "+weekLabel(wk)+" (קבוצה "+groupForWeek(wk)+")",weekRangeText(wk)];
+  for(var day=0;day<NUM_DAYS;day++){
+    lines.push("");
+    lines.push("יום "+DAYS[day]+" "+fmtDay(addDaysKey(wk,day)));
+    SHIFTS.forEach(function(sh){
+      lines.push("משמרת "+sh.name+" "+sh.hours+":");
+      TEAMS.forEach(function(team){
+        var parts=ROLES.map(function(role){
+          var s=soldierById(a[slotKey(day,sh.id,team.id,role.id)]);
+          return role.name+": "+(s?fullNameOf(s)+(serviceOf(s)==="reserve"?" (מילואים)":""):"חסר");
+        });
+        lines.push("• "+teamLabel(team)+" — "+parts.join(" | "));
+      });
+    });
+  }
+  return lines.join("\n");
+}
+function exportPrintFile(wk){
+  var doc='<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">'
+    +'<title>סידור משמרות '+weekLabel(wk)+'</title><style>'
+    +'body{font-family:Arial,sans-serif;margin:18px;color:#111}'
+    +'h1{font-size:19px}table{border-collapse:collapse;width:100%;font-size:13px}'
+    +'th,td{border:1px solid #999;padding:6px;text-align:center}'
+    +'th{background:#eee}.rowhead{text-align:right;font-weight:bold;background:#f5f5f5}'
+    +'tr.shift-sep td{background:#222;color:#fff;font-weight:bold;text-align:right}'
+    +'td.cell.empty-cell{color:#b00}.flag{display:block;font-size:10px;color:#92400e}'
+    +'</style></head><body><h1>סידור משמרות — '+weekLabel(wk)
+    +' (קבוצה '+groupForWeek(wk)+')</h1>'
+    +scheduleTableHtml(wk,false).replace(/<div class="table-scroll">|<\/div>$/g,"")
+    +'</body></html>';
+  var blob=new Blob([doc],{type:"text/html;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="sidur-mishmarot-"+wk+".html";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  toast("הקובץ הורד — פתח אותו בדפדפן להדפסה");
+}
+function whatsappUrl(wk){
+  return "https://wa.me/?text="+encodeURIComponent(scheduleText(wk));
+}
+
+/* ================= אילוצים ================= */
+function consDraftFor(soldierId,wk){
+  var existing=state.constraints[consKey(soldierId,wk)];
+  return {
+    soldierId:soldierId,weekKey:wk,
+    slots:existing&&existing.slots?JSON.parse(JSON.stringify(existing.slots)):{},
+    note:existing?existing.note||"":""
+  };
+}
+function constraintsHtml(){
+  var wk=state.weekStart;
+  var pool=sortedSoldiers(state.soldiers.filter(function(s){return s.active;}));
+  if(isSoldierView()&&effectiveMyId()) state.consSoldierId=effectiveMyId();
+  else if(!state.consSoldierId&&state.myId) state.consSoldierId=state.myId;
+  if(state.consSoldierId&&(!state.consDraft||state.consDraft.soldierId!==state.consSoldierId
+      ||state.consDraft.weekKey!==wk)){
+    state.consDraft=consDraftFor(state.consSoldierId,wk);
+  }
+  var dl=deadlineInfo(wk);
+  var dlPassed=!!(dl&&dl.passed&&isSoldierView());
+  var html='<div class="card"><h2>'+(isSoldierView()?"האילוצים שלי":"הזנת אילוצים")+' — '+weekLabel(wk)+'</h2>'
+    +'<p class="sub">'+weekRangeText(wk)+'. בחר את שמך, ולחץ על משמרת כדי לסמן: פנוי ← לא יכול ← מעדיף שלא. '
+    +'״לא יכול״ הוא אילוץ קשיח שהשיבוץ האוטומטי לא יפר. יום שני האחרון (יציאה/חילוף) הוא יום שיבוץ מלא — סמן גם לו בוקר ולילה.'
+    +(dl?'<br><b>מועד אחרון להגשת אילוצים: '+dl.text+'</b>'+(dl.passed?' — המועד עבר.':''):'')
+    +'</p>';
+  if(!pool.length){
+    html+='<div class="empty">עדיין אין חיילים ברשימה. המפקד צריך להוסיף חיילים קודם.</div></div>';
+    return html;
+  }
+  html+='<label class="f"><span>השם שלי</span><select id="consSelect"'
+    +((isSoldierView()&&effectiveMyId())?' disabled':'')+'>'
+    +'<option value="">— בחירת שם —</option>'
+    +pool.map(function(s){
+      var sent=!!state.constraints[consKey(s.id,wk)];
+      return '<option value="'+s.id+'"'+(state.consSoldierId===s.id?" selected":"")+'>'
+        +esc(fullNameOf(s))+' ('+roleName(s.role)+' · '+serviceName(s)+' · קבוצה '+(s.group==="both"?"א+ב":s.group)+')'
+        +(sent?" ✓ נשלח":"")+'</option>';}).join("")
+    +'</select></label>';
+  if(state.consSoldierId&&state.consDraft){
+    var d=state.consDraft;
+    html+='<div class="cons-grid">';
+    for(var day=0;day<NUM_DAYS;day++){
+      html+='<div class="cons-day'+(day===NUM_DAYS-1?' closing':'')+'"><div class="dh">'+DAYS[day]
+        +'<span class="dnum">'+fmtDay(addDaysKey(wk,day))+'</span></div>';
+      SHIFTS.forEach(function(sh){
+        var v=d.slots[day+"|"+sh.id]||0;
+        var label=v===1?"לא יכול":v===2?"מעדיף שלא":"פנוי";
+        html+='<button class="cons-btn st'+v+'" data-act="consToggle" data-day="'+day
+          +'" data-shift="'+sh.id+'"><span class="sh">'+sh.name+' '+sh.hours+'</span>'+label+'</button>';
+      });
+      html+='</div>';
+    }
+    html+='</div>';
+    html+='<label class="f" style="margin-top:14px"><span>הערה למפקד (אופציונלי)</span>'
+      +'<textarea id="consNote" placeholder="למשל: יוצא הביתה בחמישי בערב, תור לרופא בשני בבוקר…">'
+      +esc(d.note)+'</textarea></label>';
+    if(dlPassed) html+='<p><span class="badge bad">המועד האחרון להגשת אילוצים עבר — פנה למפקד לשינוי</span></p>';
+    html+='<div class="row"><button class="btn primary" data-act="consSave"'+(dlPassed?' disabled':'')+'>שליחת אילוצים</button>'
+      +'<button class="btn" data-act="consClear">ניקוי הכול (פנוי כל השבוע)</button></div>';
+  }
+  html+='</div>';
+  /* תצוגת מפקד: מי שלח */
+  if(state.commander&&!state.previewAsSoldier){
+    var basePool=sortedSoldiers(state.soldiers.filter(function(s){return soldierInWeek(s,wk);}));
+    var sentCount=basePool.filter(function(s){return state.constraints[consKey(s.id,wk)];}).length;
+    html+='<div class="card"><h2>מצב אילוצים — קבוצה '+groupForWeek(wk)+'</h2>'
+      +'<p class="sub">'+sentCount+' מתוך '+basePool.length+' חיילי שבוע הבסיס שלחו אילוצים.</p>';
+    if(!basePool.length) html+='<div class="empty">אין חיילים בקבוצת השבוע הזה.</div>';
+    basePool.forEach(function(s){
+      var c=state.constraints[consKey(s.id,wk)];
+      var cannot=0,prefer=0;
+      if(c&&c.slots)Object.keys(c.slots).forEach(function(k){
+        if(c.slots[k]===1)cannot++;else if(c.slots[k]===2)prefer++;});
+      html+='<div class="list-row"><div class="grow"><span class="nm">'+esc(fullNameOf(s))+'</span> '
+        +'<span class="badge">'+roleName(s.role)+'</span>'+serviceBadge(s)+' '
+        +(c?'<span class="badge ok">נשלח</span>':'<span class="badge warn">טרם שלח</span>')
+        +(c?'<div class="meta">'+cannot+' לא יכול · '+prefer+' מעדיף שלא'
+            +(c.note?' · ״'+esc(c.note)+'״':'')+'</div>':'')
+        +'</div>'
+        +'<button class="btn small" data-act="consEdit" data-id="'+s.id+'">עריכה</button>'
+        +(c?'<button class="btn small danger" data-act="consDelete" data-id="'+s.id+'">מחיקה</button>':'')
+        +'</div>';
+    });
+    html+='</div>';
+  }
+  return html;
+}
+function saveConstraints(){
+  var d=state.consDraft;if(!d)return;
+  if(state.previewAsSoldier){toast("בתצוגה כחייל לא נשמרים שינויים");return;}
+  var dl=deadlineInfo(d.weekKey);
+  if(dl&&dl.passed&&!state.commander){toast("המועד האחרון להגשת אילוצים עבר — פנה למפקד");return;}
+  d.note=(document.getElementById("consNote")||{}).value||"";
+  var key=consKey(d.soldierId,d.weekKey);
+  var data={soldierId:d.soldierId,weekKey:d.weekKey,slots:d.slots,note:d.note.trim(),
+            submittedAt:Date.now()};
+  state.constraints[key]=data;
+  state.myId=d.soldierId;
+  cloudSet("constraints",key,data).then(function(){toast("האילוצים נשלחו למפקד ✓");render();});
+}
+
+/* ================= בניית סידור (מפקד) ================= */
+function buildHtml(){
+  if(!state.commander) return commanderGateHtml();
+  var wk=state.weekStart,sched=scheduleOf(wk);
+  var pool=state.soldiers.filter(function(s){return soldierInWeek(s,wk);});
+  var byRole={mk:0,driver:0,guard:0};
+  pool.forEach(function(s){byRole[s.role]++;});
+  var sent=pool.filter(function(s){return state.constraints[consKey(s.id,wk)];}).length;
+  var html='<div class="card"><h2>בניית סידור — '+weekLabel(wk)+'</h2>'
+    +'<p class="sub">קבוצה '+groupForWeek(wk)+' בבסיס: '+pool.length+' חיילים '
+    +'('+byRole.mk+' מ״כ · '+byRole.driver+' נהגים · '+byRole.guard+' מאבטחים) · '
+    +sent+' שלחו אילוצים. צריך בכל משמרת 3 מ״כ, 3 נהגים ו־3 מאבטחים.</p>'
+    +'<p class="sub">'+weekRangeText(wk)+'.</p>'
+    +'<div class="mode-toggle" role="group" aria-label="מצב בנייה">'
+    +'<button class="filter-chip'+(state.buildMode==="manual"?" sel":"")+'" data-act="buildMode" data-mode="manual">סידור ידני</button>'
+    +'<button class="filter-chip'+(state.buildMode==="auto"?" sel":"")+'" data-act="buildMode" data-mode="auto">שיבוץ אוטומטי</button>'
+    +'</div>'
+    +(state.buildMode==="manual"
+      ?'<p class="sub">מצב ידני: לחץ על כל תא ובחר חייל מרשימה מסוננת לפי תפקיד, עם אזהרות אילוצים וכללים. '
+       +'כל שיבוץ ידני נשמר אוטומטית ומסומן ״ידני · נעול״ — השלמה אוטומטית לא תיגע בו. '
+       +'אפשר לנקות תא בודד מתוך חלון הבחירה, או לנקות את כל הסידור ולהתחיל מהתחלה.</p>'
+      :'<p class="sub">מצב אוטומטי: המערכת משבצת את כל התאים לפי הכללים. אפשר אחר כך לעבור לידני ולתקן תאים בודדים.</p>')
+    +'<div class="toolbar">'
+    +'<button class="btn primary" data-act="autoBuild" '+(sched.published?"disabled":"")+'>שיבוץ אוטומטי מלא</button>'
+    +'<button class="btn" data-act="autoComplete" '+(sched.published?"disabled":"")+'>השלמה אוטומטית לתאים ריקים בלבד</button>'
+    +'<button class="btn" data-act="startManual" '+(sched.published?"disabled":"")+'>התחלת סידור ידני (טבלה ריקה)</button>'
+    +'<button class="btn" data-act="clearSchedule" '+(sched.published?"disabled":"")+'>ניקוי כל הסידור</button>'
+    +(sched.published
+      ?'<button class="btn" data-act="unpublish">ביטול פרסום (פתיחה לעריכה)</button>'
+      :'<button class="btn primary" data-act="publish">פרסום הסידור</button>')
+    +'</div>'
+    +'<p class="sub">מאוישים '+filledCount(wk)+'/'+TOTAL_CELLS+' תאים · '
+    +Object.keys(sched.manual||{}).length+' תאים ידניים נעולים'
+    +(pool.filter(function(s){return s.role==="driver";}).length===2
+      ?' · יש 2 נהגים פעילים: אחד יקובע לבוקר כל השבוע והשני ללילה כל השבוע':'')
+    +'</p>'
+    +'<p class="sub" style="margin:0">השיבוץ האוטומטי מכבד אילוצי ״לא יכול״, לא משבץ מאבטח כנהג, '
+    +'משתמש בנהג כמאבטח רק בחוסר מאבטחים, שומר על מנוחה בין לילה לבוקר, הופך בוקר/לילה מהשבוע הקודם, ומחלק לילות וסופ״ש באופן הוגן. '
+    +'בט״ש הוא כוננות — אפשר לשבץ אליו חייל שיורד ממשמרת. '
+    +'כל חייל נשאר ככל האפשר על אותו סוג משמרת (בוקר או לילה) לאורך כל השבוע, '
+    +'וכשיש רק 2 נהגים פעילים אחד קבוע בוקר והשני קבוע לילה כל השבוע. '
+    +'אפשר ללחוץ על כל תא לעריכה ידנית.</p></div>';
+  if(state.lastReport&&state.lastReport.weekKey===wk){
+    html+=reportHtml(state.lastReport);
+  }
+  html+=scheduleTableHtml(wk,!sched.published);
+  html+='<div class="card" style="margin-top:14px"><h2>עומס חיילים השבוע</h2>'
+    +loadHtml(wk)+'</div>';
+  return html;
+}
+function reportHtml(r){
+  var html='<div class="card"><h2>דוח שיבוץ</h2><p class="sub">'
+    +(TOTAL_CELLS-r.unfilled.length)+'/'+TOTAL_CELLS+' תאים מאוישים';
+  if(r.preferUsed) html+=' · '+r.preferUsed+' שיבוצים בניגוד ל״מעדיף שלא״';
+  if(r.fallbackUsed) html+=' · '+r.fallbackUsed+' פעמים נהג/מ״כ כמאבטח (חוסר מאבטחים)';
+  if(r.rotationUsed) html+=' · '+r.rotationUsed+' שיבוצים בניגוד לרוטציית בוקר/לילה';
+  if(r.mixedCount) html+=' · '+r.mixedCount+' חיילים מערבבים בוקר ולילה באותו שבוע';
+  if(r.keptExisting) html+=' · הושלמו רק תאים ריקים, שיבוצים קיימים לא שונו';
+  if(r.fixedDrivers&&Object.keys(r.fixedDrivers).length){
+    html+='<br>נהגים קבועים השבוע: '+Object.keys(r.fixedDrivers).map(function(id){
+      var s=soldierById(id);return (s?fullNameOf(s):id)+' — '+(r.fixedDrivers[id]==="m"?"בוקר":"לילה")+' כל השבוע';
+    }).join(' · ');
+  }
+  html+='</p>';
+  if(r.unfilled.length){
+    html+='<span class="badge bad">חוסרים — לא נמצא חייל פנוי</span><ul class="report-list">';
+    r.unfilled.forEach(function(u){
+      var team=TEAMS.filter(function(t){return t.id===u.team;})[0];
+      var sh=SHIFTS.filter(function(s){return s.id===u.shift;})[0];
+      html+='<li>יום '+DAYS[u.day]+' · '+sh.name+' · '+teamLabel(team)+' · חסר '+roleName(u.role)+'</li>';
+    });
+    html+='</ul><p class="sub">אפשר למלא ידנית בלחיצה על התא, או לבדוק אילוצים וכמות חיילים בקבוצה.</p>';
+  }else{
+    html+='<span class="badge ok">כל התאים מאוישים</span>';
+  }
+  html+='</div>';
+  return html;
+}
+function loadHtml(wk){
+  var a=scheduleOf(wk).assignments||{},counts={};
+  Object.keys(a).forEach(function(k){
+    if(!a[k])return;
+    var p=k.split("|");
+    counts[a[k]]=counts[a[k]]||{total:0,night:0,weekend:0};
+    counts[a[k]].total++;
+    if(p[1]==="n")counts[a[k]].night++;
+    if(+p[0]===4||+p[0]===5)counts[a[k]].weekend++;
+  });
+  var pool=sortedSoldiers(state.soldiers.filter(function(s){return soldierInWeek(s,wk);}));
+  if(!pool.length) return '<div class="empty">אין חיילים בקבוצת השבוע הזה.</div>';
+  return pool.map(function(s){
+    var c=counts[s.id]||{total:0,night:0,weekend:0};
+    return '<div class="list-row"><div class="grow"><span class="nm">'+esc(fullNameOf(s))+'</span> '
+      +'<span class="badge">'+roleName(s.role)+'</span>'+serviceBadge(s)+'</div>'
+      +'<span class="badge">'+c.total+' משמרות</span>'
+      +'<span class="badge warn">'+c.night+' לילות</span>'
+      +'<span class="badge">'+c.weekend+' סופ״ש</span></div>';
+  }).join("");
+}
+function commanderGateHtml(){
+  return '<div class="card" style="max-width:460px;margin:24px auto"><h2>מסך מפקד</h2>'
+    +'<p class="sub">הזן סיסמת מפקד כדי לבנות סידור ולנהל חיילים.</p>'
+    +'<label class="f"><span>סיסמה</span><input type="password" id="cmdPass"></label>'
+    +'<button class="btn primary" style="width:100%" data-act="unlock">כניסה</button></div>';
+}
+function tryUnlock(){
+  var pass=(document.getElementById("cmdPass")||{}).value||"";
+  sha256(state.unitCode+":"+pass).then(function(hash){
+    if(hash===state.commanderHash){
+      state.commander=true;saveLocal();startSync();render();toast("שלום המפקד");
+    }else toast("סיסמה שגויה");
+  });
+}
+
+/* עריכה ידנית של תא */
+function openCellEditor(key){
+  var wk=state.weekStart,sched=scheduleOf(wk),a=sched.assignments||{};
+  var p=key.split("|"),day=+p[0],shift=p[1],team=p[2],role=p[3];
+  var teamObj=TEAMS.filter(function(t){return t.id===team;})[0];
+  var shObj=SHIFTS.filter(function(s){return s.id===shift;})[0];
+  var pool=sortedSoldiers(state.soldiers.filter(function(s){return soldierInWeek(s,wk);}));
+  var rows=pool.map(function(s){
+    var eligible=canFill(s,role);
+    var warns=[];
+    if(!eligible) warns.push(s.role==="guard"&&role==="driver"
+      ?"מאבטח לא יכול להיות נהג":"לא מוסמך לתפקיד "+roleName(role));
+    if(constraintVal(s.id,wk,day,shift)===1) warns.push("סימן ״לא יכול״");
+    if(constraintVal(s.id,wk,day,shift)===2) warns.push("סימן ״מעדיף שלא״");
+    if(isFallback(s,role)) warns.push(roleName(s.role)+" כמאבטח (רק בחוסר)");
+    warns=warns.concat(placementWarnings(a,s.id,day,shift,key,team).warns);
+    if(ruleOn("rotation")&&effectivePrevShift(s,wk)===shift)
+      warns.push("רוטציה: בשבוע הבסיס הקודם עשה "+(shift==="m"?"בוקר":"לילה"));
+    if(team==="batash"&&ruleOn("batashStandby")&&hasAdjacentShift(a,s.id,day,shift))
+      warns.push("כוננות אחרי משמרת — מותר");
+    var otherType=soldierSlots(a,s.id).some(function(x){
+      return slotKey(x.day,x.shift,x.team,x.role)!==key&&x.shift!==shift;});
+    if(otherType) warns.push("ערבוב בוקר ולילה באותו שבוע — עדיף חייל קבוע על סוג אחד");
+    var driversNow=pool.filter(function(x){return x.role==="driver";});
+    if(s.role==="driver"&&driversNow.length===2&&otherType)
+      warns.push("יש רק 2 נהגים: נהג צריך להיות קבוע בוקר או קבוע לילה כל השבוע");
+    var load=soldierSlots(a,s.id).length;
+    return {s:s,eligible:eligible,warns:warns,load:load,current:a[key]===s.id};
+  }).sort(function(x,y){
+    return (y.eligible-x.eligible)||(x.warns.length-y.warns.length)||(x.load-y.load);
+  });
+  var html='<h3>'+teamLabel(teamObj)+' · '+roleName(role)+'</h3>'
+    +'<p class="sub">יום '+DAYS[day]+' '+fmtDay(addDaysKey(wk,day))+' · משמרת '+shObj.name+' '+shObj.hours+'</p>';
+  if(a[key]) html+='<button class="cand" data-act="cellClear" data-key="'+key+'">'
+    +'<span class="grow"><span class="nm">ניקוי התא</span></span></button>';
+  rows.forEach(function(r){
+    html+='<button class="cand" data-act="cellPick" data-key="'+key+'" data-id="'+r.s.id+'"'
+      +(r.eligible?"":" disabled")+'>'
+      +'<span class="grow"><span class="nm">'+esc(fullNameOf(r.s))+'</span> '
+      +'<span class="badge">'+roleName(r.s.role)+'</span>'+serviceBadge(r.s)
+      +(r.current?' <span class="badge ok">משובץ כעת</span>':'')
+      +'<div class="meta">'+r.load+' משמרות השבוע'
+      +(r.warns.length?' · ⚠ '+esc(r.warns.join(" · ")):'')+'</div></span></button>';
+  });
+  if(!rows.length) html+='<div class="empty">אין חיילים בקבוצת השבוע הזה.</div>';
+  html+='<button class="btn" style="width:100%" data-act="closeSheet">סגירה</button>';
+  openSheet(html);
+}
+function setCell(key,soldierId){
+  var wk=state.weekStart,sched=scheduleOf(wk);
+  sched.assignments=sched.assignments||{};
+  sched.manual=sched.manual||{};
+  if(soldierId){sched.assignments[key]=soldierId;sched.manual[key]=true;}
+  else{delete sched.assignments[key];delete sched.manual[key];}
+  saveSchedule(wk,sched).then(function(){closeSheet();render();toast(soldierId?"נשמר — תא ידני נעול":"התא נוקה");});
+}
+
+/* ================= כניסה באישור ================= */
+function gateHtml(){
+  var head='<div class="setup"><div class="hero"><h1>סידור משמרות</h1>'
+    +'<p>'+esc(state.unitName||"היחידה")+' · הכניסה באישור המפקד</p></div>';
+  var note='<p class="sub">זהו מנגנון אישור בתוך המערכת בלבד — אינו אישור צבאי רשמי. '
+    +'הגישה מבוקרת באמצעות שם פרטי, שם משפחה, קוד בסיס ואישור מפקד לכל חייל.</p>';
+  if(state.memberStatus==="pending"){
+    return head+'<div class="card"><h2>הבקשה נשלחה</h2>'
+      +'<p class="sub">'+(state.memberName?esc(state.memberName)+', ':'')
+      +'המפקד צריך לאשר את הכניסה שלך. ברגע שיאשר, המסך ייפתח אוטומטית — '
+      +'אפשר להשאיר את הדף פתוח. אחרי האישור המערכת תזכור אותך במכשיר הזה ולא תבקש אישור נוסף.</p>'+note
+      +'<button class="btn" style="width:100%" data-act="leaveUnit">יציאה / החלפת יחידה</button>'
+      +'</div></div>';
+  }
+  if(state.memberStatus==="blocked"){
+    return head+'<div class="card"><h2>הגישה חסומה</h2>'
+      +'<p class="sub">המפקד חסם את הגישה שלך למערכת. אם זו טעות, פנה למפקד.</p>'+note
+      +'<button class="btn" style="width:100%" data-act="leaveUnit">יציאה / החלפת יחידה</button>'
+      +'</div></div>';
+  }
+  return head
+    +'<div class="card"><h2>כניסת חייל — בקשת אישור</h2>'
+    +'<p class="sub">הזן שם פרטי, שם משפחה וקוד בסיס, ושלח בקשת כניסה. '
+    +'אחרי אישור המפקד תוכל להזין אילוצים ולראות את הסידור, והמכשיר יזכור אותך.</p>'
+    +'<div class="row">'
+    +'<label class="f"><span>שם פרטי</span>'
+    +'<input type="text" id="regFirstName" placeholder="השם הפרטי שלך" autocomplete="given-name"></label>'
+    +'<label class="f"><span>שם משפחה</span>'
+    +'<input type="text" id="regLastName" placeholder="שם המשפחה שלך" autocomplete="family-name"></label>'
+    +'</div>'
+    +'<label class="f"><span>קוד בסיס</span>'
+    +'<input type="text" id="regBaseCode" dir="ltr" style="text-align:center;letter-spacing:.15em;text-transform:uppercase" '
+    +'value="'+esc(state.unitCode)+'" autocomplete="off"></label>'
+    +'<button class="btn primary" style="width:100%" data-act="register">שליחת בקשת כניסה</button>'
+    +note+'</div>'
+    +'<div class="card"><h2>כניסת מפקד</h2>'
+    +'<label class="f"><span>סיסמת מפקד</span><input type="password" id="cmdPass"></label>'
+    +'<button class="btn" style="width:100%" data-act="unlock">כניסה כמפקד</button>'
+    +'<button class="btn" style="width:100%;margin-top:8px" data-act="leaveUnit">יציאה / החלפת יחידה</button>'
+    +'</div></div>';
+}
+function registerMember(){
+  var firstName=cleanNamePart(document.getElementById("regFirstName").value);
+  var lastName=cleanNamePart(document.getElementById("regLastName").value);
+  var code=(document.getElementById("regBaseCode").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!firstName){toast("הזן שם פרטי");return;}
+  if(!lastName){toast("הזן שם משפחה");return;}
+  if(code!==state.unitCode){toast("קוד הבסיס שגוי — בדוק את הקוד שקיבלת מהמפקד");return;}
+  if(state.localOnly){toast("במצב מקומי אין רישום חיילים");return;}
+  if(!ensureFirebase()){toast("אין חיבור כרגע — נסה שוב כשיהיה אינטרנט");return;}
+  var id=uid();
+  var data={firstName:firstName,lastName:lastName,name:firstName+" "+lastName,
+    role:"guard",service:"regular",group:"A",status:"pending",
+    soldierId:"",requestedAt:Date.now()};
+  state.memberId=id;state.memberStatus="pending";
+  state.memberName=firstName+" "+lastName;saveLocal();
+  unitRef().collection("members").doc(id).set(data).then(function(){
+    startSync();render();toast("הבקשה נשלחה למפקד");
+  }).catch(function(){toast("השליחה נכשלה — בדוק חיבור ונסה שוב");});
+}
+function membersHtml(){
+  if(state.localOnly) return "";
+  var pending=state.members.filter(function(m){return m.status==="pending";});
+  var others=state.members.filter(function(m){return m.status!=="pending";});
+  var html='<div class="card"><h2>אישורי כניסה</h2>'
+    +'<p class="sub">חייל נכנס עם שם פרטי, שם משפחה וקוד בסיס, וממתין כאן לאישורך בכניסה הראשונה. '
+    +'אחרי האישור המכשיר שלו זוכר אותו והוא נכנס ישר. '
+    +'אם חייל עם אותו שם כבר קיים ברשימה, האישור יחבר את הכניסה לרשומה הקיימת במקום ליצור כפילות. '
+    +'רק חייל מאושר יכול להזין אילוצים ולראות את הסידור. '
+    +'זהו מנגנון אישור בתוך המערכת בלבד — אינו אישור צבאי רשמי.</p>';
+  if(!pending.length&&!others.length)
+    html+='<div class="empty">אין בקשות כניסה עדיין. שתף את קוד הבסיס עם החיילים — '
+      +'הם ייכנסו עם שם פרטי, שם משפחה וקוד הבסיס.</div>';
+  pending.forEach(function(m){
+    var parts=namePartsOf(m);
+    var existing=(m.soldierId&&soldierById(m.soldierId))
+      ||findSoldierForName(parts.firstName,parts.lastName);
+    html+='<div class="list-row"><div class="grow"><span class="nm">'+esc(fullNameOf(m))+'</span> '
+      +'<span class="badge warn">ממתין לאישור</span>'
+      +(existing
+        ?' <span class="badge ok">חייל קיים — יחובר לרשומה הקיימת</span>'
+          +'<div class="meta">'+esc(fullNameOf(existing))+' · '+roleName(existing.role)
+          +' · '+serviceName(existing)+' · קבוצה '+(existing.group==="both"?"א+ב":existing.group)
+          +' — לא תיווצר רשומה כפולה</div>'
+        :'<div class="meta">חייל חדש — בחר תפקיד, קבוצה וסוג שירות לפני האישור</div>')
+      +'</div>'
+      +'<button class="btn small primary" data-act="memberApprove" data-id="'+m.id+'">אישור</button>'
+      +'<button class="btn small danger" data-act="memberBlock" data-id="'+m.id+'">דחייה</button>';
+    if(!existing){
+      html+='<div class="row" style="flex:1 1 100%">'
+        +'<label class="f" style="margin:0"><span>תפקיד</span><select id="mRole-'+m.id+'">'
+        +ROLES.map(function(r){
+            return '<option value="'+r.id+'"'+((m.role||"guard")===r.id?" selected":"")+'>'+r.name+'</option>';
+          }).join("")
+        +'</select></label>'
+        +'<label class="f" style="margin:0"><span>קבוצת שבוע</span><select id="mGroup-'+m.id+'">'
+        +'<option value="A"'+((m.group||"A")==="A"?" selected":"")+'>קבוצה א</option>'
+        +'<option value="B"'+(m.group==="B"?" selected":"")+'>קבוצה ב</option>'
+        +'<option value="both"'+(m.group==="both"?" selected":"")+'>כל שבוע</option></select></label>'
+        +'<label class="f" style="margin:0"><span>סוג שירות</span><select id="mService-'+m.id+'">'
+        +'<option value="regular"'+(serviceOf(m)==="regular"?" selected":"")+'>סדיר</option>'
+        +'<option value="reserve"'+(serviceOf(m)==="reserve"?" selected":"")+'>מילואים</option>'
+        +'</select></label></div>';
+    }
+    html+='</div>';
+  });
+  others.forEach(function(m){
+    html+='<div class="list-row'+(m.status==="blocked"?" inactive":"")+'"><div class="grow">'
+      +'<span class="nm">'+esc(fullNameOf(m))+'</span> '
+      +(m.status==="approved"?'<span class="badge ok">מאושר</span>':'<span class="badge bad">חסום</span>')
+      +'</div>'
+      +(m.status==="approved"
+        ?'<button class="btn small danger" data-act="memberBlock" data-id="'+m.id+'">חסימת גישה</button>'
+        :'<button class="btn small" data-act="memberApprove" data-id="'+m.id+'">החזרת גישה</button>')
+      +'</div>';
+  });
+  html+='</div>';
+  return html;
+}
+function approveMember(id){
+  var m=state.members.filter(function(x){return x.id===id;})[0];
+  if(!m) return;
+  normalizeNameFields(m);
+  var soldier=m.soldierId?soldierById(m.soldierId):null;
+  if(!soldier) soldier=findSoldierForName(m.firstName,m.lastName);
+  var linkedExisting=!!soldier;
+  if(!soldier){
+    var roleEl=document.getElementById("mRole-"+id);
+    var groupEl=document.getElementById("mGroup-"+id);
+    var serviceEl=document.getElementById("mService-"+id);
+    soldier={id:uid(),firstName:m.firstName,lastName:m.lastName,name:fullNameOf(m),
+      role:(roleEl?roleEl.value:m.role)||"guard",
+      service:(serviceEl?serviceEl.value:m.service)||"regular",
+      group:(groupEl?groupEl.value:m.group)||"A",
+      canGuard:false,canDrive:false,active:true,notes:"",prevShift:"",demo:false,
+      updatedAt:Date.now()};
+    state.soldiers.push(soldier);
+  }else{
+    /* חיבור לרשומה הקיימת: משלים שם פרטי/משפחה חסרים, בלי לגעת בתפקיד ובקבוצה */
+    var sp=namePartsOf(soldier);
+    soldier.firstName=sp.firstName||m.firstName;
+    soldier.lastName=sp.lastName||m.lastName;
+    soldier.name=fullNameOf(soldier);
+    soldier.active=true;soldier.updatedAt=Date.now();
+  }
+  cloudSet("soldiers",soldier.id,soldier);
+  m.status="approved";m.soldierId=soldier.id;
+  cloudSet("members",id,m);
+  /* בקשות ממתינות נוספות של אותו שם (למשל ממכשיר אחר) מחוברות לאותה רשומה */
+  state.members.forEach(function(other){
+    if(other.id!==id&&other.status==="pending"
+       &&samePersonName(other,m.firstName,m.lastName)){
+      other.status="approved";other.soldierId=soldier.id;
+      cloudSet("members",other.id,other);
+    }
+  });
+  render();toast(fullNameOf(m)+" אושר"
+    +(linkedExisting?" וחובר לרשומת החייל הקיימת":" ונוסף לרשימת החיילים"));
+}
+function blockMember(id){
+  var m=state.members.filter(function(x){return x.id===id;})[0];
+  if(!m) return;
+  m.status="blocked";
+  cloudSet("members",id,m);
+  if(m.soldierId){
+    var s=soldierById(m.soldierId);
+    if(s){s.active=false;s.updatedAt=Date.now();cloudSet("soldiers",s.id,s);}
+  }
+  render();toast("הגישה של "+fullNameOf(m)+" נחסמה");
+}
+
+/* ================= ניהול חיילים + הגדרות ================= */
+function soldiersHtml(){
+  if(!state.commander) return commanderGateHtml();
+  var editing=state.editSoldierId?soldierById(state.editSoldierId):null;
+  var e=editing||{firstName:"",lastName:"",name:"",role:"guard",
+                  group:groupForWeek(state.weekStart),notes:"",
+                  canGuard:false,canDrive:false,active:true,prevShift:""};
+  var eParts=namePartsOf(e);
+  var html='';
+  html+='<div class="card"><h2>'+(editing?"עריכת חייל":"הוספת חייל")+'</h2>'
+    +'<p class="sub">החייל נכנס למערכת עם שם פרטי, שם משפחה וקוד בסיס — '
+    +'הזן אותם כאן בדיוק כפי שהחייל יזין בכניסה, כדי שהאישור יחבר אותו לרשומה הזו.</p>'
+    +'<div class="row">'
+    +'<label class="f"><span>שם פרטי</span><input type="text" id="sfFirstName" value="'
+    +esc(eParts.firstName)+'" placeholder="שם פרטי"></label>'
+    +'<label class="f"><span>שם משפחה</span><input type="text" id="sfLastName" value="'
+    +esc(eParts.lastName)+'" placeholder="שם משפחה"></label>'
+    +'</div><div class="row">'
+    +'<label class="f"><span>תפקיד</span><select id="sfRole">'
+    +ROLES.map(function(r){return '<option value="'+r.id+'"'+(e.role===r.id?" selected":"")+'>'+r.name+'</option>';}).join("")
+    +'</select></label>'
+    +'<label class="f"><span>קבוצת שבוע</span><select id="sfGroup">'
+    +'<option value="A"'+(e.group==="A"?" selected":"")+'>קבוצה א</option>'
+    +'<option value="B"'+(e.group==="B"?" selected":"")+'>קבוצה ב</option>'
+    +'<option value="both"'+(e.group==="both"?" selected":"")+'>כל שבוע (א+ב)</option>'
+    +'</select></label>'
+    +'<label class="f"><span>סוג שירות</span><select id="sfService">'
+    +'<option value="regular"'+(serviceOf(e)==="regular"?" selected":"")+'>סדיר</option>'
+    +'<option value="reserve"'+(serviceOf(e)==="reserve"?" selected":"")+'>מילואים</option>'
+    +'</select></label>'
+    +'<label class="f"><span>שבוע בסיס קודם</span><select id="sfPrevShift">'
+    +'<option value=""'+(!e.prevShift?" selected":"")+'>לא ידוע</option>'
+    +'<option value="m"'+(e.prevShift==="m"?" selected":"")+'>בוקר</option>'
+    +'<option value="n"'+(e.prevShift==="n"?" selected":"")+'>לילה</option>'
+    +'</select></label></div>'
+    +'<div class="row">'
+    +'<label class="check"><input type="checkbox" id="sfCanGuard"'+(e.canGuard?" checked":"")+'> יכול להיות גם מאבטח (למ״כ)</label>'
+    +'<label class="check"><input type="checkbox" id="sfCanDrive"'+(e.canDrive?" checked":"")+'> יכול להיות גם נהג (למ״כ)</label>'
+    +'<label class="check"><input type="checkbox" id="sfActive"'+(e.active!==false?" checked":"")+'> פעיל</label>'
+    +'</div>'
+    +'<p class="sub">נהג תמיד יכול להיות מאבטח בחוסר מאבטחים. מאבטח לעולם לא משובץ כנהג.</p>'
+    +'<label class="f"><span>הערות</span><input type="text" id="sfNotes" value="'+esc(e.notes||"")+'" placeholder="אופציונלי"></label>'
+    +'<div class="row"><button class="btn primary" data-act="soldierSave">'
+    +(editing?"שמירת שינויים":"הוספת חייל")+'</button>'
+    +(editing?'<button class="btn" data-act="soldierCancelEdit">ביטול עריכה</button>':'')
+    +'</div></div>';
+
+  var list=sortedSoldiers(state.soldiers).filter(function(s){
+    if(state.roleFilter!=="all"&&s.role!==state.roleFilter) return false;
+    if(state.serviceFilter!=="all"&&serviceOf(s)!==state.serviceFilter) return false;
+    if(state.search&&fullNameOf(s).indexOf(cleanNamePart(state.search))===-1) return false;
+    return true;
+  });
+  var counts={all:state.soldiers.length,mk:0,driver:0,guard:0,regular:0,reserve:0};
+  state.soldiers.forEach(function(s){counts[s.role]++;counts[serviceOf(s)]++;});
+  html+='<div class="card"><h2>חיילי היחידה ('+state.soldiers.length+')</h2>'
+    +'<div class="toolbar"><div class="chips">'
+    +[["all","הכול"],["mk","מ״כ"],["driver","נהגים"],["guard","מאבטחים"]].map(function(f){
+        return '<button class="filter-chip'+(state.roleFilter===f[0]?" sel":"")
+          +'" data-act="roleFilter" data-role="'+f[0]+'">'+f[1]+' ('+counts[f[0]]+')</button>';
+      }).join("")
+    +'</div><div class="chips">'
+    +[["all","סדיר+מילואים"],["regular","סדיר"],["reserve","מילואים"]].map(function(f){
+        return '<button class="filter-chip'+(state.serviceFilter===f[0]?" sel":"")
+          +'" data-act="serviceFilter" data-service="'+f[0]+'">'+f[1]
+          +(f[0]==="all"?"":" ("+counts[f[0]]+")")+'</button>';
+      }).join("")
+    +'</div><div class="spacer"></div>'
+    +'<input type="text" id="soldierSearch" placeholder="חיפוש שם…" value="'+esc(state.search)
+    +'" style="max-width:210px"></div>';
+  if(!list.length) html+='<div class="empty">אין חיילים להצגה.</div>';
+  list.forEach(function(s){
+    html+='<div class="list-row'+(s.active?"":" inactive")+'"><div class="grow">'
+      +'<span class="nm">'+esc(fullNameOf(s))+'</span> <span class="badge">'+roleName(s.role)+'</span>'+serviceBadge(s)+' '
+      +'<span class="badge">קבוצה '+(s.group==="both"?"א+ב":s.group)+'</span>'
+      +(s.active?'':' <span class="badge bad">מושבת</span>')
+      +(s.demo?' <span class="badge warn">דוגמה</span>':'')
+      +(s.prevShift?' <span class="badge">שבוע קודם: '+(s.prevShift==="m"?"בוקר":"לילה")+'</span>':'')
+      +(s.notes?'<div class="meta">'+esc(s.notes)+'</div>':'')
+      +'</div>'
+      +'<button class="btn small" data-act="soldierEdit" data-id="'+s.id+'">עריכה</button>'
+      +'<button class="btn small" data-act="soldierToggle" data-id="'+s.id+'">'
+      +(s.active?"השבתה":"הפעלה")+'</button>'
+      +'<button class="btn small danger" data-act="soldierDelete" data-id="'+s.id+'">מחיקה</button>'
+      +'</div>';
+  });
+  html+='</div>';
+
+  html+='<div class="card"><h2>הגדרות ואישורים</h2>'
+    +'<p class="sub">קוד בסיס, שעות משמרות, שמות צוותים, כללי שיבוץ, מועד אחרון לאילוצים, '
+    +'אישורי חיילים ממתינים, סיסמת מפקד וגיבוי — הכול בלשונית ההגדרות.</p>'
+    +'<div class="toolbar"><button class="btn primary" data-act="goSettings">פתיחת הגדרות</button>'
+    +'<button class="btn" data-act="startPreview">תצוגה כחייל</button></div></div>';
+  return html;
+}
+function saveSoldier(){
+  var firstName=cleanNamePart(document.getElementById("sfFirstName").value);
+  var lastName=cleanNamePart(document.getElementById("sfLastName").value);
+  if(!firstName){toast("הזן שם פרטי");return;}
+  if(!lastName){toast("הזן שם משפחה");return;}
+  var dup=findSoldierForName(firstName,lastName);
+  if(dup&&dup.id!==state.editSoldierId){
+    toast("כבר קיים חייל בשם "+fullNameOf(dup)+" — ערוך את הרשומה הקיימת במקום ליצור כפילות");
+    return;
+  }
+  var data={
+    firstName:firstName,lastName:lastName,name:firstName+" "+lastName,
+    role:document.getElementById("sfRole").value,
+    service:document.getElementById("sfService").value,
+    group:document.getElementById("sfGroup").value,
+    canGuard:document.getElementById("sfCanGuard").checked,
+    canDrive:document.getElementById("sfCanDrive").checked,
+    active:document.getElementById("sfActive").checked,
+    notes:(document.getElementById("sfNotes").value||"").trim(),
+    prevShift:document.getElementById("sfPrevShift").value,
+    updatedAt:Date.now()
+  };
+  if(state.editSoldierId){
+    var existing=soldierById(state.editSoldierId);
+    data.demo=!!(existing&&existing.demo);
+    Object.assign(existing,data);
+    cloudSet("soldiers",state.editSoldierId,data);
+    state.editSoldierId="";toast("החייל עודכן");
+  }else{
+    var id=uid();data.id=id;data.demo=false;
+    state.soldiers.push(data);
+    cloudSet("soldiers",id,data);
+    toast(data.name+" נוסף");
+  }
+  render();
+}
+function loadDemo(){
+  var group=groupForWeek(state.weekStart),added=[];
+  [["mk","מ״כ"],["driver","נהג"],["guard","מאבטח"]].forEach(function(r){
+    for(var i=1;i<=8;i++){
+      added.push({id:uid(),firstName:r[1],lastName:"דוגמה "+i,name:r[1]+" דוגמה "+i,
+        role:r[0],service:"regular",group:group,
+        canGuard:false,canDrive:false,active:true,notes:"",demo:true,updatedAt:Date.now()});
+    }
+  });
+  added.forEach(function(s){state.soldiers.push(s);cloudSet("soldiers",s.id,s);});
+  toast("נטענו 24 חיילי דוגמה לקבוצה "+group+" — אפשר למחוק בהגדרות");
+  render();
+}
+
+
+/* ================= הגדרות (מפקד) ================= */
+function settingsHtml(){
+  if(!state.commander||state.previewAsSoldier) return commanderGateHtml();
+  applySettings();
+  var st=state.settings,wk=state.weekStart;
+  var active=sortedSoldiers(state.soldiers.filter(function(x){return x.active;}));
+  var html='<div class="card"><h2>תצוגה כחייל</h2>'
+    +'<p class="sub">ראה בדיוק מה חייל רואה: רק האילוצים שלי, המשמרות שלי והסידור שפורסם — '
+    +'בלי לצאת מחשבון המפקד. בתצוגה זו לא נשמרים שינויים.</p>'
+    +'<div class="row"><label class="f"><span>חייל לתצוגה</span><select id="previewPick">'
+    +(active.length?active.map(function(x){
+        return '<option value="'+x.id+'">'+esc(fullNameOf(x))+' ('+roleName(x.role)+' · '+serviceName(x)+')</option>';
+      }).join(""):'<option value="">אין חיילים פעילים</option>')
+    +'</select></label></div>'
+    +'<button class="btn primary" data-act="startPreview"'+(active.length?"":" disabled")+'>כניסה לתצוגה כחייל</button></div>';
+
+  html+='<div class="card"><h2>הגדרות יחידה ומשמרות</h2>'
+    +'<p class="sub">ההגדרות מסונכרנות לכל המכשירים. שינוי שעות, שמות צוותים או כללים חל מיד על כל המסכים והשיבוצים הבאים.</p>'
+    +'<label class="f"><span>שם היחידה / המחלקה</span>'
+    +'<input type="text" id="setUnitName" value="'+esc(state.unitName||"")+'"></label>'
+    +'<p class="sub" style="margin-bottom:2px">קוד הבסיס לשיתוף עם החיילים:</p>'
+    +'<div class="code-big">'+esc(state.unitCode)+'</div>'
+    +'<p class="sub">כל חייל נכנס עם שם פרטי, שם משפחה וקוד הבסיס הזה. '
+    +'בכניסה הראשונה תאשר אותו ב״אישורי כניסה״ למטה, ואחרי האישור המכשיר שלו זוכר אותו '
+    +'והוא נכנס ישר בלי אישור נוסף. להגדרת קוד בסיס אחר — ב״אבטחה וגישה״ למטה.</p>'
+    +'<div class="toolbar"><button class="btn small" data-act="copyCode">העתקת קוד הבסיס</button>'
+    +'<button class="btn small" data-act="flipGroup">השבוע בבסיס: קבוצה '
+    +groupForWeek(dateKey(mondayOf(new Date())))+' — החלפה</button></div>'
+    +'<div class="row">'
+    +'<label class="f"><span>משמרת בוקר — התחלה</span><input type="time" id="setMorningStart" value="'+esc(st.morningStart)+'"></label>'
+    +'<label class="f"><span>משמרת בוקר — סיום</span><input type="time" id="setMorningEnd" value="'+esc(st.morningEnd)+'"></label>'
+    +'<label class="f"><span>משמרת לילה — התחלה</span><input type="time" id="setNightStart" value="'+esc(st.nightStart)+'"></label>'
+    +'<label class="f"><span>משמרת לילה — סיום</span><input type="time" id="setNightEnd" value="'+esc(st.nightEnd)+'"></label>'
+    +'</div><div class="row">'
+    +'<label class="f"><span>שם צוות 1</span><input type="text" id="setTeamNorth" value="'+esc(st.teamNames.north)+'"></label>'
+    +'<label class="f"><span>שם צוות 2</span><input type="text" id="setTeamSouth" value="'+esc(st.teamNames.south)+'"></label>'
+    +'<label class="f"><span>שם צוות כוננות</span><input type="text" id="setTeamBatash" value="'+esc(st.teamNames.batash)+'"></label>'
+    +'</div>'
+    +'<h2 style="margin-top:10px">כללי שיבוץ</h2>'
+    +switchRow("setRuleRotation",st.rules.rotation,"רוטציית בוקר/לילה",
+        "מי שעשה לילות בשבוע הבסיס הקודם יעשה בוקר בשבוע הבא שלו, ולהפך")
+    +switchRow("setRuleBatash",st.rules.batashStandby,"בט״ש ככוננות אחרי משמרת",
+        "אפשר לשבץ לכוננות חייל שיורד ממשמרת, בלי כללי מנוחה מחמירים")
+    +switchRow("setRuleDriverGuard",st.rules.driverAsGuard,"נהג כמאבטח רק בחוסר",
+        "נהג יכול למלא תפקיד מאבטח כשאין מספיק מאבטחים (מאבטח לעולם לא נהג)")
+    +switchRow("setRuleRest",st.rules.restAfterNight,"מנוחה אחרי לילה",
+        "אין בוקר מיד אחרי לילה ואין משמרות צמודות של 24 שעות")
+    +'<h2 style="margin-top:14px">מועד אחרון להגשת אילוצים</h2>'
+    +'<div class="row"><label class="f"><span>יום אחרון (יחסית לשני פתיחת השבוע)</span>'
+    +'<select id="setDeadlineOffset">'
+    +[["","ללא מועד אחרון"],["-3","שישי שלפני"],["-2","שבת שלפני"],["-1","ראשון שלפני"],
+      ["0","שני — יום הפתיחה"],["1","שלישי"],["2","רביעי"],["3","חמישי"]].map(function(o){
+        return '<option value="'+o[0]+'"'+(String(st.deadlineOffset)===o[0]?" selected":"")+'>'+o[1]+'</option>';
+      }).join("")
+    +'</select></label>'
+    +'<label class="f"><span>שעה</span><input type="time" id="setDeadlineTime" value="'+esc(st.deadlineTime||"18:00")+'"></label></div>'
+    +'<p class="sub">אחרי המועד חיילים לא יוכלו לשלוח או לשנות אילוצים לאותו שבוע. אתה כמפקד תמיד יכול לערוך.</p>'
+    +'<button class="btn primary" style="width:100%" data-act="saveSettings">שמירת הגדרות</button></div>';
+
+  html+=membersHtml();
+
+  html+='<div class="card"><h2>אבטחה וגישה</h2>'
+    +'<p class="sub">שינוי סיסמת מפקד:</p>'
+    +'<div class="row"><label class="f"><span>סיסמה נוכחית</span><input type="password" id="curPass"></label>'
+    +'<label class="f"><span>סיסמה חדשה</span><input type="password" id="newPass"></label>'
+    +'<label class="f"><span>אימות סיסמה חדשה</span><input type="password" id="newPass2"></label></div>'
+    +'<button class="btn" data-act="changePassword">שינוי סיסמה</button>'
+    +'<div class="divider">הגדרת / החלפת קוד בסיס</div>'
+    +(state.localOnly
+      ?'<p class="sub">במצב מקומי אין קוד בסיס להחלפה.</p>'
+      :'<p class="sub">אפשר להגדיר קוד בסיס לבחירתך (4–12 אותיות באנגלית או ספרות) '
+       +'או ליצור קוד אקראי חדש. כל הנתונים יועברו לקוד החדש וקוד הבסיס הישן יפסיק לעבוד. '
+       +'החיילים ייכנסו מחדש עם שם פרטי, שם משפחה וקוד הבסיס החדש, '
+       +'ולאחר אישורך יחוברו לרשומה הקיימת שלהם בלי כפילות. נדרשת סיסמת המפקד.</p>'
+       +'<label class="f"><span>קוד בסיס חדש לבחירתך</span>'
+       +'<input type="text" id="customBaseCode" dir="ltr" maxlength="12" '
+       +'style="text-align:center;letter-spacing:.15em;text-transform:uppercase" '
+       +'placeholder="למשל: BASE1234" autocomplete="off"></label>'
+       +'<label class="f"><span>סיסמת מפקד לאישור</span><input type="password" id="regenPass"></label>'
+       +'<div class="toolbar">'
+       +'<button class="btn danger" data-act="setBaseCode">הגדרת קוד הבסיס שהזנתי</button>'
+       +'<button class="btn" data-act="regenCode">יצירת קוד בסיס אקראי</button></div>')
+    +'<div class="divider">מכשיר זה</div>'
+    +'<div class="toolbar"><button class="btn small" data-act="lockCommander">נעילת מסך מפקד</button>'
+    +'<button class="btn small danger" data-act="leaveUnit">יציאה מהיחידה במכשיר זה</button></div>'
+    +(state.localOnly?'<p class="sub">מצב מקומי: הנתונים נשמרים רק במכשיר הזה. '
+      +'לסנכרון עם החיילים צא מהיחידה וצור יחידה חדשה עם חיבור לאינטרנט.</p>':'')
+    +'</div>';
+
+  html+='<div class="card"><h2>גיבוי, ייבוא ואיפוס</h2>'
+    +'<p class="sub">הגיבוי כולל חיילים, אילוצים, סידורים, אישורי כניסה והגדרות (בלי סיסמת מפקד).</p>'
+    +'<div class="toolbar"><button class="btn" data-act="exportBackup">ייצוא גיבוי (JSON)</button></div>'
+    +'<label class="f"><span>ייבוא גיבוי — יחליף את הנתונים הנוכחיים ביחידה</span>'
+    +'<input type="file" id="importFile" accept=".json,application/json"></label>'
+    +'<div class="divider">איפוס שבוע</div>'
+    +'<p class="sub">מחיקת הסידור והאילוצים של '+weekLabel(wk)+' בלבד. חיילים והגדרות לא ייפגעו.</p>'
+    +'<button class="btn danger" data-act="resetWeek">איפוס שבוע '+weekLabel(wk)+'</button>'
+    +'<div class="divider">חיילי דוגמה</div>'
+    +'<div class="toolbar"><button class="btn small" data-act="loadDemo">טען חיילי דוגמה (שמות גנריים)</button>'
+    +(state.soldiers.some(function(x){return x.demo;})
+      ?'<button class="btn small danger" data-act="deleteDemo">מחק חיילי דוגמה</button>':'')
+    +'</div></div>';
+  return html;
+}
+function switchRow(id,on,title,desc){
+  return '<label class="switch-row"><input type="checkbox" id="'+id+'"'+(on?" checked":"")+'>'
+    +'<span><b>'+esc(title)+'</b><span>'+esc(desc)+'</span></span></label>';
+}
+function saveSettings(){
+  var name=(document.getElementById("setUnitName").value||"").trim();
+  if(!name){toast("הזן שם יחידה");return;}
+  var teams={north:(document.getElementById("setTeamNorth").value||"").trim(),
+             south:(document.getElementById("setTeamSouth").value||"").trim(),
+             batash:(document.getElementById("setTeamBatash").value||"").trim()};
+  if(!teams.north||!teams.south||!teams.batash){toast("הזן שמות לכל הצוותים");return;}
+  state.unitName=name;
+  state.settings={
+    morningStart:document.getElementById("setMorningStart").value||"09:00",
+    morningEnd:document.getElementById("setMorningEnd").value||"21:00",
+    nightStart:document.getElementById("setNightStart").value||"21:00",
+    nightEnd:document.getElementById("setNightEnd").value||"09:00",
+    teamNames:teams,
+    rules:{
+      rotation:document.getElementById("setRuleRotation").checked,
+      batashStandby:document.getElementById("setRuleBatash").checked,
+      driverAsGuard:document.getElementById("setRuleDriverGuard").checked,
+      restAfterNight:document.getElementById("setRuleRest").checked
+    },
+    deadlineOffset:document.getElementById("setDeadlineOffset").value,
+    deadlineTime:document.getElementById("setDeadlineTime").value||"18:00"
+  };
+  applySettings();saveLocal();
+  cloudUnit({name:name,settings:state.settings}).then(function(){
+    render();toast("ההגדרות נשמרו ומסונכרנות ✓");
+  });
+}
+function changePassword(){
+  var cur=document.getElementById("curPass").value||"";
+  var nw=document.getElementById("newPass").value||"";
+  var nw2=document.getElementById("newPass2").value||"";
+  if(nw.length<8){toast("סיסמה חדשה: 8 תווים לפחות");return;}
+  if(nw!==nw2){toast("הסיסמאות החדשות לא תואמות");return;}
+  sha256(state.unitCode+":"+cur).then(function(hash){
+    if(hash!==state.commanderHash){toast("הסיסמה הנוכחית שגויה");return;}
+    return sha256(state.unitCode+":"+nw).then(function(newHash){
+      state.commanderHash=newHash;saveLocal();
+      return cloudUnit({commanderHash:newHash}).then(function(){
+        render();toast("סיסמת המפקד שונתה ✓");
+      });
+    });
+  });
+}
+function exportBackup(){
+  var data={version:1,exportedAt:new Date().toISOString(),
+    unit:{name:state.unitName,anchorWeek:state.anchorWeek,anchorGroup:state.anchorGroup,
+          settings:state.settings},
+    soldiers:state.soldiers,constraints:state.constraints,
+    schedules:state.schedules,members:state.members};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="sidur-backup-"+dateKey(new Date())+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  toast("הגיבוי הורד");
+}
+function handleImportFile(file){
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(String(reader.result||""));
+      if(!data||!Array.isArray(data.soldiers)||typeof data.constraints!=="object"
+         ||typeof data.schedules!=="object") throw new Error("bad");
+      state.pendingImport=data;
+      confirmSheet("ייבוא גיבוי",
+        "הייבוא יחליף את הנתונים הנוכחיים: "+data.soldiers.length+" חיילים, "
+        +Object.keys(data.constraints||{}).length+" רשומות אילוצים, "
+        +Object.keys(data.schedules||{}).length+" סידורים שבועיים"
+        +(Array.isArray(data.members)?", "+data.members.length+" אישורי כניסה":"")
+        +". להמשיך?","ייבוא והחלפה","importYes");
+    }catch(e){toast("הקובץ אינו גיבוי תקין של המערכת");}
+  };
+  reader.readAsText(file);
+}
+function applyImport(){
+  var data=state.pendingImport; if(!data) return;
+  state.pendingImport=null;
+  if(data.unit){
+    if(data.unit.name) state.unitName=data.unit.name;
+    if(data.unit.anchorWeek) state.anchorWeek=data.unit.anchorWeek;
+    if(data.unit.anchorGroup) state.anchorGroup=data.unit.anchorGroup;
+    if(data.unit.settings) state.settings=mergeSettings(data.unit.settings);
+  }
+  state.soldiers=data.soldiers||[];
+  state.soldiers.forEach(normalizeNameFields);
+  state.constraints=data.constraints||{};
+  state.schedules=data.schedules||{};
+  if(Array.isArray(data.members)){
+    state.members=data.members;state.members.forEach(normalizeNameFields);
+  }
+  applySettings();saveLocal();closeSheet();render();
+  cloudUnit({name:state.unitName,anchorWeek:state.anchorWeek,
+             anchorGroup:state.anchorGroup,settings:state.settings});
+  if(state.localOnly||!ensureFirebase()){toast("הגיבוי יובא ✓");return;}
+  var jobs=[];
+  function syncColl(coll,items){
+    var keep={}; items.forEach(function(it){keep[it.id]=1;});
+    jobs.push(unitRef().collection(coll).get().then(function(snap){
+      var ps=[];
+      snap.forEach(function(doc){if(!keep[doc.id]) ps.push(doc.ref.delete());});
+      items.forEach(function(it){
+        var copy=JSON.parse(JSON.stringify(it)); var id=copy.id; delete copy.id;
+        ps.push(unitRef().collection(coll).doc(id).set(copy));
+      });
+      return Promise.all(ps);
+    }));
+  }
+  function mapItems(map){
+    return Object.keys(map).map(function(k){
+      var copy=JSON.parse(JSON.stringify(map[k])); copy.id=k; return copy;});
+  }
+  syncColl("soldiers",state.soldiers);
+  syncColl("constraints",mapItems(state.constraints));
+  syncColl("schedules",mapItems(state.schedules));
+  if(Array.isArray(data.members)) syncColl("members",state.members);
+  Promise.all(jobs).then(function(){toast("הגיבוי יובא וסונכרן ✓");render();})
+    .catch(function(){toast("הייבוא נשמר במכשיר, הסנכרון נכשל — בדוק חיבור");});
+}
+function regenCode(custom){
+  var pass=(document.getElementById("regenPass")||{}).value||"";
+  if(!pass){toast("הזן סיסמת מפקד לאישור");return;}
+  var target="";
+  if(custom){
+    target=(document.getElementById("customBaseCode").value||"")
+      .trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+    if(target.length<4||target.length>12){
+      toast("קוד בסיס: 4–12 אותיות באנגלית או ספרות");return;}
+    if(target===state.unitCode){toast("זה כבר קוד הבסיס הנוכחי");return;}
+    if(!ensureFirebase()){toast("אין חיבור כרגע — נסה שוב כשיהיה אינטרנט");return;}
+  }
+  sha256(state.unitCode+":"+pass).then(function(hash){
+    if(hash!==state.commanderHash){toast("סיסמת מפקד שגויה");return;}
+    var confirmIt=function(){
+      state._regenPass=pass;state._regenTarget=target;
+      confirmSheet("החלפת קוד בסיס",
+        (target?"קוד הבסיס יוגדר ל־"+target+". ":"ייווצר קוד בסיס אקראי חדש. ")
+        +"כל הנתונים יועברו לקוד החדש וקוד הבסיס הישן יפסיק לעבוד. "
+        +"החיילים ייכנסו מחדש עם שם פרטי, שם משפחה וקוד הבסיס החדש, "
+        +"ולאחר אישורך יחוברו לרשומה הקיימת שלהם בלי כפילות. להמשיך?",
+        "החלפת קוד הבסיס","regenCodeYes");
+    };
+    if(!target){confirmIt();return;}
+    return fbDb.collection("shiftUnits").doc(target).get().then(function(snap){
+      if(snap.exists){toast("קוד הבסיס הזה כבר תפוס — בחר קוד אחר");return;}
+      confirmIt();
+    });
+  }).catch(function(){toast("הבדיקה נכשלה — בדוק חיבור ונסה שוב");});
+}
+function regenCodeYes(){
+  var pass=state._regenPass; if(!pass||!ensureFirebase()) return;
+  var oldCode=state.unitCode,newCode=state._regenTarget||genCode();
+  var oldRef=fbDb.collection("shiftUnits").doc(oldCode);
+  var newRef=fbDb.collection("shiftUnits").doc(newCode);
+  var colls=["soldiers","constraints","schedules","members"];
+  toast("מעביר נתונים לקוד הבסיס החדש…");
+  var checkTaken=state._regenTarget
+    ?newRef.get().then(function(snap){
+        if(snap.exists) throw new Error("taken");})
+    :Promise.resolve();
+  checkTaken.then(function(){
+    return sha256(newCode+":"+pass);
+  }).then(function(newHash){
+    return newRef.set({name:state.unitName,commanderHash:newHash,
+      anchorWeek:state.anchorWeek,anchorGroup:state.anchorGroup,
+      settings:state.settings,createdAt:Date.now()}).then(function(){
+      return Promise.all(colls.map(function(c){
+        return oldRef.collection(c).get().then(function(snap){
+          var ps=[];
+          snap.forEach(function(doc){ps.push(newRef.collection(c).doc(doc.id).set(doc.data()));});
+          return Promise.all(ps);
+        });
+      }));
+    }).then(function(){
+      return Promise.all(colls.map(function(c){
+        return oldRef.collection(c).get().then(function(snap){
+          var ps=[]; snap.forEach(function(doc){ps.push(doc.ref.delete());});
+          return Promise.all(ps);
+        });
+      }));
+    }).then(function(){return oldRef.delete();})
+    .then(function(){
+      state.unitCode=newCode;state.commanderHash=newHash;
+      state._regenPass="";state._regenTarget="";
+      saveLocal();startSync();render();
+      openSheet('<h3>קוד הבסיס הוחלף</h3><p class="sub">זה קוד הבסיס החדש לשיתוף עם החיילים. '
+        +'קוד הבסיס הישן כבר לא עובד. כל חייל ייכנס עם שם פרטי, שם משפחה וקוד הבסיס החדש, '
+        +'ולאחר אישורך יחובר לרשומה הקיימת שלו.</p><div class="code-big">'+esc(newCode)+'</div>'
+        +'<div class="row"><button class="btn primary" data-act="copyCode">העתקת קוד הבסיס</button>'
+        +'<button class="btn" data-act="closeSheet">סגירה</button></div>');
+    });
+  }).catch(function(e){
+    toast(e&&e.message==="taken"
+      ?"קוד הבסיס הזה כבר תפוס — בחר קוד אחר"
+      :"החלפת קוד הבסיס נכשלה — בדוק חיבור ונסה שוב");
+  });
+}
+
+/* ================= גיליון תחתון ================= */
+function openSheet(html){
+  document.getElementById("sheetRoot").innerHTML=
+    '<div class="sheet-back" data-act="sheetBack"><div class="sheet">'+html+'</div></div>';
+  bindSheet();
+}
+function closeSheet(){document.getElementById("sheetRoot").innerHTML="";}
+function bindSheet(){
+  document.querySelectorAll("#sheetRoot [data-act]").forEach(function(b){
+    b.onclick=function(ev){
+      if(b.dataset.act==="sheetBack"&&ev.target!==b) return;
+      handleAction(b);
+    };
+  });
+}
+function confirmSheet(title,body,actLabel,act,extra){
+  openSheet('<h3>'+esc(title)+'</h3><p class="sub">'+esc(body)+'</p>'
+    +'<div class="row"><button class="btn danger" data-act="'+act+'" '+(extra||"")+'>'
+    +esc(actLabel)+'</button>'
+    +'<button class="btn" data-act="closeSheet">ביטול</button></div>');
+}
+
+/* ================= פעולות ================= */
+function copyText(text,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(msg);},
+      function(){toast("ההעתקה נכשלה");});
+  }else toast("ההעתקה לא נתמכת במכשיר הזה");
+}
+function handleAction(b){
+  var act=b.dataset.act,wk=state.weekStart;
+  if(act==="entryMode"){state.entryMode=b.dataset.mode;render();}
+  else if(act==="soldierJoin") soldierJoin();
+  else if(act==="commanderJoin") commanderJoin();
+  else if(act==="goSettings"){state.tab="settings";render();window.scrollTo(0,0);}
+  else if(act==="startPreview"){
+    var pick=document.getElementById("previewPick");
+    var pid=(pick&&pick.value)||state.myId
+      ||(state.soldiers.filter(function(x){return x.active;})[0]||{}).id;
+    if(!pid){toast("אין חיילים פעילים לתצוגה — הוסף חייל קודם");return;}
+    state.previewAsSoldier=true;state.previewSoldierId=pid;
+    state.consSoldierId=pid;state.consDraft=null;state.tab="myshifts";
+    render();window.scrollTo(0,0);
+  }
+  else if(act==="exitPreview"){
+    state.previewAsSoldier=false;state.consDraft=null;state.tab="settings";
+    render();window.scrollTo(0,0);
+  }
+  else if(act==="saveSettings") saveSettings();
+  else if(act==="changePassword") changePassword();
+  else if(act==="exportBackup") exportBackup();
+  else if(act==="importYes") applyImport();
+  else if(act==="regenCode") regenCode(false);
+  else if(act==="setBaseCode") regenCode(true);
+  else if(act==="regenCodeYes") regenCodeYes();
+  else if(act==="resetWeek"){
+    confirmSheet("איפוס שבוע","למחוק את הסידור והאילוצים של "+weekLabel(wk)
+      +"? חיילים והגדרות לא ייפגעו.","איפוס שבוע","resetWeekYes");
+  }
+  else if(act==="resetWeekYes"){
+    delete state.schedules[wk];state.lastReport=null;
+    cloudDelete("schedules",wk);
+    Object.keys(state.constraints).forEach(function(k){
+      if(k.slice(-(wk.length+1))==="|"+wk){
+        delete state.constraints[k];cloudDelete("constraints",k);
+      }
+    });
+    state.consDraft=null;saveLocal();closeSheet();render();
+    toast("השבוע אופס — סידור ואילוצים נמחקו");
+  }
+  else if(act==="create") createUnit(false);
+  else if(act==="createLocal") createUnit(true);
+  else if(act==="join") joinUnit();
+  else if(act==="tab"){state.tab=b.dataset.tab;render();window.scrollTo(0,0);}
+  else if(act==="weekPrev"){state.weekStart=addDaysKey(wk,-7);state.lastReport=null;render();}
+  else if(act==="weekNext"){state.weekStart=addDaysKey(wk,7);state.lastReport=null;render();}
+  else if(act==="weekToday"){state.weekStart=dateKey(mondayOf(new Date()));state.lastReport=null;render();}
+  else if(act==="copyCode") copyText(state.unitCode,"קוד הבסיס הועתק — שלח אותו לחיילים");
+  else if(act==="copyText") copyText(scheduleText(wk),"הסידור הועתק כטקסט");
+  else if(act==="exportPrint") exportPrintFile(wk);
+  else if(act==="closeSheet") closeSheet();
+  else if(act==="sheetBack") closeSheet();
+  else if(act==="unlock") tryUnlock();
+  else if(act==="register") registerMember();
+  else if(act==="memberApprove") approveMember(b.dataset.id);
+  else if(act==="memberBlock") blockMember(b.dataset.id);
+  else if(act==="lockCommander"){state.commander=false;state.previewAsSoldier=false;state.tab="schedule";saveLocal();render();toast("מסך המפקד ננעל");}
+  else if(act==="consToggle"){
+    var d=state.consDraft;if(!d)return;
+    var k=b.dataset.day+"|"+b.dataset.shift;
+    d.slots[k]=((d.slots[k]||0)+1)%3;
+    if(!d.slots[k]) delete d.slots[k];
+    d.note=(document.getElementById("consNote")||{}).value||d.note;
+    render();
+  }
+  else if(act==="consSave") saveConstraints();
+  else if(act==="consClear"){
+    if(state.consDraft){state.consDraft.slots={};render();}
+  }
+  else if(act==="consEdit"){
+    state.consSoldierId=b.dataset.id;state.consDraft=null;render();window.scrollTo(0,0);
+  }
+  else if(act==="consDelete"){
+    confirmSheet("מחיקת אילוצים","למחוק את האילוצים של החייל לשבוע הזה?","מחיקה",
+      "consDeleteYes",'data-id="'+b.dataset.id+'"');
+  }
+  else if(act==="consDeleteYes"){
+    var key=consKey(b.dataset.id,wk);
+    delete state.constraints[key];state.consDraft=null;
+    cloudDelete("constraints",key);closeSheet();render();toast("האילוצים נמחקו");
+  }
+  else if(act==="autoBuild"){
+    var manualCount=Object.keys(scheduleOf(wk).manual||{}).length;
+    if(manualCount>0){
+      confirmSheet("שיבוץ אוטומטי מלא","יש "+manualCount+" תאים ידניים נעולים. שיבוץ מלא ידרוס גם אותם. להשלמה בלי לגעת בהם בחר ״השלמה אוטומטית לתאים ריקים בלבד״.",
+        "דרוס הכול ושַבץ","autoBuildYes");
+    }else handleAction({dataset:{act:"autoBuildYes"}});
+  }
+  else if(act==="autoBuildYes"||act==="autoComplete"){
+    var keep=act==="autoComplete";
+    var result=autoBuild(wk,keep);
+    var sched=scheduleOf(wk);
+    sched.assignments=result.assignments;sched.published=false;
+    if(!keep) sched.manual={};
+    state.lastReport=result;state.lastReport.weekKey=wk;
+    saveSchedule(wk,sched).then(function(){
+      closeSheet();render();
+      toast(result.unfilled.length
+        ?"השיבוץ הושלם עם "+result.unfilled.length+" חוסרים — ראה דוח"
+        :"השיבוץ הושלם — כל התאים מאוישים ✓");
+    });
+  }
+  else if(act==="startManual"){
+    state.buildMode="manual";
+    if(filledCount(wk)>0){
+      confirmSheet("התחלת סידור ידני","לנקות את הסידור הנוכחי ולהתחיל מטבלה ריקה? כל תא שתשבץ יישמר אוטומטית ויינעל.",
+        "נקה והתחל ידני","clearScheduleYes");
+    }else{render();toast("מצב ידני — לחץ על תא כדי לשבץ");window.scrollTo(0,document.body.scrollHeight);}
+  }
+  else if(act==="clearSchedule"){
+    confirmSheet("ניקוי סידור","למחוק את כל השיבוצים של "+weekLabel(wk)+"?","ניקוי","clearScheduleYes");
+  }
+  else if(act==="clearScheduleYes"){
+    var s2=scheduleOf(wk);s2.assignments={};s2.manual={};s2.published=false;state.lastReport=null;state.buildMode="manual";
+    saveSchedule(wk,s2);closeSheet();render();
+  }
+  else if(act==="publish"){
+    var s3=scheduleOf(wk);s3.published=true;
+    saveSchedule(wk,s3).then(function(){render();toast("הסידור פורסם — החיילים יכולים לראות אותו");});
+  }
+  else if(act==="unpublish"){
+    var s4=scheduleOf(wk);s4.published=false;
+    saveSchedule(wk,s4).then(function(){render();});
+  }
+  else if(act==="cell") openCellEditor(b.dataset.key);
+  else if(act==="cellPick") setCell(b.dataset.key,b.dataset.id);
+  else if(act==="cellClear") setCell(b.dataset.key,null);
+  else if(act==="soldierSave") saveSoldier();
+  else if(act==="soldierCancelEdit"){state.editSoldierId="";render();}
+  else if(act==="soldierEdit"){state.editSoldierId=b.dataset.id;render();window.scrollTo(0,0);}
+  else if(act==="soldierToggle"){
+    var s=soldierById(b.dataset.id);
+    if(s){s.active=!s.active;s.updatedAt=Date.now();cloudSet("soldiers",s.id,s);render();}
+  }
+  else if(act==="soldierDelete"){
+    var sd=soldierById(b.dataset.id);
+    confirmSheet("מחיקת חייל","למחוק את "+(sd?fullNameOf(sd):"")+" מהיחידה? אפשר גם רק להשבית.",
+      "מחיקה","soldierDeleteYes",'data-id="'+b.dataset.id+'"');
+  }
+  else if(act==="soldierDeleteYes"){
+    state.soldiers=state.soldiers.filter(function(x){return x.id!==b.dataset.id;});
+    cloudDelete("soldiers",b.dataset.id);closeSheet();render();toast("החייל נמחק");
+  }
+  else if(act==="roleFilter"){state.roleFilter=b.dataset.role;render();}
+  else if(act==="serviceFilter"){state.serviceFilter=b.dataset.service;render();}
+  else if(act==="buildMode"){state.buildMode=b.dataset.mode;render();}
+  else if(act==="loadDemo") loadDemo();
+  else if(act==="deleteDemo"){
+    var demos=state.soldiers.filter(function(s){return s.demo;});
+    state.soldiers=state.soldiers.filter(function(s){return !s.demo;});
+    demos.forEach(function(s){cloudDelete("soldiers",s.id);});
+    render();toast("חיילי הדוגמה נמחקו");
+  }
+  else if(act==="flipGroup"){
+    state.anchorWeek=dateKey(mondayOf(new Date()));
+    state.anchorGroup=groupForWeek(state.anchorWeek)==="A"?"B":"A";
+    cloudUnit({anchorWeek:state.anchorWeek,anchorGroup:state.anchorGroup});
+    render();toast("השבוע בבסיס: קבוצה "+state.anchorGroup);
+  }
+  else if(act==="leaveUnit"){
+    confirmSheet("יציאה מהיחידה","המכשיר יתנתק מהיחידה. הנתונים בענן לא יימחקו.",
+      "יציאה","leaveUnitYes");
+  }
+  else if(act==="leaveUnitYes"){
+    unsubs.forEach(function(u){try{u();}catch(e){}});unsubs=[];
+    state.unitCode="";state.unitName="";state.commanderHash="";state.soldiers=[];
+    state.constraints={};state.schedules={};state.commander=false;state.localOnly=false;
+    state.myId="";state.consSoldierId="";state.consDraft=null;
+    state.members=[];state.memberId="";state.memberStatus="";state.memberName="";
+    state.previewAsSoldier=false;state.previewSoldierId="";state.settings=null;state.entryMode="soldier";
+    try{localStorage.removeItem(LS_KEY);}catch(e){}
+    closeSheet();render();
+  }
+}
+function bindMain(){
+  document.querySelectorAll("#app [data-act]").forEach(function(b){
+    b.onclick=function(){handleAction(b);};
+  });
+  var my=document.getElementById("mySelect");
+  if(my) my.onchange=function(){state.myId=my.value;saveLocal();render();};
+  var cons=document.getElementById("consSelect");
+  if(cons) cons.onchange=function(){
+    state.consSoldierId=cons.value;state.consDraft=null;render();
+  };
+  var search=document.getElementById("soldierSearch");
+  if(search) search.oninput=function(){
+    state.search=search.value;
+    var pos=search.selectionStart;
+    render();
+    var again=document.getElementById("soldierSearch");
+    if(again){again.focus();again.setSelectionRange(pos,pos);}
+  };
+  var pvSel=document.getElementById("previewSelect");
+  if(pvSel) pvSel.onchange=function(){
+    state.previewSoldierId=pvSel.value;state.consSoldierId=pvSel.value;state.consDraft=null;render();
+  };
+  var imp=document.getElementById("importFile");
+  if(imp) imp.onchange=function(){handleImportFile(imp.files&&imp.files[0]);};
+  var pass=document.getElementById("cmdPass");
+  if(pass) pass.onkeydown=function(ev){if(ev.key==="Enter")tryUnlock();};
+}
+
+/* ================= אתחול ================= */
+loadLocal();
+state.settings=mergeSettings(state.settings);applySettings();
+if(state.unitCode&&hasAccess()&&!state.commander) state.tab="myshifts";
+if(state.unitCode&&!state.anchorWeek) state.anchorWeek=dateKey(mondayOf(new Date()));
+render();
+if(state.unitCode) startSync();
+</script>
+</body>
+</html>
