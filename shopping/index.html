@@ -25,7 +25,7 @@
       radial-gradient(480px 280px at -10% 240px, #fff1cf 0, transparent 55%),
       var(--bg);
     color:var(--ink);font-family:"Heebo",system-ui,-apple-system,"Segoe UI",sans-serif;
-    padding-bottom:calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding-bottom:calc(116px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
   body.modal-open{overflow:hidden}
   button,input,select,textarea{font:inherit;color:inherit}
@@ -311,7 +311,7 @@
   .btn-ghost{background:#f0f5f0;color:var(--ink)}
   .btn-danger{background:#fdf0f0;color:var(--red)}
 
-  .toast{position:fixed;inset-inline:0;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:90;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+  .toast{position:fixed;inset-inline:0;bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:90;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
   .toast span{background:#14261a;color:#fff;font-weight:800;padding:13px 22px;border-radius:99px;box-shadow:0 14px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(14px);transition:all .25s;text-align:center}
   .toast.show span{opacity:1;transform:none}
   body.modal-open .toast{bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
@@ -450,13 +450,43 @@
     .super-qty span{min-width:64px}
     .live-pill{display:none}
   }
+
+  /* ===== views + bottom navigation ===== */
+  .view[hidden]{display:none}
+  .bottom-nav{
+    position:fixed;z-index:50;inset-inline:14px;max-width:520px;margin:0 auto;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px;
+    background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:26px;
+    box-shadow:0 16px 36px rgba(20,70,35,.22);backdrop-filter:blur(10px);
+  }
+  .nav-btn{min-height:58px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:.95rem;color:var(--muted)}
+  .nav-btn svg{width:26px;height:26px}
+  .nav-btn.active{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;box-shadow:0 8px 18px rgba(21,153,71,.32)}
+  .nav-btn:active{transform:scale(.98)}
+  .profile-hero{
+    position:relative;overflow:hidden;border-radius:26px;color:#fff;
+    background:linear-gradient(135deg,#14261a 0%,#0b6e32 58%,#159947 100%);
+    padding:20px 20px 18px;box-shadow:0 16px 34px rgba(11,110,50,.28);
+  }
+  .profile-hero::after{content:"";position:absolute;inset-inline-end:-46px;top:-46px;width:170px;height:170px;border-radius:50%;background:rgba(255,197,49,.28)}
+  .profile-top{position:relative;z-index:1;display:flex;align-items:center;gap:14px}
+  .profile-avatar{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+  .profile-avatar svg{width:34px;height:34px}
+  .profile-hero h1{margin:0;font-size:1.65rem;font-weight:900;line-height:1.15}
+  .profile-hero .sub{margin:2px 0 0;font-size:.95rem;opacity:.92;font-weight:500}
+  .profile-hero .count b.count-name{font-size:1.12rem;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tools-grid.two{grid-template-columns:1fr 1fr}
+  @media(min-width:620px){.tools-grid.two{grid-template-columns:1fr 1fr}}
+  .finish-action{grid-column:1/-1;background:linear-gradient(135deg,var(--green-dark),var(--green));border-color:var(--green);color:#fff;box-shadow:0 10px 20px rgba(21,153,71,.3)}
+  .share-wide{grid-column:1/-1}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main class="wrap">
-
-  <section class="summary" aria-label="סיכום הרשימה">
+<div class="view" id="view-home">
+<section class="summary" aria-label="סיכום הרשימה">
     <div class="summary-top">
       <div class="cart-badge" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="#0b6e32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6" fill="#ff7a1a" stroke="none"/><circle cx="19" cy="21" r="1.6" fill="#ff7a1a" stroke="none"/><path d="M2.5 3h2l2.6 12.5a2 2 0 0 0 2 1.5h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
@@ -509,102 +539,6 @@
     </button>
   </section>
 
-  <section class="card" aria-label="הוספה מהירה">
-    <h2>
-      <svg viewBox="0 0 24 24" fill="none" stroke="#159947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
-      הוספה מהירה
-    </h2>
-    <div class="tools-grid">
-      <button type="button" class="tool-btn" id="voiceBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
-        הכתבה קולית
-      </button>
-      <button type="button" class="tool-btn" id="barcodeBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#14261a" stroke-width="2.1" stroke-linecap="round"><path d="M4 6v12M7.5 6v12M11 6v12M14 6v12M17.5 6v12M20 6v12"/></svg>
-        סריקת ברקוד
-      </button>
-      <button type="button" class="tool-btn" id="shareCodeBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#7c5cd6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>
-        קוד שיתוף
-      </button>
-      <button type="button" class="tool-btn" id="finishBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#0b6e32" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 6.5"/><path d="M4 21h16"/></svg>
-        סיום ושמירה
-      </button>
-    </div>
-    <p class="tool-status" id="toolStatus" aria-live="polite">אפשר להגיד ״תוסיף חלב ולחם״, לסרוק ברקוד, או לשתף את הרשימה בקוד.</p>
-  </section>
-
-  <section class="card" aria-label="רשימות מוכנות">
-    <h2>
-      <svg viewBox="0 0 24 24" fill="none" stroke="#159947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.6" cy="6" r="1.3" fill="#ff7a1a" stroke="none"/><circle cx="3.6" cy="12" r="1.3" fill="#ff7a1a" stroke="none"/><circle cx="3.6" cy="18" r="1.3" fill="#ff7a1a" stroke="none"/></svg>
-      רשימות מוכנות בלחיצה
-    </h2>
-    <div class="preset-grid" id="presetGrid"></div>
-  </section>
-
-  <section class="card" aria-label="תקציב ותזכורת">
-    <h2>
-      <svg viewBox="0 0 24 24" fill="none" stroke="#159947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10h19"/><circle cx="17" cy="15" r="1.4" fill="#ff7a1a" stroke="none"/></svg>
-      תקציב ותזכורת
-    </h2>
-    <div class="store-row">
-      <div class="remind-field">
-        <label for="storeSelect">הסופר המועדף שלי</label>
-        <select id="storeSelect" aria-label="בחירת סופר מועדף">
-          <option value="">עוד לא בחרתי</option>
-          <option value="rami">רמי לוי</option>
-          <option value="osher">אושר עד</option>
-          <option value="yochananof">יוחננוף</option>
-          <option value="victory">ויקטורי</option>
-          <option value="shufersal">שופרסל</option>
-          <option value="tivtaam">טיב טעם</option>
-          <option value="ampm">AM:PM</option>
-          <option value="other">סופר אחר</option>
-        </select>
-      </div>
-      <p class="budget-text" id="storeNote" style="flex:1;min-width:180px;margin:0">המחירים המשוערים מתעדכנים לפי הסופר שבחרתם ולפי קבלות קודמות שהזנתם.</p>
-    </div>
-    <div class="budget-row">
-      <div class="budget-field">
-        <label for="budgetInput">תקציב לקנייה (₪)</label>
-        <input class="money-input" id="budgetInput" type="number" min="0" step="10" inputmode="decimal" placeholder="למשל 300" aria-label="תקציב לקנייה בשקלים">
-      </div>
-      <div class="budget-field">
-        <label>סכום משוער של הרשימה</label>
-        <input class="money-input" id="estTotalInput" type="text" value="₪0" readonly aria-label="סכום משוער של הרשימה">
-      </div>
-    </div>
-    <div class="budget-bar" aria-hidden="true"><i id="budgetBar"></i></div>
-    <p class="budget-text" id="budgetText">המחירים משוערים — אפשר לערוך מחיר של כל מוצר בלחיצה עליו ברשימה.</p>
-    <div class="remind-row">
-      <div class="remind-field">
-        <label for="remindWhen">מתי להזכיר לי?</label>
-        <select id="remindWhen" aria-label="מועד התזכורת">
-          <option value="evening">ערב לפני הקנייה, 20:00</option>
-          <option value="morning">בוקר הקנייה, 08:00</option>
-          <option value="early">בוקר הקנייה, 07:00</option>
-        </select>
-      </div>
-      <button type="button" class="remind-btn primary" id="icsBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>
-        הוספה ליומן
-      </button>
-      <button type="button" class="remind-btn" id="notifyBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#0b6e32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16H6c1.2-1.6 2-3.2 2-6a4 4 0 0 1 8 0c0 2.8.8 4.4 2 6z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/></svg>
-        התראת דפדפן
-      </button>
-    </div>
-    <div class="aisle-box">
-      <div class="aisle-head">
-        <b>סדר המדפים בסופר</b>
-        <span id="aisleNote">הרשימה ומצב סופר מסודרים לפי סדר ההליכה בין המחלקות. הזיזו עם החצים לפי הסופר שלכם — הסדר נשמר לכל סופר בנפרד.</span>
-        <button type="button" class="aisle-reset" id="aisleReset">איפוס סדר</button>
-      </div>
-      <div class="aisle-list" id="aisleList"></div>
-    </div>
-  </section>
-
   <section class="card" aria-label="טבלת מוצרים">
     <div class="catalog-head">
       <div>
@@ -623,6 +557,25 @@
     </div>
     <div class="chips catalog-cats" id="catalogCats" role="group" aria-label="סינון מוצרים לפי קטגוריה"></div>
     <div class="product-grid" id="productGrid"></div>
+  </section>
+
+  <section class="card" aria-label="הוספה מהירה">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#159947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+      הוספה מהירה
+    </h2>
+    <div class="tools-grid two">
+      <button type="button" class="tool-btn" id="voiceBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+        הכתבה קולית
+      </button>
+      <button type="button" class="tool-btn" id="barcodeBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#14261a" stroke-width="2.1" stroke-linecap="round"><path d="M4 6v12M7.5 6v12M11 6v12M14 6v12M17.5 6v12M20 6v12"/></svg>
+        סריקת ברקוד
+      </button>
+
+    </div>
+    <p class="tool-status" id="toolStatus" aria-live="polite">אפשר להגיד ״תוסיף חלב ולחם״ או לסרוק ברקוד — והמוצר נכנס לרשימה.</p>
   </section>
 
   <section class="card" aria-label="הוספת מוצר ידנית">
@@ -660,12 +613,124 @@
     </form>
   </section>
 
+  <section class="card" aria-label="רשימות מוכנות">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#159947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.6" cy="6" r="1.3" fill="#ff7a1a" stroke="none"/><circle cx="3.6" cy="12" r="1.3" fill="#ff7a1a" stroke="none"/><circle cx="3.6" cy="18" r="1.3" fill="#ff7a1a" stroke="none"/></svg>
+      רשימות מוכנות בלחיצה
+    </h2>
+    <div class="preset-grid" id="presetGrid"></div>
+  </section>
+
+  <section class="card" aria-label="תקציב הקנייה">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#159947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10h19"/><circle cx="17" cy="15" r="1.4" fill="#ff7a1a" stroke="none"/></svg> תקציב הקנייה</h2>
+    <div class="budget-row">
+      <div class="budget-field">
+        <label for="budgetInput">תקציב לקנייה (₪)</label>
+        <input class="money-input" id="budgetInput" type="number" min="0" step="10" inputmode="decimal" placeholder="למשל 300" aria-label="תקציב לקנייה בשקלים">
+      </div>
+      <div class="budget-field">
+        <label>סכום משוער של הרשימה</label>
+        <input class="money-input" id="estTotalInput" type="text" value="₪0" readonly aria-label="סכום משוער של הרשימה">
+      </div>
+    </div>
+    <div class="budget-bar" aria-hidden="true"><i id="budgetBar"></i></div>
+    <p class="budget-text" id="budgetText">המחירים משוערים — אפשר לערוך מחיר של כל מוצר בלחיצה עליו ברשימה.</p>
+  </section>
+
+  <h2 class="section-title">הרשימה שלי</h2>
+  <div class="search-row">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#5c7264" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+      <input id="searchInput" type="search" placeholder="חיפוש ברשימה…" autocomplete="off" aria-label="חיפוש ברשימה">
+    </div>
+  </div>
+  <div class="filters" role="group" aria-label="סינון הרשימה">
+    <button class="chip" data-filter="all" aria-pressed="true">הכול</button>
+    <button class="chip" data-filter="remain" aria-pressed="false">נשאר לקנות</button>
+    <button class="chip" data-filter="done" aria-pressed="false">כבר בעגלה</button>
+  </div>
+
+  <div id="listArea" aria-live="polite"></div>
+
+  <section class="actions" aria-label="סיום וניקוי הרשימה">
+
+      <button type="button" class="action-btn finish-action" id="finishBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 6.5"/><path d="M4 21h16"/></svg>
+        סיום ושמירה לקניות אחרונות
+      </button>
+
+    <button class="action-btn clear" id="clearBoughtBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2m3 0-.8 12.2A2 2 0 0 1 15.2 21H8.8a2 2 0 0 1-2-1.8L6 7"/></svg>
+      ניקוי מה שנקנה
+    </button>
+
+    <button class="action-btn clear" id="clearAllBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      מחיקת הכול
+    </button>
+  </section>
+</div>
+<div class="view" id="view-profile" hidden>
+<section class="profile-hero" aria-label="פרופיל אישי">
+    <div class="profile-top">
+      <div class="profile-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0b6e32" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>
+      </div>
+      <div>
+        <h1>הפרופיל שלי</h1>
+        <p class="sub">קניות אחרונות, הסופר המועדף וההגדרות שלי</p>
+      </div>
+    </div>
+    <div class="counts">
+      <div class="count"><b id="profileHistCount">0</b><span>קניות אחרונות</span></div>
+      <div class="count"><b id="profileMyCount">0</b><span>מוצרים שלי</span></div>
+      <div class="count"><b id="profileStoreName" class="count-name">—</b><span>סופר מועדף</span></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="קניות אחרונות">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#159947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H8M3.5 12l2-4.5M12 8v4.5l3 2"/></svg>
+      קניות אחרונות
+    </h2>
+    <div class="hist-list" id="historyList"></div>
+  </section>
+
+  <section class="card" aria-label="הסופר המועדף וסדר המדפים">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#159947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 6.5 4.6 3h14.8L21 6.5c0 2-1.6 3.4-3.6 3.4-1.4 0-2.6-.7-3.2-1.8-.6 1.1-1.8 1.8-3.2 1.8s-2.6-.7-3.2-1.8c-.6 1.1-1.8 1.8-3.2 1.8C4.6 9.9 3 8.5 3 6.5z"/><path d="M9.5 20v-5h5v5"/></svg> הסופר המועדף שלי</h2>
+    <div class="store-row">
+      <div class="remind-field">
+        <label for="storeSelect">הסופר המועדף שלי</label>
+        <select id="storeSelect" aria-label="בחירת סופר מועדף">
+          <option value="">עוד לא בחרתי</option>
+          <option value="rami">רמי לוי</option>
+          <option value="osher">אושר עד</option>
+          <option value="yochananof">יוחננוף</option>
+          <option value="victory">ויקטורי</option>
+          <option value="shufersal">שופרסל</option>
+          <option value="tivtaam">טיב טעם</option>
+          <option value="ampm">AM:PM</option>
+          <option value="other">סופר אחר</option>
+        </select>
+      </div>
+      <p class="budget-text" id="storeNote" style="flex:1;min-width:180px;margin:0">המחירים המשוערים מתעדכנים לפי הסופר שבחרתם ולפי קבלות קודמות שהזנתם.</p>
+    </div>
+    <div class="aisle-box">
+      <div class="aisle-head">
+        <b>סדר המדפים בסופר</b>
+        <span id="aisleNote">הרשימה ומצב סופר מסודרים לפי סדר ההליכה בין המחלקות. הזיזו עם החצים לפי הסופר שלכם — הסדר נשמר לכל סופר בנפרד.</span>
+        <button type="button" class="aisle-reset" id="aisleReset">איפוס סדר</button>
+      </div>
+      <div class="aisle-list" id="aisleList"></div>
+    </div>
+  </section>
+
   <section class="card" aria-label="המוצרים שלי">
     <h2>
       <svg viewBox="0 0 24 24" fill="none" stroke="#7c5cd6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19.5 16.4 12 21 12 21z"/></svg>
       המוצרים שלי
     </h2>
-    <p class="catalog-hint" style="margin-bottom:12px">מוצר קבוע שלא נמצא בטבלה? הוסיפו אותו עם תמונה משלכם — הוא יופיע בטבלת המוצרים למעלה ויישמר לפעמים הבאות.</p>
+    <p class="catalog-hint" style="margin-bottom:12px">מוצר קבוע שלא נמצא בטבלה? הוסיפו אותו עם תמונה משלכם — הוא יופיע בטבלת המוצרים במסך הבית ויישמר לפעמים הבאות.</p>
     <form id="myProductForm">
       <div class="add-row">
         <input class="name-input" id="myName" type="text" placeholder="שם המוצר… למשל: הטחינה של אמא" autocomplete="off" aria-label="שם המוצר שלי">
@@ -685,57 +750,74 @@
     </form>
   </section>
 
-  <h2 class="section-title">הרשימה שלי</h2>
-  <div class="search-row">
-    <div class="search-box">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#5c7264" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
-      <input id="searchInput" type="search" placeholder="חיפוש ברשימה…" autocomplete="off" aria-label="חיפוש ברשימה">
+  <section class="card" aria-label="תזכורת לקנייה">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#159947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16H6c1.2-1.6 2-3.2 2-6a4 4 0 0 1 8 0c0 2.8.8 4.4 2 6z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/></svg> תזכורת לקנייה</h2>
+    <p class="catalog-hint">התזכורת נקבעת לפי תאריך הקנייה שבחרתם במסך הבית.</p>
+    <div class="remind-row">
+      <div class="remind-field">
+        <label for="remindWhen">מתי להזכיר לי?</label>
+        <select id="remindWhen" aria-label="מועד התזכורת">
+          <option value="evening">ערב לפני הקנייה, 20:00</option>
+          <option value="morning">בוקר הקנייה, 08:00</option>
+          <option value="early">בוקר הקנייה, 07:00</option>
+        </select>
+      </div>
+      <button type="button" class="remind-btn primary" id="icsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>
+        הוספה ליומן
+      </button>
+      <button type="button" class="remind-btn" id="notifyBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0b6e32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16H6c1.2-1.6 2-3.2 2-6a4 4 0 0 1 8 0c0 2.8.8 4.4 2 6z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/></svg>
+        התראת דפדפן
+      </button>
     </div>
-  </div>
-  <div class="filters" role="group" aria-label="סינון הרשימה">
-    <button class="chip" data-filter="all" aria-pressed="true">הכול</button>
-    <button class="chip" data-filter="remain" aria-pressed="false">נשאר לקנות</button>
-    <button class="chip" data-filter="done" aria-pressed="false">כבר בעגלה</button>
-  </div>
-
-  <div id="listArea" aria-live="polite"></div>
-
-  <section class="card" aria-label="היסטוריית קניות">
-    <h2>
-      <svg viewBox="0 0 24 24" fill="none" stroke="#159947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H8M3.5 12l2-4.5M12 8v4.5l3 2"/></svg>
-      היסטוריית קניות
-    </h2>
-    <div class="hist-list" id="historyList"></div>
   </section>
 
-  <section class="actions" aria-label="פעולות על הרשימה">
+  <section class="card" aria-label="שיתוף הרשימה">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#7c5cd6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg> שיתוף הרשימה</h2>
+    <p class="catalog-hint" style="margin-bottom:12px">שולחים את הרשימה הנוכחית למישהו אחר — בוואטסאפ, בהעתקה, בקובץ או בקוד שיתוף.</p>
+    <div class="actions" style="margin-top:0">
+      <button type="button" class="action-btn share-wide" id="shareCodeBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7c5cd6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>
+        קוד שיתוף
+      </button>
     <button class="action-btn wa" id="waBtn">
       <svg viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 1 1 6.98 3.86zm4.52-6.14c-.25-.12-1.47-.72-1.69-.81-.23-.08-.4-.12-.56.13-.17.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg>
       שיתוף בוואטסאפ
     </button>
+
     <button class="action-btn" id="copyBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="#0b6e32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
       העתקת הרשימה
     </button>
+
     <button class="action-btn" id="exportBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="#0b6e32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       ייצוא לקובץ
     </button>
+
     <button class="action-btn" id="importBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="#0b6e32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       ייבוא רשימה
     </button>
-    <button class="action-btn clear" id="clearBoughtBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2m3 0-.8 12.2A2 2 0 0 1 15.2 21H8.8a2 2 0 0 1-2-1.8L6 7"/></svg>
-      ניקוי מה שנקנה
-    </button>
-    <button class="action-btn clear" id="clearAllBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      מחיקת הכול
-    </button>
+    </div>
+    <p class="tool-status" id="shareStatus" aria-live="polite"></p>
   </section>
+
   <p class="keep-note" id="saveNote">הרשימה, התאריך, התקציב וההיסטוריה נשמרים במכשיר הזה וייפתחו שוב בכניסה הבאה. לשיתוף עם מישהו אחר — שלחו לו קוד שיתוף או את הרשימה בוואטסאפ.</p>
+</div>
 </main>
+
+<nav class="bottom-nav" aria-label="ניווט ראשי">
+  <button type="button" class="nav-btn active" id="navHome" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>
+    <span>בית</span>
+  </button>
+  <button type="button" class="nav-btn" id="navProfile" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>
+    <span>פרופיל אישי</span>
+  </button>
+</nav>
 
 <!-- supermarket mode -->
 <div class="super-screen" id="superScreen" role="dialog" aria-modal="true" aria-labelledby="superTitle" aria-hidden="true">
@@ -1519,6 +1601,7 @@
       $("budgetText").innerHTML="סכום משוער <b>"+fmtMoney(t.est)+"</b>"+(t.cart>0?" · כבר בעגלה <b>"+fmtMoney(t.cart)+"</b>":"")+". קבעו תקציב כדי לראות כמה נשאר. המחירים משוערים וניתנים לעריכה בלחיצה על מוצר.";
     }
     renderHistory();
+    updateProfileStats();
     renderCatalog();
     renderSuper();
     save();
@@ -1881,6 +1964,7 @@
       closeSheet("importBackdrop");
       toast(n?("יובאו "+n+" מוצרים מהקוד"):"הקוד לא תקין — בדקו שהעתקתם את כולו");
       render();
+      if(n) switchView("home");
       return;
     }
     var catNames={}; CATEGORIES.forEach(function(c){catNames[c.name]=c.id;});
@@ -1915,6 +1999,7 @@
     closeSheet("importBackdrop");
     toast(added?("יובאו "+added+" מוצרים לרשימה"):"לא נמצאו מוצרים בטקסט");
     render();
+    if(added) switchView("home");
   });
 
   /* ---------- clear ---------- */
@@ -2127,7 +2212,7 @@
   $("shareCodeBtn").addEventListener("click",function(){
     if(!items.length){ toast("הרשימה ריקה — הוסיפו מוצרים קודם"); return; }
     copyText(shareCode(),"קוד השיתוף הועתק — שלחו אותו, והצד השני ידביק בייבוא רשימה");
-    $("toolStatus").textContent="קוד השיתוף הועתק. מי שמקבל אותו לוחץ ״ייבוא רשימה״ למטה ומדביק — והרשימה אצלו.";
+    $("shareStatus").textContent="קוד השיתוף הועתק. מי שמקבל אותו לוחץ ״ייבוא רשימה״ כאן למעלה ומדביק — והרשימה אצלו.";
   });
 
   /* ---------- history + receipts ---------- */
@@ -2135,7 +2220,7 @@
     var box=$("historyList");
     if(!box) return;
     if(!history.length){
-      box.innerHTML='<p class="hist-empty">עוד אין קניות קודמות. בסיום קנייה לחצו ״סיום ושמירה״ למעלה — הרשימה תישמר כאן, ואפשר יהיה להוסיף אותה שוב בלחיצה, לצרף קבלה ולהזין כמה שילמתם באמת.</p>';
+      box.innerHTML='<p class="hist-empty">עוד אין קניות קודמות. בסיום קנייה לחצו ״סיום ושמירה לקניות אחרונות״ במסך הבית — הרשימה תישמר כאן, ואפשר יהיה להוסיף אותה שוב בלחיצה, לצרף קבלה ולהזין כמה שילמתם באמת.</p>';
       return;
     }
     box.innerHTML=history.map(function(h,idx){
@@ -2172,7 +2257,8 @@
         addItem(it.name,it.qty,it.unit,it.cat,it.price>0?it.price:undefined);
       });
       toast("הקנייה הקודמת נוספה לרשימה");
-      document.querySelector(".section-title").scrollIntoView({behavior:"smooth"});
+      switchView("home");
+      setTimeout(function(){ document.querySelector(".section-title").scrollIntoView({behavior:"smooth"}); },60);
     }else if(act==="del"){
       history.splice(idx,1);
       toast("הקנייה נמחקה מההיסטוריה");
@@ -2207,7 +2293,7 @@
     var remain=items.filter(function(i){return !i.done;}).length;
     if(remain>0 && !confirmFinish){
       confirmFinish=true;
-      $("toolStatus").textContent="נשארו "+remain+" מוצרים שלא סומנו בעגלה. לחצו שוב על ״סיום ושמירה״ כדי לשמור בכל זאת ולנקות את הרשימה.";
+      toast("נשארו "+remain+" מוצרים שלא סומנו בעגלה — לחצו שוב כדי לשמור בכל זאת");
       clearTimeout(finishTimer);
       finishTimer=setTimeout(function(){ confirmFinish=false; },4000);
       return;
@@ -2222,8 +2308,9 @@
     history=history.slice(0,30);
     items=[];
     render();
-    toast("הקנייה נשמרה בהיסטוריה — אפשר לצרף קבלה למטה");
-    $("historyList").scrollIntoView({behavior:"smooth",block:"start"});
+    toast("הקנייה נשמרה בקניות אחרונות — אפשר לצרף קבלה");
+    switchView("profile");
+    setTimeout(function(){ $("historyList").scrollIntoView({behavior:"smooth",block:"start"}); },60);
   });
 
   /* ---------- my products ---------- */
@@ -2251,7 +2338,7 @@
       toast(name+" עודכן במוצרים שלי");
     }else{
       customProducts.unshift({name:name,cat:myCat,price:pr>0?pr:0,img:myPhotoData,custom:true,tint:"#ece2ff",icon:"basket"});
-      toast(name+" נשמר — הוא מופיע עכשיו בטבלת המוצרים");
+      toast(name+" נשמר — הוא מופיע עכשיו בטבלת המוצרים במסך הבית");
     }
     $("myName").value=""; $("myPrice").value=""; $("myPhoto").value="";
     myPhotoData=""; $("myPhotoPreview").classList.remove("show");
@@ -2413,6 +2500,28 @@
     pendingBarcode="";
     save();
   });
+
+
+  /* ---------- views: home / personal profile ---------- */
+  function updateProfileStats(){
+    var h=$("profileHistCount"), m=$("profileMyCount"), st=$("profileStoreName");
+    if(h) h.textContent=history.length;
+    if(m) m.textContent=customProducts.length;
+    if(st) st.textContent=(store&&STORES[store]&&STORES[store].name)?STORES[store].name:"לא נבחר";
+  }
+  function switchView(name){
+    var home=name!=="profile";
+    $("view-home").hidden=!home;
+    $("view-profile").hidden=home;
+    $("navHome").classList.toggle("active",home);
+    $("navProfile").classList.toggle("active",!home);
+    $("navHome").setAttribute("aria-pressed",home?"true":"false");
+    $("navProfile").setAttribute("aria-pressed",home?"false":"true");
+    if(!home) updateProfileStats();
+    window.scrollTo({top:0,behavior:"instant"});
+  }
+  $("navHome").addEventListener("click",function(){ switchView("home"); });
+  $("navProfile").addEventListener("click",function(){ switchView("profile"); });
 
   /* ---------- init ---------- */
   var hadSaved=load();
