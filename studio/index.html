@@ -1285,6 +1285,96 @@
   .intro .program-logo-img { max-height: 16cqw; max-width: 46cqw; }
   .stage.vertical .intro .program-logo-img { max-height: 30cqw; max-width: 78cqw; }
 
+  /* ===== v14: real commercials — full-screen product ads, uploaded
+     video/image ads, brand lockup, animated slogan, ad transitions.
+     The small corner countdown above stays as it was. ===== */
+  .ad-card { align-items: flex-start; text-align: start; padding: 10cqw 7cqw 7cqw; }
+  .stage.vertical .ad-card { padding: 24cqw 6cqw 14cqw; justify-content: flex-end; }
+  .ad-media { position: absolute; inset: 0; z-index: 0; display: none; background: #000; }
+  .ad-card.has-media .ad-media { display: block; }
+  .ad-media video, .ad-media img { position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: none; }
+  .ad-media video.on, .ad-media img.on { display: block; }
+  .ad-media img.on { animation: adKenBurns 9s ease-out both; }
+  @keyframes adKenBurns { from { transform: scale(1); } to { transform: scale(1.13); } }
+  .ad-scrim { position: absolute; inset: 0; z-index: 1; display: none;
+    background: linear-gradient(0deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.35) 34%, transparent 58%); }
+  .ad-card.has-media .ad-scrim { display: block; }
+  .ad-rays { position: absolute; z-index: 0; width: 88cqw; height: 88cqw; border-radius: 50%;
+    top: 50%; inset-inline-end: -16cqw; margin-top: -44cqw; opacity: .5; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.20) 0 7deg, transparent 7deg 16deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0 42%, transparent 68%);
+    mask-image: radial-gradient(circle, #000 0 42%, transparent 68%);
+    animation: adRaysSpin 26s linear infinite; }
+  @keyframes adRaysSpin { to { transform: rotate(360deg); } }
+  .ad-card.has-media .ad-rays, .ad-card.has-media .ad-product,
+  .ad-card.has-media .ad-burst { display: none; }
+  .stage.vertical .ad-rays { width: 130cqw; height: 130cqw; margin-top: -65cqw;
+    top: 34%; inset-inline-end: -15cqw; }
+  .ad-product { position: absolute; z-index: 1; inset-inline-end: 8.5cqw; top: 10.5cqw;
+    width: 31cqw; filter: drop-shadow(0 2.2cqw 3.2cqw rgba(0,0,0,.5));
+    animation: adFloat 3.2s ease-in-out infinite; }
+  .ad-product svg { width: 100%; height: auto; display: block; overflow: visible; }
+  @keyframes adFloat { 0%,100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-1.8cqw) rotate(2deg); } }
+  .stage.vertical .ad-product { width: 68cqw; inset-inline-end: 16cqw; top: 15cqw; }
+  .ad-card.ad-theme-shoe .ad-product { width: 35cqw; inset-inline-end: 5.5cqw; top: 16.5cqw; }
+  .stage.vertical .ad-card.ad-theme-shoe .ad-product { width: 78cqw; inset-inline-end: 11cqw; top: 30cqw; }
+  .ad-burst { position: absolute; z-index: 2; inset-inline-end: 33cqw; top: 9.5cqw;
+    width: 13.5cqw; height: 13.5cqw; display: grid; place-items: center; text-align: center;
+    background: #ffd23e; color: #8f0300; font-weight: 900; font-size: 2.9cqw; line-height: 1.05;
+    clip-path: polygon(50% 0, 61% 12%, 76% 5%, 80% 20%, 95% 18%, 92% 34%, 100% 44%, 90% 54%,
+      97% 68%, 84% 72%, 85% 88%, 70% 84%, 61% 97%, 50% 87%, 38% 98%, 32% 84%, 17% 89%,
+      17% 73%, 3% 68%, 11% 55%, 0 44%, 11% 34%, 5% 19%, 20% 20%, 25% 6%, 39% 13%);
+    animation: adBurstPulse 1.5s ease-in-out infinite; }
+  @keyframes adBurstPulse { 0%,100% { transform: rotate(-9deg) scale(1); }
+    50% { transform: rotate(-4deg) scale(1.09); } }
+  .stage.vertical .ad-burst { inset-inline-end: 62cqw; top: 13cqw;
+    width: 24cqw; height: 24cqw; font-size: 5.2cqw; }
+  .ad-copy { position: relative; z-index: 2; max-width: 54cqw; }
+  .stage.vertical .ad-copy { max-width: 92cqw; }
+  .ad-lockup { display: flex; align-items: center; gap: 1.4cqw; }
+  .ad-logo-badge { flex: none; width: 7.2cqw; height: 7.2cqw; border-radius: 26%;
+    background: #fff; color: #14141a; display: grid; place-items: center; overflow: hidden;
+    font-weight: 900; font-size: 4.2cqw; line-height: 1;
+    box-shadow: 0 1cqw 2.6cqw rgba(0,0,0,.45); transform: rotate(-4deg); }
+  .ad-logo-badge img { width: 100%; height: 100%; object-fit: contain; display: none; }
+  .ad-logo-badge.has-logo img { display: block; }
+  .ad-logo-badge.has-logo span { display: none; }
+  .stage.vertical .ad-logo-badge { width: 13cqw; height: 13cqw; font-size: 7.6cqw; }
+  .ad-brand { font-size: 6.2cqw; }
+  .stage.vertical .ad-brand { font-size: 11cqw; }
+  .ad-slogan { font-size: 4.7cqw; font-weight: 900; line-height: 1.18; margin-top: 2.2cqw;
+    max-width: 50cqw; }
+  .stage.vertical .ad-slogan { font-size: 8.6cqw; max-width: 90cqw; margin-top: 3.6cqw; }
+  .ad-slogan .w { display: inline-block; animation: adWordIn .55s cubic-bezier(.2,1.4,.3,1) both; }
+  @keyframes adWordIn { from { opacity: 0; transform: translateY(1.6cqw) scale(.85); }
+    to { opacity: 1; transform: none; } }
+  .ad-cta { font-size: 2.7cqw; margin-top: 2.6cqw; padding: .85cqw 3cqw; }
+  .stage.vertical .ad-cta { font-size: 5.4cqw; margin-top: 4.5cqw; }
+  .ad-smallprint { position: absolute; z-index: 2; bottom: 2.2cqw; inset-inline-end: 2.4cqw;
+    font-size: 1.35cqw; font-weight: 700; color: rgba(255,255,255,.75);
+    text-shadow: 0 .2cqw .8cqw rgba(0,0,0,.6); }
+  .stage.vertical .ad-smallprint { font-size: 2.6cqw; bottom: 6.5cqw; }
+  .ad-card.tr-0 { animation: adIn .65s cubic-bezier(.2,1.3,.3,1) both; }
+  .ad-card.tr-1 { animation: adZoomIn .7s cubic-bezier(.2,1.2,.3,1) both; }
+  .ad-card.tr-2 { animation: adWipeIn .75s cubic-bezier(.7,0,.2,1) both; }
+  .ad-card.tr-3 { animation: adFlipIn .8s cubic-bezier(.2,1.1,.3,1) both; }
+  @keyframes adZoomIn { from { transform: scale(1.22); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes adWipeIn { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes adFlipIn { from { transform: perspective(90cqw) rotateY(-72deg); opacity: 0; }
+    to { transform: none; opacity: 1; } }
+  .ad-upload-row { display: grid; gap: .45rem; padding: .7rem .8rem; margin-top: .6rem;
+    border: 1.5px solid rgba(255,255,255,.16); border-radius: 12px; }
+  .ad-upload-row .ad-up-head { display: flex; align-items: center; gap: .6rem; font-weight: 900; }
+  .ad-upload-row .ad-up-head .st { margin-inline-start: auto; font-size: .82rem; font-weight: 700;
+    color: #8fe3a8; }
+  .ad-upload-row label { display: grid; gap: .25rem; font-size: .88rem; font-weight: 700; }
+  .ad-upload-row input[type="file"] { width: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    .ad-rays, .ad-product, .ad-burst, .ad-media img.on { animation: none !important; }
+  }
+
   /* ===== v3: camera manager + custom program + reporter ===== */
   .tabs button { font-size: .92rem; padding-inline: .1rem; }
   @media (max-width: 640px) { .tabs button { font-size: .8rem; } .tabs button svg { width: 17px; height: 17px; } }
@@ -2334,6 +2424,44 @@
   .fb-scorers:empty { display: none; }
   .stage.vertical .fb-scorers { font-size: 3.3cqw; }
 
+  /* v14: true corner scorebug — about a quarter of the stage width, low
+     height, like a real football broadcast. --fbs is the size picker
+     (small default / medium / large); --fbv scales it up on a vertical
+     stage, where cqw is the narrow width. Everything inside the bug is
+     sized off --u so the three sizes stay in proportion. */
+  .stage .fb-score { --fbs: 1; --fbv: 1; --u: calc(var(--fbs) * var(--fbv));
+    width: calc(25.5cqw * var(--u)); top: 1.2cqw; inset-inline-start: 1.4cqw;
+    border-radius: calc(.8cqw * var(--u)); border-width: .16cqw; }
+  .stage .fb-score.fb-size-m { --fbs: 1.3; }
+  .stage .fb-score.fb-size-l { --fbs: 1.62; }
+  .stage.vertical .fb-score { --fbv: 1.9; top: 2.5cqw; inset-inline-start: 2.5cqw; }
+  .stage .fb-score .fb-bug-main { grid-template-columns: minmax(0,1fr) calc(7.9cqw * var(--u)); }
+  .stage .fb-score .fb-row { min-height: calc(3.55cqw * var(--u));
+    gap: calc(.55cqw * var(--u)); padding: calc(.4cqw * var(--u)) calc(.6cqw * var(--u));
+    border-inline-start-width: calc(.45cqw * var(--u)); }
+  .stage .fb-score .fb-row-name { gap: calc(.5cqw * var(--u)); }
+  .stage .fb-score .fb-row-name > span:first-child { font-size: calc(1.2cqw * var(--u)); letter-spacing: -.01em; }
+  .stage .fb-score .fb-row .fb-crest { --cw: calc(2.2cqw * var(--u)); }
+  .stage .fb-score .fb-row .cards { gap: calc(.25cqw * var(--u)); }
+  .stage .fb-score .fb-row .cards i { width: calc(.75cqw * var(--u)); height: calc(1.05cqw * var(--u)); }
+  .stage .fb-score .fb-row-score { min-width: calc(2.6cqw * var(--u));
+    font-size: calc(2.35cqw * var(--u)); border-radius: calc(.4cqw * var(--u));
+    padding: calc(.05cqw * var(--u)) calc(.3cqw * var(--u)); }
+  .stage .fb-score .fb-bug-clock { gap: calc(.15cqw * var(--u));
+    padding: calc(.45cqw * var(--u)) calc(.4cqw * var(--u)); }
+  .stage .fb-score .fb-live-tag { font-size: calc(1.05cqw * var(--u));
+    gap: calc(.35cqw * var(--u)); padding: calc(.08cqw * var(--u)) calc(.7cqw * var(--u)); }
+  .stage .fb-score .fb-live-tag .dot { width: calc(.6cqw * var(--u)); height: calc(.6cqw * var(--u)); }
+  .stage .fb-score .fb-clock { font-size: calc(2.6cqw * var(--u)); }
+  .stage .fb-score .fb-bug-league { font-size: calc(1.15cqw * var(--u)); }
+  .stage .fb-score .fb-bug-half { font-size: calc(.95cqw * var(--u)); }
+  .stage .fb-score .fb-scorers { font-size: calc(1.15cqw * var(--u));
+    padding: calc(.35cqw * var(--u)) calc(.9cqw * var(--u)) calc(.1cqw * var(--u)); }
+  .stage .fb-score .fb-poss { padding: calc(.35cqw * var(--u)) calc(.8cqw * var(--u)) calc(.55cqw * var(--u)); }
+  .stage .fb-score .fb-poss-head { font-size: calc(1.05cqw * var(--u)); gap: calc(.6cqw * var(--u)); }
+  .stage .fb-score .fb-poss-head b { font-size: calc(1.25cqw * var(--u)); }
+  .stage .fb-score .fb-poss-bar { height: calc(.5cqw * var(--u)); margin-top: calc(.25cqw * var(--u)); }
+
   .fb-others { position: absolute; z-index: 11; bottom: 3.5cqw; inset-inline: 0; height: 4.4cqw;
     display: none; align-items: stretch; background: rgba(8,8,12,.94); color: #fff; overflow: hidden;
     border-top: .3cqw solid rgba(255,255,255,.35); }
@@ -2901,9 +3029,23 @@
         <div class="confetti" id="confetti"></div>
         <div class="ads" id="ads" aria-hidden="true">
           <div class="ad-card ad-c0" id="ad-card">
-            <div class="ad-brand" id="ad-brand">בועות</div>
-            <div class="ad-slogan" id="ad-slogan">המשקה המוגז שכולם מדברים עליו</div>
-            <span class="ad-cta" id="ad-cta">נסו עכשיו</span>
+            <div class="ad-media" aria-hidden="true">
+              <video id="ad-video" playsinline loop preload="auto"></video>
+              <img id="ad-img" alt="" />
+            </div>
+            <div class="ad-scrim" aria-hidden="true"></div>
+            <div class="ad-rays" aria-hidden="true"></div>
+            <div class="ad-product" id="ad-product" aria-hidden="true"></div>
+            <div class="ad-burst" id="ad-burst" aria-hidden="true">חדש!</div>
+            <div class="ad-copy">
+              <div class="ad-lockup">
+                <span class="ad-logo-badge" id="ad-logo-badge"><img id="ad-logo-img" alt="" /><span id="ad-logo-letter">ב</span></span>
+                <div class="ad-brand" id="ad-brand">בועות</div>
+              </div>
+              <div class="ad-slogan" id="ad-slogan">המשקה המוגז שכולם מדברים עליו</div>
+              <span class="ad-cta" id="ad-cta">נסו עכשיו</span>
+            </div>
+            <div class="ad-smallprint" id="ad-smallprint"></div>
           </div>
           <div class="ads-return" title="שעון חזרה לשידור">
             <span class="eye-slot ads-eye" aria-hidden="true"></span>
@@ -3751,7 +3893,7 @@
       </div>
 
       <h3>הפסקת פרסומות</h3>
-      <p class="note">כמו בשידור אמיתי: הפרסומת עצמה בגדול על כל המסך, ושעון ספירה לאחור קטן בפינה למעלה, מעוצב בצבעי הלוגו והתוכנית הנוכחית. בסוף חוזרים אוטומטית לתוכנית עם מעבר. הפרסומות כאן הן דוגמאות לעריכה.</p>
+      <p class="note">כמו בשידור אמיתי: פרסומות מלאות מסך אחת אחרי השנייה — מוצר מונפש, לוגו מותג וסלוגן — ושעון ספירה לאחור קטן בפינה למעלה בצבעי התוכנית. אפשר גם להעלות וידאו או תמונה משלך לכל פרסומת, והם יתנגנו על כל המסך. בסוף חוזרים אוטומטית לתוכנית עם מעבר.</p>
       <div class="rowbtns">
         <button class="btn red" id="fx-ads" type="button">הפעל הפסקת פרסומות</button>
         <button class="btn" id="fx-ads-stop" type="button">סיים וחזור לשידור</button>
@@ -3765,6 +3907,9 @@
 ענן | כל התמונות שלך, במקום אחד | הורידו בחינם
 פיצה לילה | חמה, מהירה, עד הדלת | הזמינו עכשיו</textarea>
       </label>
+      <h3 style="margin-top:1rem">וידאו / תמונה ולוגו לכל פרסומת</h3>
+      <p class="note">בלי העלאה מתנגנת הפרסומת המונפשת המוכנה. עם העלאה — הקובץ שלך על כל המסך, עם הלוגו והסלוגן מעליו. הקבצים נשארים במכשיר הזה למפגש הנוכחי בלבד.</p>
+      <div id="ads-uploads"></div>
 
       <h3>מעבר בין אייטמים</h3>
       <p class="note">המעבר מתנגן כשמשדרים כותרת חדשה בלחיצת ״עדכן / שדר״, וכשמחליפים תוכנית בלי פתיח אוטומטי.</p>
@@ -4251,11 +4396,13 @@
     <div class="tabpane" id="tab-football">
       <div class="prod-card">
         <h3>שידור משחק כדורגל</h3>
-        <p class="note">המסך למעלה הוא בדיוק מה שהצופה רואה: המשחק על כל המסך, לוח תוצאות קטן בפינה עם סמלי הקבוצות, שעון גדול והחזקת כדור, חלון אולפן קטן בפינה, תוצאות ממגרשים אחרים ומבזק אדום. העלה וידאו או תמונה של המגרש בטאב ״מדיה״, וחבר את השדרן והפרשן בטאב ״מצלמות״.</p>
+        <p class="note">המסך למעלה הוא בדיוק מה שהצופה רואה: המשחק על כל המסך, לוח תוצאות קטן בפינה עם סמלי הקבוצות, שעון והחזקת כדור, חלון אולפן קטן בפינה, תוצאות ממגרשים אחרים ומבזק אדום. העלה וידאו או תמונה של המגרש בטאב ״מדיה״, וחבר את השדרן והפרשן בטאב ״מצלמות״.</p>
         <div class="rowbtns">
           <button class="btn red fb-big" id="fb-btn-mode" type="button" aria-pressed="false" style="flex:1.4">הפעל מצב שידור משחק</button>
           <button class="btn fb-big" id="fb-btn-ads" type="button">יציאה לפרסומות</button>
         </div>
+        <h3 style="margin-top:1rem">גודל לוח התוצאות</h3>
+        <div class="chips" id="fb-size-chips"></div>
         <h3 style="margin-top:1rem">מצלמות השידור</h3>
         <div class="chips" id="fb-cam-chips"></div>
         <div class="rowbtns" style="margin-top:.7rem">
@@ -6369,31 +6516,174 @@
     });
 
   var adsTimer = null, adsRemainMs = 0, adsTotalMs = 0, adsSlides = [], adsIndex = -1;
+  /* uploaded ad media/logo per ad line (object URLs, this session only) */
+  var adMedia = {};
+  var AD_THEMES = [
+    { match: /בועות|משקה|סודה|קולה|מיץ/, burst: "חדש!", small: "בכפוף לתקנון · לא כולל פיקדון",
+      svg: '<svg viewBox="0 0 220 320"><defs><linearGradient id="adCanG" x1="0" x2="1"><stop offset="0" stop-color="#0e7fd8"/><stop offset=".45" stop-color="#35c4ff"/><stop offset="1" stop-color="#065a9e"/></linearGradient></defs>' +
+        '<g fill="rgba(255,255,255,.85)"><circle cx="34" cy="90" r="11"/><circle cx="52" cy="48" r="7"/><circle cx="188" cy="70" r="13"/><circle cx="172" cy="120" r="7"/><circle cx="28" cy="170" r="6"/><circle cx="196" cy="190" r="8"/></g>' +
+        '<rect x="58" y="34" width="104" height="256" rx="20" fill="url(#adCanG)"/>' +
+        '<ellipse cx="110" cy="38" rx="50" ry="12" fill="#dfe9f2"/><ellipse cx="110" cy="38" rx="30" ry="7" fill="#aebfcf"/>' +
+        '<path d="M58 150 Q110 112 162 150 L162 236 Q110 200 58 236 Z" fill="#fff"/>' +
+        '<circle cx="110" cy="192" r="27" fill="#e10600"/><circle cx="101" cy="183" r="6" fill="#fff"/><circle cx="119" cy="198" r="4.5" fill="#fff"/><circle cx="112" cy="205" r="3" fill="#fff"/>' +
+        '<rect x="72" y="52" width="14" height="220" rx="7" fill="rgba(255,255,255,.4)"/></svg>' },
+    { match: /טורבו|נעל|ספורט|ריצה/, cls: "ad-theme-shoe", burst: "30%-", small: "בכפוף לתקנון · עד גמר המלאי",
+      svg: '<svg viewBox="0 0 340 220"><g stroke="rgba(255,255,255,.8)" stroke-width="9" stroke-linecap="round"><path d="M6 84 H74"/><path d="M0 118 H58"/><path d="M14 152 H66"/></g>' +
+        '<path d="M78 158 L82 116 Q122 108 158 74 Q186 48 216 62 Q258 82 300 96 Q330 106 332 136 L332 158 Z" fill="#ffffff"/>' +
+        '<path d="M82 140 Q190 104 332 128 L332 158 L78 158 Z" fill="#e10600"/>' +
+        '<path d="M150 96 Q205 128 268 118 Q205 148 138 122 Z" fill="#14141a"/>' +
+        '<g stroke="#14141a" stroke-width="7" stroke-linecap="round"><path d="M176 70 L196 88"/><path d="M198 80 L218 98"/><path d="M220 90 L240 106"/></g>' +
+        '<rect x="70" y="158" width="268" height="26" rx="13" fill="#14141a"/><rect x="70" y="158" width="268" height="9" rx="4.5" fill="#ffd23e"/></svg>' },
+    { match: /ענן|אפליקציה|תמונות|טלפון|סלולר/, burst: "חינם!", small: "בכפוף לתנאי השימוש · בחנויות האפליקציות",
+      svg: '<svg viewBox="0 0 260 320"><rect x="68" y="14" width="124" height="292" rx="24" fill="#14141a"/>' +
+        '<rect x="80" y="30" width="100" height="260" rx="14" fill="#dff2ff"/>' +
+        '<circle cx="150" cy="78" r="17" fill="#ffd23e"/>' +
+        '<path d="M80 290 L122 208 L148 248 L166 224 L180 290 Z" fill="#2ea86a"/>' +
+        '<g fill="#ffffff"><ellipse cx="112" cy="150" rx="34" ry="22"/><ellipse cx="140" cy="138" rx="28" ry="24"/><rect x="82" y="146" width="86" height="24" rx="12"/></g>' +
+        '<path d="M130 196 v34 M114 216 l16 16 16-16" stroke="#0e7fd8" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="112" y="20" width="36" height="6" rx="3" fill="#3a3a44"/></svg>' },
+    { match: /פיצה|אוכל|מסעדה|המבורגר|סושי/, burst: "חם ומהיר", small: "בכפוף לתקנון · משלוח חינם בהזמנה ראשונה",
+      svg: '<svg viewBox="0 0 320 320"><g stroke="rgba(255,255,255,.85)" stroke-width="9" fill="none" stroke-linecap="round"><path d="M118 44 q-12 -18 0 -34"/><path d="M162 48 q-12 -18 0 -34"/><path d="M206 44 q-12 -18 0 -34"/></g>' +
+        '<circle cx="162" cy="182" r="128" fill="#e8a34c"/><circle cx="162" cy="182" r="110" fill="#ffc93e"/>' +
+        '<g stroke="#e8a34c" stroke-width="7"><path d="M162 72 V292"/><path d="M52 182 H272"/><path d="M84 104 L240 260"/><path d="M240 104 L84 260"/></g>' +
+        '<g fill="#c1272d"><circle cx="116" cy="128" r="21"/><circle cx="212" cy="122" r="21"/><circle cx="162" cy="196" r="21"/><circle cx="104" cy="232" r="21"/><circle cx="222" cy="228" r="21"/></g>' +
+        '<g fill="#8f1d22"><circle cx="110" cy="122" r="4"/><circle cx="122" cy="134" r="4"/><circle cx="206" cy="116" r="4"/><circle cx="156" cy="190" r="4"/><circle cx="216" cy="222" r="4"/></g>' +
+        '<g fill="#2ea86a"><ellipse cx="162" cy="128" rx="13" ry="7" transform="rotate(-24 162 128)"/><ellipse cx="128" cy="182" rx="13" ry="7" transform="rotate(18 128 182)"/><ellipse cx="206" cy="176" rx="13" ry="7" transform="rotate(-14 206 176)"/></g></svg>' }
+  ];
+  var AD_GENERIC = { burst: "חדש!", small: "בכפוף לתקנון",
+    svg: '<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="118" fill="rgba(255,255,255,.18)"/>' +
+      '<path d="M150 44 L181 118 L260 124 L198 176 L218 254 L150 210 L82 254 L102 176 L40 124 L119 118 Z" fill="#ffd23e" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg>' };
+  function adTheme(brand) {
+    for (var i = 0; i < AD_THEMES.length; i++) if (AD_THEMES[i].match.test(brand)) return AD_THEMES[i];
+    return AD_GENERIC;
+  }
   function parseAds() {
-    var lines = (onAir.ads || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
-    var slides = lines.map(function (l) {
+    var src = ($("in-ads").value || "").trim() ? $("in-ads").value : (onAir.ads || "");
+    var lines = src.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+    var slides = lines.map(function (l, i) {
       var parts = l.split("|").map(function (x) { return x.trim(); });
-      return { brand: parts[0] || "סלבסליין", slogan: parts[1] || "", cta: parts[2] || "" };
+      return { brand: parts[0] || "סלבסליין", slogan: parts[1] || "", cta: parts[2] || "",
+        media: (adMedia[i] && adMedia[i].media) || null,
+        logo: (adMedia[i] && adMedia[i].logo) || null };
     });
-    if (!slides.length) slides = [{ brand: "Celebsline", slogan: "חוזרים מיד לשידור", cta: "" }];
+    if (!slides.length) slides = [{ brand: "Celebsline", slogan: "חוזרים מיד לשידור", cta: "", media: null, logo: null }];
     return slides;
+  }
+  function adJingle(idx) {
+    var base = [523, 587, 659, 784][idx % 4];
+    tone(base, 0.16, "triangle", 0.1, 0);
+    tone(base * 1.25, 0.16, "triangle", 0.1, 0.14);
+    tone(base * 1.5, 0.3, "triangle", 0.11, 0.28);
   }
   function showAdSlide(idx) {
     adsIndex = idx;
     var slide = adsSlides[idx % adsSlides.length];
     var card = $("ad-card");
-    card.className = "ad-card ad-c" + (idx % 5);
+    var vid = $("ad-video"), img = $("ad-img");
+    vid.pause();
+    var theme0 = adTheme(slide.brand);
+    card.className = "ad-card ad-c" + (idx % 5) + (theme0.cls ? " " + theme0.cls : "") + (slide.media ? " has-media" : "");
     void card.offsetWidth;
-    card.classList.add("slide-in");
+    card.classList.add("tr-" + (idx % 4));
+    var theme = theme0;
+    $("ad-product").innerHTML = theme.svg;
+    $("ad-burst").textContent = theme.burst;
+    $("ad-smallprint").textContent = theme.small;
     $("ad-brand").textContent = slide.brand;
-    $("ad-slogan").textContent = slide.slogan;
+    var badge = $("ad-logo-badge");
+    if (slide.logo) { $("ad-logo-img").src = slide.logo.url; badge.classList.add("has-logo"); }
+    else { badge.classList.remove("has-logo"); $("ad-logo-letter").textContent = (slide.brand || "C").charAt(0); }
+    var slogan = $("ad-slogan");
+    slogan.innerHTML = "";
+    (slide.slogan || "").split(/\s+/).filter(Boolean).forEach(function (word, wi) {
+      var s = document.createElement("span");
+      s.className = "w";
+      s.textContent = word;
+      s.style.animationDelay = (0.25 + wi * 0.13) + "s";
+      slogan.appendChild(s);
+      slogan.appendChild(document.createTextNode(" "));
+    });
+    slogan.style.display = slide.slogan ? "" : "none";
     var cta = $("ad-cta");
     cta.textContent = slide.cta;
     cta.style.display = slide.cta ? "" : "none";
+    if (slide.media && slide.media.type === "video") {
+      img.className = ""; img.removeAttribute("src");
+      if (vid.getAttribute("src") !== slide.media.url) vid.src = slide.media.url;
+      vid.className = "on";
+      vid.muted = false;
+      var p = vid.play();
+      if (p && p.catch) p.catch(function () { vid.muted = true; vid.play(); });
+    } else if (slide.media) {
+      vid.className = ""; vid.removeAttribute("src"); vid.load();
+      img.src = slide.media.url;
+      img.className = "";
+      void img.offsetWidth;
+      img.className = "on";
+    } else {
+      vid.className = ""; img.className = "";
+      adJingle(idx);
+    }
     Array.prototype.forEach.call($("ads-dots").children, function (d, i) {
       d.className = i === (idx % adsSlides.length) ? "cur" : "";
     });
   }
+  /* editor: one upload row per ad line, rebuilt as the list is edited */
+  function buildAdUploads() {
+    var box = $("ads-uploads");
+    var lines = ($("in-ads").value || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+    box.innerHTML = "";
+    lines.forEach(function (line, i) {
+      var brand = (line.split("|")[0] || "").trim() || ("פרסומת " + (i + 1));
+      var row = document.createElement("div");
+      row.className = "ad-upload-row";
+      var head = document.createElement("div");
+      head.className = "ad-up-head";
+      var name = document.createElement("span");
+      name.textContent = (i + 1) + ". " + brand;
+      var st = document.createElement("span");
+      st.className = "st";
+      var cur = adMedia[i] || {};
+      st.textContent = cur.media ? (cur.media.type === "video" ? "וידאו מועלה ✓" : "תמונה מועלית ✓") : "";
+      head.appendChild(name); head.appendChild(st);
+      row.appendChild(head);
+      function fileField(label, accept, key) {
+        var lab = document.createElement("label");
+        lab.appendChild(document.createTextNode(label));
+        var inp = document.createElement("input");
+        inp.type = "file"; inp.accept = accept;
+        inp.addEventListener("change", function () {
+          var f = inp.files && inp.files[0];
+          if (!f) return;
+          if (!adMedia[i]) adMedia[i] = {};
+          if (adMedia[i][key]) URL.revokeObjectURL(adMedia[i][key].url);
+          adMedia[i][key] = { url: URL.createObjectURL(f), name: f.name,
+            type: /^video\//.test(f.type) ? "video" : "image" };
+          buildAdUploads();
+        });
+        lab.appendChild(inp);
+        row.appendChild(lab);
+      }
+      fileField("וידאו או תמונה לפרסומת", "video/*,image/*", "media");
+      fileField("לוגו מותג (אופציונלי)", "image/*", "logo");
+      if (cur.media || cur.logo) {
+        var clear = document.createElement("button");
+        clear.type = "button"; clear.className = "btn";
+        clear.textContent = "הסר קבצים מהפרסומת הזו";
+        clear.addEventListener("click", function () {
+          ["media", "logo"].forEach(function (k) {
+            if (adMedia[i] && adMedia[i][k]) URL.revokeObjectURL(adMedia[i][k].url);
+          });
+          delete adMedia[i];
+          buildAdUploads();
+        });
+        row.appendChild(clear);
+      }
+      box.appendChild(row);
+    });
+  }
+  $("in-ads").addEventListener("input", buildAdUploads);
+  buildAdUploads();
   function fmtClock(ms) {
     var sec = Math.max(0, Math.ceil(ms / 1000));
     var m = Math.floor(sec / 60), s2 = sec % 60;
@@ -6433,6 +6723,7 @@
   }
   function stopAds(finished) {
     if (adsTimer) { clearInterval(adsTimer); adsTimer = null; }
+    $("ad-video").pause();
     $("ads").classList.remove("on");
     setAdsButtons(false);
     if (finished) tone(880, 0.35, "sine", 0.16, 0);
@@ -9222,6 +9513,7 @@
     DRAFT_FIELDS.forEach(function (pair) {
       if (typeof d[pair[0]] === "string") $(pair[1]).value = d[pair[0]];
     });
+    if (typeof buildAdUploads === "function") buildAdUploads();
     updatePendingUI();
   }
   function snapshotDraft() {
@@ -12161,7 +12453,7 @@
     homeGoals: 0, awayGoals: 0, goalHistory: [],
     cards: { homeY: 0, homeR: 0, awayY: 0, awayR: 0 }, cardHistory: [],
     clockSec: 0, clockRunning: false, clockTimer: null, clockLast: 0,
-    cam: "studio", goalTimer: null, subTimer: null,
+    cam: "studio", size: "s", goalTimer: null, subTimer: null,
     homeLogo: null, awayLogo: null, homeNameSeen: null, awayNameSeen: null,
     goalSmallTimer: null, cardSmallTimer: null, cardBigTimer: null
   };
@@ -12293,6 +12585,23 @@
   $("fb-btn-mode").addEventListener("click", function () {
     setFootballMode(!stage.classList.contains("fb-mode"));
   });
+  var FB_SIZES = [
+    { id: "s", name: "קטן — כמו בשידור אמיתי" },
+    { id: "m", name: "בינוני" },
+    { id: "l", name: "גדול" }
+  ];
+  function applyFbSize() {
+    var bug = $("fb-score");
+    bug.classList.toggle("fb-size-m", fb.size === "m");
+    bug.classList.toggle("fb-size-l", fb.size === "l");
+  }
+  buildChips("fb-size-chips", FB_SIZES, function (c) { return c.id === fb.size; },
+    function (c) {
+      fb.size = c.id;
+      refreshChips("fb-size-chips", c.id);
+      applyFbSize();
+    });
+  applyFbSize();
   buildChips("fb-cam-chips", FB_CAMS, function (c) { return c.id === fb.cam; },
     function (c) {
       fb.cam = c.id;
@@ -12611,7 +12920,7 @@
       homeColor: $("fb-home-color-in").value, awayColor: $("fb-away-color-in").value,
       homeLogo: fb.homeLogo, awayLogo: fb.awayLogo, goalFxMode: $("fb-goal-fx-mode").value, cardFxMode: $("fb-card-fx-mode").value,
       cardPlayer: $("fb-card-player-in").value,
-      clockSec: Math.floor(fb.clockSec), half: $("fb-half").value, cam: fb.cam
+      clockSec: Math.floor(fb.clockSec), half: $("fb-half").value, cam: fb.cam, size: fb.size
     };
   }
   function footballApply(obj) {
@@ -12642,6 +12951,7 @@
     fb.clockSec = Math.max(0, Number(obj.clockSec) || 0);
     if (obj.half) $("fb-half").value = obj.half;
     if (obj.cam) { fb.cam = obj.cam; refreshChips("fb-cam-chips", fb.cam); }
+    if (obj.size) { fb.size = obj.size; refreshChips("fb-size-chips", fb.size); applyFbSize(); }
     renderFootball();
     buildFbOthers();
   }
