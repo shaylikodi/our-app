@@ -2143,23 +2143,18 @@
 
   .tl-sports { position: absolute; z-index: 12; bottom: 19cqw; inset-inline-start: 1.8cqw; display: none;
     color: #fff; background: rgba(4,20,12,.94); border-radius: 1.1cqw; overflow: hidden;
-    border: .25cqw solid rgba(46,224,111,.65); box-shadow: 0 1.2cqw 3.5cqw rgba(0,0,0,.6); min-width: 44cqw; }
+    border: .25cqw solid rgba(46,224,111,.65); box-shadow: 0 1.2cqw 3.5cqw rgba(0,0,0,.6); width: 34cqw; }
   .tl-sports.on { display: block; animation: ltRise .55s cubic-bezier(.16,1,.3,1) both; }
-  .stage.vertical .tl-sports { bottom: 47cqw; inset-inline: 3.5cqw; min-width: 0; }
+  .stage.vertical .tl-sports { bottom: 47cqw; inset-inline-start: 3.5cqw; width: 68cqw; }
   .tl-sports-head { display: flex; justify-content: space-between; align-items: center; gap: 1.5cqw;
-    background: linear-gradient(90deg,#0da344,#16c653); padding: .8cqw 1.6cqw; font-weight: 900; font-size: 2.1cqw; }
-  .tl-sports-head .clock { font-family: "Oswald", sans-serif; direction: ltr; background: rgba(0,0,0,.45);
-    padding: .15cqw 1.1cqw; border-radius: .6cqw; font-size: 2.5cqw; }
-  .tl-sports-main { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.6cqw;
-    padding: 1.3cqw 1.8cqw .6cqw; text-align: center; }
-  .tl-sports-main .team { font-size: 2.9cqw; font-weight: 900; line-height: 1.15; }
-  .tl-sports-main .score { font-family: "Oswald", sans-serif; direction: ltr; font-size: 5.6cqw; font-weight: 700; }
-  .tl-sports-scorers { padding: 0 1.8cqw 1.3cqw; color: #c2ffd6; font-size: 1.95cqw; font-weight: 700; text-align: center; }
-  .stage.vertical .tl-sports-head { font-size: 4.2cqw; }
-  .stage.vertical .tl-sports-head .clock { font-size: 5cqw; }
-  .stage.vertical .tl-sports-main .team { font-size: 5.6cqw; }
-  .stage.vertical .tl-sports-main .score { font-size: 11cqw; }
-  .stage.vertical .tl-sports-scorers { font-size: 3.9cqw; }
+    background: linear-gradient(90deg,#0da344,#16c653); padding: .55cqw 1.3cqw; font-weight: 900; font-size: 1.9cqw; }
+  .tl-sports-head .clock { font-family: "Oswald", sans-serif; direction: ltr; background: rgba(0,0,0,.5);
+    padding: .05cqw 1.2cqw; border-radius: .6cqw; font-size: 3.4cqw; font-weight: 700; line-height: 1.15; }
+  .tl-sports-scorers { padding: .4cqw 1.4cqw .9cqw; color: #c2ffd6; font-size: 1.7cqw; font-weight: 700; text-align: center; }
+  .tl-sports-scorers:empty { display: none; }
+  .stage.vertical .tl-sports-head { font-size: 3.8cqw; }
+  .stage.vertical .tl-sports-head .clock { font-size: 6.8cqw; }
+  .stage.vertical .tl-sports-scorers { font-size: 3.4cqw; }
 
   .tl-podcast { z-index: 20; flex-direction: column; padding: 3.4cqw 4cqw; color: #fff;
     background: radial-gradient(100% 110% at 50% 0%, #2b1450 0%, #120826 55%, #05030d 100%); }
@@ -2259,48 +2254,85 @@
   .stage.vertical.fb-mode .pane-cam2 { inset-inline-end: 3.5cqw; bottom: 61cqw; }
   .stage.vertical.fb-mode .pane-guest::before, .stage.vertical.fb-mode .pane-cam2::before { font-size: 3.4cqw; }
 
-  .fb-score { position: absolute; z-index: 12; top: 1.7cqw; inset-inline-start: 1.8cqw; display: none;
-    color: #fff; background: linear-gradient(180deg, rgba(16,16,20,.96), rgba(5,5,8,.96));
-    border-radius: 1.1cqw; overflow: hidden; border: .22cqw solid rgba(255,255,255,.35);
-    box-shadow: 0 1.2cqw 3.5cqw rgba(0,0,0,.65); min-width: 47cqw; }
+  /* compact broadcast scorebug: each team on its own row, its score box
+     glued to that row — in RTL a shared "1 - 0" (LTR) puts the home digit
+     next to the away name, which is exactly the bug this replaces. */
+  .fb-score { position: absolute; z-index: 12; top: 1.6cqw; inset-inline-start: 1.8cqw; display: none;
+    color: #fff; width: 42cqw;
+    background: linear-gradient(180deg, rgba(18,18,24,.96), rgba(6,6,10,.96));
+    border-radius: 1.1cqw; overflow: hidden; border: .2cqw solid rgba(255,255,255,.4);
+    box-shadow: 0 1.2cqw 3.5cqw rgba(0,0,0,.65); }
   .stage.fb-mode .fb-score { display: block; animation: ltDrop .6s cubic-bezier(.16,1,.3,1) both; }
-  .stage.vertical .fb-score { inset-inline: 3.5cqw; min-width: 0; top: 3.5cqw; }
-  .fb-score-top { display: flex; align-items: center; gap: 1.4cqw; padding: .85cqw 1.6cqw;
-    background: linear-gradient(90deg, #7d0300, #e10600 55%, #7d0300); }
-  .fb-score-top .league { font-weight: 900; font-size: 2cqw; flex: 1; }
-  .fb-live-tag { display: inline-flex; align-items: center; gap: .55cqw; background: #fff; color: #c10500;
-    font-weight: 900; font-size: 1.8cqw; padding: .3cqw 1.2cqw; border-radius: 99px; direction: ltr; }
-  .fb-live-tag .dot { width: 1cqw; height: 1cqw; border-radius: 50%; background: #e10600; animation: blink 1s steps(2) infinite; }
-  .fb-clock { font-family: "Oswald", sans-serif; direction: ltr; font-size: 3.1cqw; font-weight: 700;
-    background: rgba(0,0,0,.5); padding: .1cqw 1.2cqw; border-radius: .6cqw; }
-  .stage.vertical .fb-score-top .league { font-size: 4.2cqw; }
-  .stage.vertical .fb-live-tag { font-size: 3.8cqw; }
-  .stage.vertical .fb-clock { font-size: 6.4cqw; }
-  .fb-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.6cqw;
-    padding: 1.2cqw 1.8cqw .5cqw; text-align: center; }
-  .fb-team { font-size: 3.1cqw; font-weight: 900; line-height: 1.12; }
-  .fb-team .cards { display: flex; gap: .5cqw; justify-content: center; margin-top: .55cqw; min-height: 2cqw; }
-  .fb-team .cards i { width: 1.5cqw; height: 2.1cqw; border-radius: .3cqw; display: block;
-    box-shadow: 0 .3cqw .9cqw rgba(0,0,0,.5); }
-  .fb-team .cards i.y { background: #ffd23e; }
-  .fb-team .cards i.r { background: #e10600; }
-  .fb-result { font-family: "Oswald", sans-serif; direction: ltr; font-size: 6.6cqw; font-weight: 700; line-height: 1;
-    text-shadow: 0 0 2.4cqw rgba(225,6,0,.65); }
-  .stage.vertical .fb-team { font-size: 6.2cqw; }
-  .stage.vertical .fb-result { font-size: 13.5cqw; }
-  .stage.vertical .fb-team .cards i { width: 3.2cqw; height: 4.4cqw; }
-  .fb-poss { padding: .7cqw 1.8cqw 1.3cqw; }
-  .fb-poss-head { display: flex; justify-content: space-between; font-size: 1.75cqw; font-weight: 800; color: #d8d8e0; }
-  .fb-poss-head b { direction: ltr; font-family: "Oswald", sans-serif; color: #fff; }
-  .fb-poss-bar { height: 1.25cqw; border-radius: 99px; overflow: hidden; display: flex; margin-top: .45cqw;
+  .stage.vertical .fb-score { width: 70cqw; top: 3.5cqw; inset-inline-start: 3.5cqw; }
+  .fb-bug-main { display: grid; grid-template-columns: minmax(0,1fr) 12.2cqw; }
+  .stage.vertical .fb-bug-main { grid-template-columns: minmax(0,1fr) 24cqw; }
+  .fb-row { display: flex; align-items: center; gap: .8cqw; padding: .7cqw .9cqw .7cqw .7cqw;
+    border-inline-start: .65cqw solid var(--team-c, #888); min-height: 6.1cqw; }
+  .fb-row + .fb-row { border-top: .16cqw solid rgba(255,255,255,.18); }
+  .fb-row.goal-flash { animation: fbGoalFlash 1.1s ease both; }
+  @keyframes fbGoalFlash { 0%,55% { background: rgba(255,210,62,.55); } 100% { background: transparent; } }
+  .fb-row-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: .7cqw; }
+  .fb-row-name > span:first-child { font-size: 2.25cqw; font-weight: 900; line-height: 1.12;
+    min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fb-score .fb-row-name > span:first-child { font-size: 2.05cqw; }
+  .fb-row .cards { display: inline-flex; gap: .35cqw; flex: none; }
+  .fb-row .cards i { width: 1.05cqw; height: 1.5cqw; border-radius: .22cqw; display: block;
+    box-shadow: 0 .25cqw .7cqw rgba(0,0,0,.5); }
+  .fb-row .cards i.y { background: #ffd23e; }
+  .fb-row .cards i.r { background: #e10600; }
+  .fb-row-score { flex: none; min-width: 4.7cqw; text-align: center;
+    font-family: "Oswald", sans-serif; direction: ltr; font-size: 3.8cqw; font-weight: 700; line-height: 1.12;
+    background: #fff; color: #101016; border-radius: .55cqw; padding: .1cqw .4cqw;
+    box-shadow: inset 0 -.5cqw 0 rgba(0,0,0,.14); }
+  .fb-bug-clock { display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .25cqw; padding: .7cqw .6cqw; text-align: center;
+    background: linear-gradient(180deg, #e10600, #8f0300); }
+  .fb-live-tag { display: inline-flex; align-items: center; gap: .5cqw; background: #fff; color: #c10500;
+    font-weight: 900; font-size: 1.55cqw; padding: .12cqw 1cqw; border-radius: 99px; direction: ltr; line-height: 1.25; }
+  .fb-live-tag .dot { width: .85cqw; height: .85cqw; border-radius: 50%; background: #e10600; animation: blink 1s steps(2) infinite; }
+  .fb-clock { font-family: "Oswald", sans-serif; direction: ltr; font-size: 4.15cqw; font-weight: 700;
+    line-height: 1.05; letter-spacing: 0; white-space: nowrap; text-shadow: 0 .35cqw 1.2cqw rgba(0,0,0,.55);
+    font-variant-numeric: tabular-nums; }
+  .fb-bug-league { font-size: 1.7cqw; font-weight: 900; line-height: 1.15; }
+  .fb-bug-half { font-size: 1.45cqw; font-weight: 800; color: #ffd9d6; line-height: 1.15; }
+  .stage.vertical .fb-row { min-height: 11.5cqw; gap: 1.9cqw; padding: 1.4cqw 2cqw 1.4cqw 1.5cqw; }
+  .stage.vertical .fb-row-name > span:first-child { font-size: 4.4cqw; }
+  .stage.vertical .fb-row .cards i { width: 2cqw; height: 2.9cqw; }
+  .stage.vertical .fb-row-score { min-width: 10cqw; font-size: 7.8cqw; border-radius: 1cqw; }
+  .stage.vertical .fb-live-tag { font-size: 3cqw; }
+  .stage.vertical .fb-live-tag .dot { width: 1.6cqw; height: 1.6cqw; }
+  .stage.vertical .fb-clock { font-size: 8cqw; }
+  .stage.vertical .fb-bug-league { font-size: 3.3cqw; }
+  .stage.vertical .fb-bug-half { font-size: 2.8cqw; }
+  /* team crest: shield in team colours with a short label, or an uploaded logo */
+  .fb-crest { --cw: 4.3cqw; position: relative; flex: none; width: var(--cw); height: calc(var(--cw) * 1.14);
+    display: grid; place-items: center; filter: drop-shadow(0 .35cqw .8cqw rgba(0,0,0,.55)); }
+  .fb-crest::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(160deg, var(--c1, #555) 0 58%, var(--c2, #222) 58% 100%);
+    clip-path: polygon(50% 0, 100% 12%, 100% 58%, 50% 100%, 0 58%, 0 12%); }
+  .fb-crest b { position: relative; z-index: 1; color: var(--ink, #fff); font-weight: 900;
+    font-size: calc(var(--cw) * .27); line-height: 1; text-align: center; padding-bottom: 18%;
+    text-shadow: 0 1px 3px rgba(0,0,0,.45); white-space: nowrap; }
+  .fb-crest img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain;
+    background: #fff; border-radius: 18%; padding: 6%; box-sizing: border-box; }
+  .fb-crest.has-logo::before, .fb-crest.has-logo b { display: none; }
+  .stage.vertical .fb-score .fb-crest, .stage.vertical .tl-sports .fb-crest { --cw: 9cqw; }
+  .tl-sports .fb-crest { --cw: 4.4cqw; }
+  .tl-sports .fb-row { min-height: 5.8cqw; }
+  .stage.vertical .tl-sports .fb-row { min-height: 11cqw; }
+  .fb-poss { padding: .55cqw 1.2cqw .95cqw; border-top: .16cqw solid rgba(255,255,255,.18); }
+  .fb-poss-head { display: flex; align-items: center; gap: 1cqw; font-size: 1.6cqw; font-weight: 800; color: #d8d8e0; }
+  .fb-poss-head .lbl { flex: 1; text-align: center; }
+  .fb-poss-head b { direction: ltr; font-family: "Oswald", sans-serif; color: #fff; font-size: 1.95cqw; }
+  .fb-poss-bar { height: .95cqw; border-radius: 99px; overflow: hidden; display: flex; margin-top: .35cqw;
     background: rgba(255,255,255,.16); }
-  .fb-poss-bar .ph { background: linear-gradient(90deg,#fff,#ffd9d6); transition: width .8s cubic-bezier(.16,1,.3,1); }
-  .fb-poss-bar .pa { background: linear-gradient(90deg,#ff2a1f,#7d0300); transition: width .8s cubic-bezier(.16,1,.3,1); }
-  .stage.vertical .fb-poss-head { font-size: 3.6cqw; }
-  .stage.vertical .fb-poss-bar { height: 2.6cqw; }
-  .fb-scorers { padding: 0 1.8cqw 1.2cqw; text-align: center; color: #ffd9d6; font-size: 1.95cqw; font-weight: 700; }
+  .fb-poss-bar .ph, .fb-poss-bar .pa { transition: width .8s cubic-bezier(.16,1,.3,1); }
+  .stage.vertical .fb-poss-head { font-size: 3.1cqw; }
+  .stage.vertical .fb-poss-head b { font-size: 3.7cqw; }
+  .stage.vertical .fb-poss-bar { height: 1.8cqw; }
+  .fb-scorers { padding: .5cqw 1.4cqw .2cqw; text-align: center; color: #ffd9d6; font-size: 1.7cqw; font-weight: 700; }
   .fb-scorers:empty { display: none; }
-  .stage.vertical .fb-scorers { font-size: 3.9cqw; }
+  .stage.vertical .fb-scorers { font-size: 3.3cqw; }
 
   .fb-others { position: absolute; z-index: 11; bottom: 3.5cqw; inset-inline: 0; height: 4.4cqw;
     display: none; align-items: stretch; background: rgba(8,8,12,.94); color: #fff; overflow: hidden;
@@ -2351,13 +2383,132 @@
   .fb-goal.on .fb-goal-word { animation: bbNameIn .85s cubic-bezier(.16,1.2,.3,1) both; }
   .stage.vertical .fb-goal-word { font-size: 30cqw; }
   .fb-goal-team { font-size: 5.4cqw; font-weight: 900; }
-  .fb-goal-score { font-family: "Oswald", sans-serif; direction: ltr; font-size: 7.5cqw; font-weight: 700;
-    background: rgba(0,0,0,.55); padding: .4cqw 4cqw; border-radius: 1.2cqw;
+  .fb-goal-score { display: flex; align-items: center; gap: 1.6cqw;
+    background: rgba(0,0,0,.55); padding: 1cqw 2.6cqw; border-radius: 1.2cqw;
     border: .3cqw solid rgba(255,255,255,.75); }
+  .fb-goal-score .gname { font-size: 3.4cqw; font-weight: 900; line-height: 1.15; }
+  .fb-goal-score .gnum { font-family: "Oswald", sans-serif; direction: ltr; font-size: 6.4cqw; font-weight: 700;
+    background: #fff; color: #101016; border-radius: .7cqw; padding: 0 1.4cqw; line-height: 1.18; }
+  .fb-goal-score .gdash { font-family: "Oswald", sans-serif; font-size: 4.5cqw; font-weight: 700; }
+  .fb-goal-score .fb-crest { --cw: 6.4cqw; }
   .stage.vertical .fb-goal-team { font-size: 10.5cqw; }
-  .stage.vertical .fb-goal-score { font-size: 14cqw; }
+  .stage.vertical .fb-goal-score { gap: 3cqw; padding: 2cqw 4cqw; }
+  .stage.vertical .fb-goal-score .gname { font-size: 6.4cqw; }
+  .stage.vertical .fb-goal-score .gnum { font-size: 12cqw; }
+  .stage.vertical .fb-goal-score .fb-crest { --cw: 12cqw; }
   .fb-goal-scorer { font-size: 3.2cqw; font-weight: 800; color: #ffe9b0; }
   .stage.vertical .fb-goal-scorer { font-size: 6.2cqw; }
+
+  /* small cute side goal card — celebrates without covering the match */
+  .fb-goal-small { position: absolute; z-index: 37; top: 1.6cqw; inset-inline-end: 1.8cqw;
+    width: 31cqw; display: none; color: #fff; overflow: hidden;
+    background: linear-gradient(160deg, rgba(24,24,32,.97), rgba(8,8,12,.97));
+    border: .28cqw solid var(--team-c, #e10600); border-radius: 1.6cqw;
+    box-shadow: 0 1.4cqw 4cqw rgba(0,0,0,.65), 0 0 2.6cqw var(--team-c, rgba(225,6,0,.5));
+    padding: 1.2cqw 1.5cqw 1.3cqw; text-align: center; }
+  .fb-goal-small.on { display: block; animation: fbGsIn .65s cubic-bezier(.16,1.35,.3,1) both; }
+  .fb-goal-small.out { animation: fbGsOut .45s ease both; }
+  @keyframes fbGsIn { 0% { transform: translateX(-115%) rotate(-4deg); opacity: 0; }
+    100% { transform: none; opacity: 1; } }
+  @keyframes fbGsOut { to { transform: translateX(-115%) rotate(3deg); opacity: 0; } }
+  .stage.vertical .fb-goal-small { top: auto; bottom: 22cqw; inset-inline-end: 3.5cqw; width: 64cqw;
+    border-radius: 3.2cqw; padding: 2.4cqw 3cqw 2.6cqw; }
+  .fb-gs-top { display: flex; align-items: center; justify-content: center; gap: 1.2cqw; }
+  .fb-gs-ball { width: 6.2cqw; height: 6.2cqw; flex: none;
+    animation: fbBallBounce 1s cubic-bezier(.28,.84,.42,1) 3; }
+  .fb-gs-ball svg { width: 100%; height: 100%; display: block;
+    filter: drop-shadow(0 .5cqw .9cqw rgba(0,0,0,.5)); animation: fbBallSpin 2.6s linear infinite; }
+  @keyframes fbBallBounce { 0%,100% { transform: translateY(0) scale(1,1); }
+    35% { transform: translateY(-1.7cqw) scale(.96,1.05); }
+    55% { transform: translateY(0) scale(1.1,.86); } 72% { transform: translateY(-.7cqw) scale(1,1); } }
+  @keyframes fbBallSpin { to { transform: rotate(360deg); } }
+  .fb-gs-word { font-size: 6.4cqw; font-weight: 900; line-height: 1; color: #ffd23e;
+    text-shadow: 0 0 2.2cqw rgba(255,210,62,.8), 0 .5cqw 1.4cqw rgba(0,0,0,.6); }
+  .fb-goal-small.on .fb-gs-word { animation: bbNameIn .7s cubic-bezier(.16,1.2,.3,1) both; }
+  .fb-gs-team { display: flex; align-items: center; justify-content: center; gap: 1.1cqw;
+    margin-top: .7cqw; font-size: 3.1cqw; font-weight: 900; line-height: 1.15; }
+  .fb-gs-team .fb-crest { --cw: 5.4cqw; }
+  .fb-gs-score { margin-top: .8cqw; display: flex; align-items: center; justify-content: center;
+    gap: .75cqw; font-size: 2cqw; font-weight: 800; color: #e8e8f0; white-space: nowrap; }
+  .fb-gs-score .fb-crest { --cw: 3.8cqw; }
+  .fb-gs-score .gnum { font-family: "Oswald", sans-serif; direction: ltr; font-size: 3.2cqw; font-weight: 700;
+    background: #fff; color: #101016; border-radius: .55cqw; padding: 0 .9cqw; line-height: 1.18; }
+  .fb-gs-scorer { margin-top: .55cqw; font-size: 2cqw; font-weight: 800; color: #ffe9b0; }
+  .fb-gs-scorer:empty { display: none; }
+  .fb-gs-spark { position: absolute; top: 50%; left: 50%; width: 1.1cqw; height: 1.1cqw;
+    border-radius: 50%; pointer-events: none; animation: fbSpark .95s ease-out both; }
+  @keyframes fbSpark { 0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(.25); opacity: 0; } }
+  .stage.vertical .fb-gs-ball { width: 12.5cqw; height: 12.5cqw; }
+  .stage.vertical .fb-gs-word { font-size: 13cqw; }
+  .stage.vertical .fb-gs-team { font-size: 6.2cqw; gap: 2.2cqw; }
+  .stage.vertical .fb-gs-team .fb-crest { --cw: 10.5cqw; }
+  .stage.vertical .fb-gs-score { font-size: 4.3cqw; gap: 2cqw; }
+  .stage.vertical .fb-gs-score .gnum { font-size: 7.2cqw; }
+  .stage.vertical .fb-gs-scorer { font-size: 4cqw; }
+  @media (prefers-reduced-motion: reduce) {
+    .fb-gs-ball, .fb-gs-ball svg, .fb-goal-small.on .fb-gs-word { animation: none !important; }
+  }
+
+  /* yellow / red card effects: small side card + optional big overlay */
+  .fb-card-graphic { flex: none; width: 5.6cqw; height: 7.8cqw; border-radius: .7cqw;
+    box-shadow: 0 .7cqw 1.8cqw rgba(0,0,0,.55), inset 0 0 0 .28cqw rgba(255,255,255,.35);
+    transform: rotate(-9deg); }
+  .fb-card-graphic.y { background: linear-gradient(155deg, #ffe45e, #ffb400); }
+  .fb-card-graphic.r { background: linear-gradient(155deg, #ff4b3e, #b30000); }
+  .fb-card-small { position: absolute; z-index: 37; top: 1.6cqw; inset-inline-end: 1.8cqw;
+    width: 32cqw; display: none; color: #fff; overflow: hidden;
+    background: linear-gradient(160deg, rgba(24,24,32,.97), rgba(8,8,12,.97));
+    border: .28cqw solid var(--card-c, #ffd23e); border-radius: 1.6cqw;
+    box-shadow: 0 1.4cqw 4cqw rgba(0,0,0,.65), 0 0 2.6cqw var(--card-c, rgba(255,210,62,.5));
+    padding: 1.3cqw 1.6cqw; }
+  .fb-card-small.on { display: block; animation: fbGsIn .6s cubic-bezier(.16,1.35,.3,1) both; }
+  .fb-card-small.out { animation: fbGsOut .45s ease both; }
+  .fb-cs-row { display: flex; align-items: center; gap: 1.6cqw; }
+  .fb-card-small.on .fb-card-graphic { animation: fbCardPop .8s cubic-bezier(.16,1.4,.3,1) both; }
+  @keyframes fbCardPop { 0% { transform: rotate(24deg) translateY(3.5cqw) scale(.4); opacity: 0; }
+    55% { transform: rotate(-14deg) translateY(-.8cqw) scale(1.12); opacity: 1; }
+    100% { transform: rotate(-9deg) scale(1); opacity: 1; } }
+  .fb-cs-text { flex: 1; min-width: 0; }
+  .fb-cs-title { font-size: 3.6cqw; font-weight: 900; line-height: 1.1; color: var(--card-c, #ffd23e); }
+  .fb-cs-player { font-size: 2.75cqw; font-weight: 900; line-height: 1.2; margin-top: .3cqw; }
+  .fb-cs-team { display: flex; align-items: center; gap: .9cqw; margin-top: .55cqw;
+    font-size: 2.2cqw; font-weight: 800; color: #e8e8f0; }
+  .fb-cs-team .fb-crest { --cw: 4.2cqw; }
+  .stage.vertical .fb-card-small { top: auto; bottom: 22cqw; inset-inline-end: 3.5cqw; width: 66cqw;
+    border-radius: 3.2cqw; padding: 2.6cqw 3.2cqw; }
+  .stage.vertical .fb-card-small .fb-card-graphic { width: 11cqw; height: 15.5cqw; border-radius: 1.4cqw; }
+  .stage.vertical .fb-cs-title { font-size: 7cqw; }
+  .stage.vertical .fb-cs-player { font-size: 5.8cqw; }
+  .stage.vertical .fb-cs-team { font-size: 4.3cqw; }
+  .stage.vertical .fb-cs-team .fb-crest { --cw: 8.2cqw; }
+  .fb-card-big { z-index: 36; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 1.6cqw; padding: 4cqw; color: #fff; }
+  .fb-card-big.y { background: radial-gradient(85% 95% at 50% 42%, rgba(255,180,0,.92) 0%, rgba(122,78,0,.95) 58%, rgba(26,17,0,.97) 100%); }
+  .fb-card-big.r { background: radial-gradient(85% 95% at 50% 42%, rgba(225,6,0,.9) 0%, rgba(90,3,0,.95) 58%, rgba(20,1,0,.97) 100%); }
+  .fb-card-big.on { animation: bbLightsOut .7s ease both; }
+  .fb-card-big .fb-card-graphic { width: 15cqw; height: 21cqw; border-radius: 1.8cqw; }
+  .fb-card-big.on .fb-card-graphic { animation: fbCardPopBig .9s cubic-bezier(.16,1.35,.3,1) both; }
+  @keyframes fbCardPopBig { 0% { transform: rotate(26deg) translateY(16cqw) scale(.35); opacity: 0; }
+    55% { transform: rotate(-13deg) translateY(-1.6cqw) scale(1.1); opacity: 1; }
+    100% { transform: rotate(-8deg) scale(1); opacity: 1; } }
+  .fb-cb-title { font-size: 11cqw; font-weight: 900; line-height: 1;
+    text-shadow: 0 .8cqw 3.5cqw rgba(0,0,0,.65); }
+  .fb-card-big.on .fb-cb-title { animation: bbNameIn .85s cubic-bezier(.16,1.2,.3,1) both; }
+  .fb-cb-player { font-size: 5.6cqw; font-weight: 900; line-height: 1.15;
+    text-shadow: 0 .5cqw 2.2cqw rgba(0,0,0,.6); }
+  .fb-cb-team { display: flex; align-items: center; gap: 1.4cqw; font-size: 3.8cqw; font-weight: 900;
+    background: rgba(0,0,0,.5); padding: .7cqw 2.6cqw; border-radius: 99px;
+    border: .28cqw solid rgba(255,255,255,.7); }
+  .fb-cb-team .fb-crest { --cw: 6.4cqw; }
+  .stage.vertical .fb-card-big .fb-card-graphic { width: 30cqw; height: 42cqw; }
+  .stage.vertical .fb-cb-title { font-size: 17cqw; }
+  .stage.vertical .fb-cb-player { font-size: 10.5cqw; }
+  .stage.vertical .fb-cb-team { font-size: 7cqw; }
+  .stage.vertical .fb-cb-team .fb-crest { --cw: 12cqw; }
+  @media (prefers-reduced-motion: reduce) {
+    .fb-card-small.on .fb-card-graphic, .fb-card-big.on .fb-card-graphic { animation: none !important; }
+  }
 
   /* editor side */
   .fb-editor-clock { text-align: center; background: linear-gradient(180deg,#17171e,#0c0c10);
@@ -2366,10 +2517,19 @@
   .fb-editor-clock .big { font-family: "Oswald", sans-serif; direction: ltr; font-size: 4.6rem;
     font-weight: 700; line-height: 1; color: #ff2a1f; text-shadow: 0 0 26px rgba(225,6,0,.45); }
   .fb-editor-clock .half { font-weight: 900; font-size: 1.05rem; margin-top: .3rem; }
-  .fb-editor-score { display: grid; grid-template-columns: 1fr auto 1fr; gap: .6rem; align-items: center;
-    text-align: center; margin-bottom: .8rem; }
-  .fb-editor-score .team-name { font-weight: 900; font-size: 1.08rem; line-height: 1.2; }
-  .fb-editor-score .score { font-family: "Oswald", sans-serif; direction: ltr; font-size: 3.2rem; font-weight: 700; }
+  .fb-editor-score { display: grid; gap: .45rem; margin-bottom: .8rem; }
+  .fb-editor-row { display: flex; align-items: center; gap: .7rem; padding: .45rem .7rem;
+    border: 1.5px solid #33333f; border-inline-start: 6px solid var(--team-c, #888); border-radius: 14px; }
+  body.light .fb-editor-row { border-color: #cfd3dd; }
+  .fb-editor-row .team-name { flex: 1; min-width: 0; font-weight: 900; font-size: 1.08rem; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fb-editor-row .score { font-family: "Oswald", sans-serif; direction: ltr; font-size: 2.5rem; font-weight: 700;
+    line-height: 1.1; min-width: 3.4rem; text-align: center; }
+  .fb-editor-score .fb-crest { --cw: 40px; }
+  .fb-logo-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .fb-logo-row .field { min-width: 0; }
+  .fb-logo-row input { max-width: 100%; box-sizing: border-box; }
+  .fb-logo-row input[type="color"] { width: 100%; height: 42px; padding: 2px; cursor: pointer; }
   .btn.fb-goal-btn { width: 100%; justify-content: center; font-size: 1.5rem; font-weight: 900;
     padding: 1rem; border-radius: 16px; letter-spacing: .04em;
     background: linear-gradient(90deg,#a30400,#e10600 50%,#a30400); border-color: #ff2a1f; color: #fff;
@@ -2951,10 +3111,15 @@
 
         <aside class="tl-sports" id="tl-sports" aria-hidden="true">
           <div class="tl-sports-head"><span id="tl-sports-league">ליגת העל</span><span class="clock" id="tl-sports-clock">0:00</span></div>
-          <div class="tl-sports-main">
-            <div class="team" id="tl-sports-home">קבוצה א׳</div>
-            <div class="score" id="tl-sports-score">0 - 0</div>
-            <div class="team" id="tl-sports-away">קבוצה ב׳</div>
+          <div class="fb-row" id="tl-row-home">
+            <span class="fb-crest" id="tl-home-crest"><img alt="" hidden /><b></b></span>
+            <span class="fb-row-name"><span id="tl-sports-home">קבוצה א׳</span></span>
+            <span class="fb-row-score" id="tl-sports-hg">0</span>
+          </div>
+          <div class="fb-row" id="tl-row-away">
+            <span class="fb-crest" id="tl-away-crest"><img alt="" hidden /><b></b></span>
+            <span class="fb-row-name"><span id="tl-sports-away">קבוצה ב׳</span></span>
+            <span class="fb-row-score" id="tl-sports-ag">0</span>
           </div>
           <div class="tl-sports-scorers" id="tl-sports-scorers"></div>
         </aside>
@@ -2988,19 +3153,29 @@
 
         <!-- ===== v6: football match ===== -->
         <aside class="fb-score" id="fb-score" aria-hidden="true">
-          <div class="fb-score-top">
-            <span class="league" id="fb-league">ליגת העל</span>
-            <span class="fb-live-tag"><span class="dot"></span>LIVE</span>
-            <span class="fb-clock" id="fb-clock">00:00</span>
-          </div>
-          <div class="fb-teams">
-            <div class="fb-team"><span id="fb-home-name">מכבי תל אביב</span><span class="cards" id="fb-home-cards"></span></div>
-            <div class="fb-result" id="fb-result">0 - 0</div>
-            <div class="fb-team"><span id="fb-away-name">הפועל באר שבע</span><span class="cards" id="fb-away-cards"></span></div>
+          <div class="fb-bug-main">
+            <div class="fb-bug-teams">
+              <div class="fb-row" id="fb-row-home">
+                <span class="fb-crest" id="fb-home-crest"><img alt="" hidden /><b></b></span>
+                <span class="fb-row-name"><span id="fb-home-name">מכבי תל אביב</span><span class="cards" id="fb-home-cards"></span></span>
+                <span class="fb-row-score" id="fb-home-score">0</span>
+              </div>
+              <div class="fb-row" id="fb-row-away">
+                <span class="fb-crest" id="fb-away-crest"><img alt="" hidden /><b></b></span>
+                <span class="fb-row-name"><span id="fb-away-name">הפועל באר שבע</span><span class="cards" id="fb-away-cards"></span></span>
+                <span class="fb-row-score" id="fb-away-score">0</span>
+              </div>
+            </div>
+            <div class="fb-bug-clock">
+              <span class="fb-live-tag"><span class="dot"></span>LIVE</span>
+              <span class="fb-clock" id="fb-clock">00:00</span>
+              <span class="fb-bug-league" id="fb-league">ליגת העל</span>
+              <span class="fb-bug-half" id="fb-half-label">מחצית ראשונה</span>
+            </div>
           </div>
           <div class="fb-scorers" id="fb-scorers"></div>
           <div class="fb-poss">
-            <div class="fb-poss-head"><span>החזקת כדור <b id="fb-poss-home">50%</b></span><span><b id="fb-poss-away">50%</b></span></div>
+            <div class="fb-poss-head"><b id="fb-poss-home">50%</b><span class="lbl">החזקת כדור</span><b id="fb-poss-away">50%</b></div>
             <div class="fb-poss-bar"><div class="ph" id="fb-poss-bar-home" style="width:50%"></div><div class="pa" id="fb-poss-bar-away" style="width:50%"></div></div>
           </div>
         </aside>
@@ -3019,11 +3194,39 @@
           <div><small>חילוף</small><b id="fb-sub-text"></b></div>
         </div>
 
+        <div class="fb-goal-small" id="fb-goal-small" aria-hidden="true">
+          <div class="fb-gs-top">
+            <span class="fb-gs-ball" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#fff"/><path d="M50 32 67 44 61 64H39L33 44Z" fill="#14141a"/><path d="M50 3v29M94 36 67 44M79 86 61 64M21 86l18-22M6 36l27 8" stroke="#14141a" stroke-width="5" fill="none"/><circle cx="50" cy="50" r="47" fill="none" stroke="#14141a" stroke-width="4"/></svg></span>
+            <span class="fb-gs-word">גול!</span>
+          </div>
+          <div class="fb-gs-team" id="fb-gs-team"></div>
+          <div class="fb-gs-score" id="fb-gs-score"></div>
+          <div class="fb-gs-scorer" id="fb-gs-scorer"></div>
+        </div>
+
         <div class="bb-full fb-goal" id="fb-goal" aria-hidden="true">
           <div class="fb-goal-word">גול!</div>
           <div class="fb-goal-team" id="fb-goal-team"></div>
-          <div class="fb-goal-score" id="fb-goal-score">0 - 0</div>
+          <div class="fb-goal-score" id="fb-goal-score"></div>
           <div class="fb-goal-scorer" id="fb-goal-scorer"></div>
+        </div>
+
+        <div class="fb-card-small" id="fb-card-small" aria-hidden="true">
+          <div class="fb-cs-row">
+            <span class="fb-card-graphic y" id="fb-cs-graphic"></span>
+            <div class="fb-cs-text">
+              <div class="fb-cs-title" id="fb-cs-title">כרטיס צהוב</div>
+              <div class="fb-cs-player" id="fb-cs-player"></div>
+              <div class="fb-cs-team" id="fb-cs-team"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bb-full fb-card-big y" id="fb-card-big" aria-hidden="true">
+          <span class="fb-card-graphic y" id="fb-cb-graphic"></span>
+          <div class="fb-cb-title" id="fb-cb-title">כרטיס צהוב</div>
+          <div class="fb-cb-player" id="fb-cb-player"></div>
+          <div class="fb-cb-team" id="fb-cb-team"></div>
         </div>
       </div>
     </div>
@@ -4048,7 +4251,7 @@
     <div class="tabpane" id="tab-football">
       <div class="prod-card">
         <h3>שידור משחק כדורגל</h3>
-        <p class="note">המסך למעלה הוא בדיוק מה שהצופה רואה: המשחק על כל המסך, לוח תוצאות עם דקה רצה והחזקת כדור, חלון אולפן קטן בפינה, תוצאות ממגרשים אחרים ומבזק אדום. העלה וידאו או תמונה של המגרש בטאב ״מדיה״, וחבר את השדרן והפרשן בטאב ״מצלמות״.</p>
+        <p class="note">המסך למעלה הוא בדיוק מה שהצופה רואה: המשחק על כל המסך, לוח תוצאות קטן בפינה עם סמלי הקבוצות, שעון גדול והחזקת כדור, חלון אולפן קטן בפינה, תוצאות ממגרשים אחרים ומבזק אדום. העלה וידאו או תמונה של המגרש בטאב ״מדיה״, וחבר את השדרן והפרשן בטאב ״מצלמות״.</p>
         <div class="rowbtns">
           <button class="btn red fb-big" id="fb-btn-mode" type="button" aria-pressed="false" style="flex:1.4">הפעל מצב שידור משחק</button>
           <button class="btn fb-big" id="fb-btn-ads" type="button">יציאה לפרסומות</button>
@@ -4095,22 +4298,56 @@
           <label class="field"><span>קבוצת חוץ</span><input type="text" id="fb-away-in" value="הפועל באר שבע" /></label>
         </div>
         <div class="fb-editor-score">
-          <div class="team-name" id="fb-editor-home">מכבי תל אביב</div>
-          <div class="score" id="fb-editor-score">0 - 0</div>
-          <div class="team-name" id="fb-editor-away">הפועל באר שבע</div>
+          <div class="fb-editor-row" id="fb-editor-row-home">
+            <span class="fb-crest" id="fb-editor-home-crest"><img alt="" hidden /><b></b></span>
+            <span class="team-name" id="fb-editor-home">מכבי תל אביב</span>
+            <span class="score" id="fb-editor-home-score">0</span>
+          </div>
+          <div class="fb-editor-row" id="fb-editor-row-away">
+            <span class="fb-crest" id="fb-editor-away-crest"><img alt="" hidden /><b></b></span>
+            <span class="team-name" id="fb-editor-away">הפועל באר שבע</span>
+            <span class="score" id="fb-editor-away-score">0</span>
+          </div>
+        </div>
+        <div class="grid2 fb-logo-row">
+          <label class="field"><span>לוגו קבוצת בית (אופציונלי)</span><input type="file" id="fb-home-logo-in" accept="image/*" /></label>
+          <label class="field"><span>לוגו קבוצת חוץ (אופציונלי)</span><input type="file" id="fb-away-logo-in" accept="image/*" /></label>
+          <label class="field"><span>צבע קבוצת בית</span><input type="color" id="fb-home-color-in" value="#ffcf00" /></label>
+          <label class="field"><span>צבע קבוצת חוץ</span><input type="color" id="fb-away-color-in" value="#d71920" /></label>
         </div>
         <div class="rowbtns">
-          <button class="btn fb-big" id="fb-btn-goal-home" type="button">+1 גול לבית</button>
-          <button class="btn fb-big" id="fb-btn-goal-away" type="button">+1 גול לחוץ</button>
+          <button class="btn" id="fb-home-logo-clear" type="button">הסר לוגו בית</button>
+          <button class="btn" id="fb-away-logo-clear" type="button">הסר לוגו חוץ</button>
+        </div>
+        <p class="note">בלי לוגו מוצג מגן בצבעי הקבוצה עם הכינוי שלה. הצבע מתעדכן אוטומטית כשמשנים את שם הקבוצה, ואפשר גם לבחור צבע ידנית.</p>
+        <div class="rowbtns">
+          <button class="btn fb-big" id="fb-btn-goal-home" type="button">+1 גול — מכבי תל אביב</button>
+          <button class="btn fb-big" id="fb-btn-goal-away" type="button">+1 גול — הפועל באר שבע</button>
           <button class="btn fb-big" id="fb-btn-goal-undo" type="button">בטל גול אחרון</button>
         </div>
         <label class="field" style="margin-top:.8rem"><span>מי כבש (לאפקט הגול)</span><input type="text" id="fb-scorer-in" placeholder="למשל: ערן זהבי, דקה 57׳" /></label>
-        <button class="btn fb-goal-btn" id="fb-btn-goal-fx" type="button">GOAL — אפקט גול ענק</button>
+        <label class="field"><span>אפקט גול</span>
+          <select class="form-select" id="fb-goal-fx-mode">
+            <option value="both">שניהם — ענק על כל המסך וקטן בצד</option>
+            <option value="small">רק קטן וחמוד בצד</option>
+            <option value="big">רק ענק על כל המסך</option>
+          </select>
+        </label>
+        <button class="btn fb-goal-btn" id="fb-btn-goal-fx" type="button">GOAL — הפעל אפקט גול</button>
         <label class="field" style="margin-top:.9rem"><span>החזקת כדור של קבוצת הבית (%)</span><input type="range" id="fb-poss-in" min="0" max="100" value="54" /></label>
       </div>
 
       <div class="prod-card">
         <h3>כרטיסים וחילופים</h3>
+        <label class="field"><span>שם השחקן שקיבל כרטיס (לאפקט)</span><input type="text" id="fb-card-player-in" placeholder="למשל: דור פרץ, דקה 63׳" /></label>
+        <label class="field"><span>אפקט כרטיס</span>
+          <select class="form-select" id="fb-card-fx-mode">
+            <option value="small">רק קטן בצד</option>
+            <option value="both">שניהם — גדול על כל המסך וקטן בצד</option>
+            <option value="big">רק גדול על כל המסך</option>
+          </select>
+        </label>
+        <p class="note">לחיצה על ״צהוב״ או ״אדום״ ליד קבוצה מוסיפה את הכרטיס ללוח ומפעילה את האפקט עם שם השחקן והקבוצה.</p>
         <div class="bb-edit-row">
           <span class="grow" style="font-weight:900" id="fb-cards-home-name">מכבי תל אביב</span>
           <span class="fb-card-counts"><i class="y"></i><span id="fb-y-home">0</span><i class="r"></i><span id="fb-r-home">0</span></span>
@@ -11652,14 +11889,113 @@
     }, 5200);
   });
 
+  /* team crests: shield in team colours + short label, or an uploaded logo.
+     Known Israeli clubs get their real colours; anything else gets a stable
+     colour from its name. */
+  var FB_TEAMS = [
+    ["מכבי תל אביב", "#ffcf00", "#0b3d91", "#0b2a5e", "מכבי"],
+    ["הפועל באר שבע", "#d71920", "#ffffff", "#ffffff", "ב״ש"],
+    ["מכבי חיפה", "#0a8a44", "#ffffff", "#ffffff", "חיפה"],
+    ["הפועל תל אביב", "#c8102e", "#141414", "#ffffff", "הפועל"],
+    ["בית״ר ירושלים", "#ffcf00", "#141414", "#141414", "בית״ר"],
+    ['בית"ר ירושלים', "#ffcf00", "#141414", "#141414", "בית״ר"],
+    ["הפועל חיפה", "#d71920", "#141414", "#ffffff", "חיפה"],
+    ["בני סכנין", "#d71920", "#ffffff", "#ffffff", "סכנין"],
+    ["אשדוד", "#e30613", "#ffcf00", "#ffffff", "אשדוד"],
+    ["מכבי נתניה", "#ffcf00", "#141414", "#141414", "נתניה"],
+    ["הפועל ירושלים", "#c8102e", "#141414", "#ffffff", "הפועל"],
+    ["מכבי פתח תקווה", "#0057b8", "#ffffff", "#ffffff", "מכבי"],
+    ["מכבי פ״ת", "#0057b8", "#ffffff", "#ffffff", "מכבי"],
+    ["הפועל פתח תקווה", "#0057b8", "#ffffff", "#ffffff", "הפועל"],
+    ["הפועל פ״ת", "#0057b8", "#ffffff", "#ffffff", "הפועל"],
+    ["עירוני טבריה", "#0057b8", "#ffffff", "#ffffff", "טבריה"],
+    ["קריית שמונה", "#0057b8", "#ffffff", "#ffffff", "ק״ש"],
+    ["הפועל כפר סבא", "#0a8a44", "#ffffff", "#ffffff", "כפ״ס"],
+    ["בני ריינה", "#0a8a44", "#141414", "#ffffff", "ריינה"],
+    ["הפועל רמת גן", "#c8102e", "#ffffff", "#ffffff", "ר״ג"],
+    ["מכבי הרצליה", "#ffcf00", "#0057b8", "#141414", "הרצליה"]
+  ];
+  var FB_PALETTE = ["#0057b8", "#0a8a44", "#7b2d8b", "#e65c00", "#00838f", "#ad1457", "#283593", "#4e342e"];
+  function fbShade(hex, amt) {
+    var n = parseInt(String(hex).replace("#", ""), 16);
+    if (isNaN(n)) return hex;
+    function ch(v) { return Math.max(0, Math.min(255, v + amt)); }
+    var r = ch(n >> 16), g = ch((n >> 8) & 255), b = ch(n & 255);
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  function fbInk(hex) {
+    var n = parseInt(String(hex).replace("#", ""), 16);
+    if (isNaN(n)) return "#fff";
+    var lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    return lum > 0.62 ? "#141414" : "#ffffff";
+  }
+  function fbTeamStyle(name, colorOverride) {
+    name = String(name || "").trim();
+    for (var i = 0; i < FB_TEAMS.length; i++) {
+      if (name.indexOf(FB_TEAMS[i][0]) !== -1 || FB_TEAMS[i][0].indexOf(name) !== -1 && name.length > 3) {
+        var t = FB_TEAMS[i];
+        if (colorOverride && colorOverride.toLowerCase() !== t[1]) {
+          return { c1: colorOverride, c2: fbShade(colorOverride, -55), ink: fbInk(colorOverride), short: t[4], known: true };
+        }
+        return { c1: t[1], c2: t[2], ink: t[3], short: t[4], known: true };
+      }
+    }
+    var h = 0;
+    for (var j = 0; j < name.length; j++) h = (h * 31 + name.charCodeAt(j)) >>> 0;
+    var c1 = colorOverride || FB_PALETTE[h % FB_PALETTE.length];
+    var words = name.split(/\s+/).filter(Boolean);
+    var short = words.length > 1 ? words[0].charAt(0) + "״" + words[1].charAt(0) : (words[0] || "?").slice(0, 4);
+    return { c1: c1, c2: fbShade(c1, -55), ink: fbInk(c1), short: short, known: false };
+  }
+  function fbPaintCrest(el, name, colorOverride, logo) {
+    if (!el) return fbTeamStyle(name, colorOverride);
+    var st = fbTeamStyle(name, colorOverride);
+    el.style.setProperty("--c1", st.c1);
+    el.style.setProperty("--c2", st.c2);
+    el.style.setProperty("--ink", st.ink);
+    var img = el.querySelector("img"), b = el.querySelector("b");
+    if (logo) {
+      el.classList.add("has-logo");
+      if (img) { img.src = logo; img.hidden = false; img.alt = "לוגו " + name; }
+    } else {
+      el.classList.remove("has-logo");
+      if (img) { img.hidden = true; img.removeAttribute("src"); }
+      if (b) {
+        b.textContent = st.short;
+        var k = st.short.length <= 4 ? ".27" : st.short.length <= 6 ? ".215" : ".175";
+        b.style.fontSize = "calc(var(--cw) * " + k + ")";
+      }
+    }
+    return st;
+  }
+  function fbCrestHTML(name, colorOverride, logo) {
+    var st = fbTeamStyle(name, colorOverride);
+    var inner = logo
+      ? '<img src="' + logo + '" alt="" />'
+      : "<b>" + bbEsc(st.short) + "</b>";
+    var kf = st.short.length <= 4 ? ".27" : st.short.length <= 6 ? ".215" : ".175";
+    if (!logo) inner = '<b style="font-size:calc(var(--cw) * ' + kf + ')">' + bbEsc(st.short) + "</b>";
+    return '<span class="fb-crest' + (logo ? " has-logo" : "") + '" style="--c1:' + st.c1 +
+      ";--c2:" + st.c2 + ";--ink:" + st.ink + '">' + inner + "</span>";
+  }
+
   /* sports scoreboard */
   var sportsClockTimer = null, sportsSec = 0;
   function renderSports() {
     $("tl-sports-league").textContent = $("tl-sports-league-in").value.trim() || "ליגת העל";
     $("tl-sports-home").textContent = $("tl-sports-home-in").value.trim() || "קבוצה א׳";
     $("tl-sports-away").textContent = $("tl-sports-away-in").value.trim() || "קבוצה ב׳";
-    $("tl-sports-score").textContent =
-      (Number($("tl-sports-hg-in").value) || 0) + " - " + (Number($("tl-sports-ag-in").value) || 0);
+    $("tl-sports-hg").textContent = Number($("tl-sports-hg-in").value) || 0;
+    $("tl-sports-ag").textContent = Number($("tl-sports-ag-in").value) || 0;
+    var tlHome = $("tl-sports-home").textContent, tlAway = $("tl-sports-away").textContent;
+    var tlHomeC = ($("fb-home-in") && $("fb-home-in").value.trim() === tlHome) ? $("fb-home-color-in").value : null;
+    var tlAwayC = ($("fb-away-in") && $("fb-away-in").value.trim() === tlAway) ? $("fb-away-color-in").value : null;
+    var tlHomeLogo = (typeof fb !== "undefined" && fb && $("fb-home-in").value.trim() === tlHome) ? fb.homeLogo : null;
+    var tlAwayLogo = (typeof fb !== "undefined" && fb && $("fb-away-in").value.trim() === tlAway) ? fb.awayLogo : null;
+    var tlHs = fbPaintCrest($("tl-home-crest"), tlHome, tlHomeC, tlHomeLogo);
+    var tlAs = fbPaintCrest($("tl-away-crest"), tlAway, tlAwayC, tlAwayLogo);
+    $("tl-row-home").style.setProperty("--team-c", tlHs.c1);
+    $("tl-row-away").style.setProperty("--team-c", tlAs.c1);
     $("tl-sports-scorers").textContent = $("tl-sports-scorers-in").value.trim();
     var m = Math.floor(sportsSec / 60), s = sportsSec % 60;
     $("tl-sports-clock").textContent = m + ":" + (s < 10 ? "0" : "") + s;
@@ -11825,7 +12161,9 @@
     homeGoals: 0, awayGoals: 0, goalHistory: [],
     cards: { homeY: 0, homeR: 0, awayY: 0, awayR: 0 }, cardHistory: [],
     clockSec: 0, clockRunning: false, clockTimer: null, clockLast: 0,
-    cam: "studio", goalTimer: null, subTimer: null
+    cam: "studio", goalTimer: null, subTimer: null,
+    homeLogo: null, awayLogo: null, homeNameSeen: null, awayNameSeen: null,
+    goalSmallTimer: null, cardSmallTimer: null, cardBigTimer: null
   };
   var FB_CAMS = [
     { id: "studio", name: "מגרש + שדרן ופרשן" },
@@ -11843,13 +12181,41 @@
   function renderFootball() {
     var home = $("fb-home-in").value.trim() || "קבוצת בית";
     var away = $("fb-away-in").value.trim() || "קבוצת חוץ";
+    /* a new team name brings its own colours with it; a manual colour pick
+       (same name) is left alone */
+    if (fb.homeNameSeen !== home) {
+      fb.homeNameSeen = home;
+      var hs0 = fbTeamStyle(home, null);
+      if (hs0.known) $("fb-home-color-in").value = hs0.c1;
+    }
+    if (fb.awayNameSeen !== away) {
+      fb.awayNameSeen = away;
+      var as0 = fbTeamStyle(away, null);
+      if (as0.known) $("fb-away-color-in").value = as0.c1;
+    }
+    var homeColor = $("fb-home-color-in").value, awayColor = $("fb-away-color-in").value;
+    var hs = fbPaintCrest($("fb-home-crest"), home, homeColor, fb.homeLogo);
+    var as = fbPaintCrest($("fb-away-crest"), away, awayColor, fb.awayLogo);
+    fbPaintCrest($("fb-editor-home-crest"), home, homeColor, fb.homeLogo);
+    fbPaintCrest($("fb-editor-away-crest"), away, awayColor, fb.awayLogo);
+    $("fb-row-home").style.setProperty("--team-c", hs.c1);
+    $("fb-row-away").style.setProperty("--team-c", as.c1);
+    $("fb-editor-row-home").style.setProperty("--team-c", hs.c1);
+    $("fb-editor-row-away").style.setProperty("--team-c", as.c1);
+    $("fb-poss-bar-home").style.background = hs.c1;
+    $("fb-poss-bar-away").style.background = as.c1;
     $("fb-league").textContent = $("fb-league-in").value.trim() || "ליגת העל";
+    $("fb-half-label").textContent = fbHalfLabel();
     $("fb-home-name").textContent = home;
     $("fb-away-name").textContent = away;
-    $("fb-result").textContent = fb.homeGoals + " - " + fb.awayGoals;
+    $("fb-home-score").textContent = fb.homeGoals;
+    $("fb-away-score").textContent = fb.awayGoals;
     $("fb-editor-home").textContent = home;
     $("fb-editor-away").textContent = away;
-    $("fb-editor-score").textContent = fb.homeGoals + " - " + fb.awayGoals;
+    $("fb-editor-home-score").textContent = fb.homeGoals;
+    $("fb-editor-away-score").textContent = fb.awayGoals;
+    $("fb-btn-goal-home").textContent = "+1 גול — " + home;
+    $("fb-btn-goal-away").textContent = "+1 גול — " + away;
     $("fb-cards-home-name").textContent = home;
     $("fb-cards-away-name").textContent = away;
     $("fb-clock").textContent = fbClockFmt(fb.clockSec);
@@ -11887,8 +12253,16 @@
     var items = $("fb-others-in").value.split("\n").map(function (line) {
       var parts = line.split("|").map(function (s) { return s.trim(); });
       if (!parts[0]) return "";
-      return '<span class="fb-other-item">' + bbEsc(parts[0]) +
-        (parts[1] ? ' <span class="sc">' + bbEsc(parts[1]) + "</span>" : "") +
+      var teams = parts[0].split(/\s+-\s+/);
+      var goals = (parts[1] || "").split(/\s*-\s*/);
+      var body;
+      if (teams.length === 2 && goals.length === 2 && goals[0] !== "" && goals[1] !== "") {
+        body = bbEsc(teams[0].trim()) + ' <span class="sc">' + bbEsc(goals[0].trim()) +
+          '</span> – <span class="sc">' + bbEsc(goals[1].trim()) + "</span> " + bbEsc(teams[1].trim());
+      } else {
+        body = bbEsc(parts[0]) + (parts[1] ? ' <span class="sc">' + bbEsc(parts[1]) + "</span>" : "");
+      }
+      return '<span class="fb-other-item">' + body +
         (parts[2] ? ' <span class="min">' + bbEsc(parts[2]) + "</span>" : "") + "</span>";
     }).filter(Boolean).join("");
     var track = $("fb-others-track");
@@ -11975,34 +12349,90 @@
   });
 
   /* goals */
+  function fbGoalSmallFx(team, home, away, scorerText) {
+    var isHome = team !== "away";
+    var el = $("fb-goal-small");
+    el.style.setProperty("--team-c", isHome ? $("fb-home-color-in").value : $("fb-away-color-in").value);
+    $("fb-gs-team").innerHTML =
+      fbCrestHTML(isHome ? home : away,
+        isHome ? $("fb-home-color-in").value : $("fb-away-color-in").value,
+        isHome ? fb.homeLogo : fb.awayLogo) +
+      "<span>" + bbEsc(isHome ? home : away) + "</span>";
+    $("fb-gs-score").innerHTML =
+      fbCrestHTML(home, $("fb-home-color-in").value, fb.homeLogo) +
+      "<span>" + bbEsc(fbTeamStyle(home, null).short) + '</span><span class="gnum">' + fb.homeGoals + "</span>" +
+      "<span>–</span>" +
+      '<span class="gnum">' + fb.awayGoals + "</span><span>" + bbEsc(fbTeamStyle(away, null).short) + "</span>" +
+      fbCrestHTML(away, $("fb-away-color-in").value, fb.awayLogo);
+    $("fb-gs-scorer").textContent = scorerText || "";
+    el.querySelectorAll(".fb-gs-spark").forEach(function (n) { n.remove(); });
+    var sparkColors = ["#ffd23e", "#ff2a1f", "#2ee06f", "#3ee6ea", "#ffffff"];
+    for (var i = 0; i < 16; i++) {
+      var sp = document.createElement("span");
+      sp.className = "fb-gs-spark";
+      var ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.4;
+      var dist = 11 + Math.random() * 9;
+      sp.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "cqw");
+      sp.style.setProperty("--dy", (Math.sin(ang) * dist * 0.55).toFixed(1) + "cqw");
+      sp.style.background = sparkColors[i % sparkColors.length];
+      el.appendChild(sp);
+    }
+    el.classList.remove("on", "out");
+    void el.offsetWidth;
+    el.classList.add("on");
+    el.setAttribute("aria-hidden", "false");
+    if (fb.goalSmallTimer) clearTimeout(fb.goalSmallTimer);
+    fb.goalSmallTimer = setTimeout(function () {
+      el.classList.add("out");
+      setTimeout(function () {
+        el.classList.remove("on", "out");
+        el.setAttribute("aria-hidden", "true");
+      }, 460);
+    }, 5200);
+  }
   function fbGoalFx(team) {
     if (!stage.classList.contains("fb-mode")) setFootballMode(true);
     var home = $("fb-home-in").value.trim() || "קבוצת בית";
     var away = $("fb-away-in").value.trim() || "קבוצת חוץ";
-    $("fb-goal-team").textContent = team === "away" ? away : home;
-    $("fb-goal-score").textContent = fb.homeGoals + " - " + fb.awayGoals;
+    var mode = $("fb-goal-fx-mode").value;
     var scorer = $("fb-scorer-in").value.trim();
-    $("fb-goal-scorer").textContent = scorer ||
+    var scorerText = scorer ||
       ("דקה " + Math.floor(fb.clockSec / 60) + "׳ · " + fbHalfLabel());
-    var el = $("fb-goal");
-    el.classList.remove("on");
-    void el.offsetWidth;
-    el.classList.add("on");
-    el.setAttribute("aria-hidden", "false");
-    try { ensureAudio(); SOUNDS.cheer(); SOUNDS.fanfare(); } catch (e) { /* ignore */ }
-    playConfetti();
-    playFlash();
-    if (fb.goalTimer) clearTimeout(fb.goalTimer);
-    fb.goalTimer = setTimeout(function () {
+    if (mode === "big" || mode === "both") {
+      $("fb-goal-team").textContent = team === "away" ? away : home;
+      $("fb-goal-score").innerHTML =
+        fbCrestHTML(home, $("fb-home-color-in").value, fb.homeLogo) +
+        '<span class="gname">' + bbEsc(home) + '</span><span class="gnum">' + fb.homeGoals + "</span>" +
+        '<span class="gdash">–</span>' +
+        '<span class="gnum">' + fb.awayGoals + '</span><span class="gname">' + bbEsc(away) + "</span>" +
+        fbCrestHTML(away, $("fb-away-color-in").value, fb.awayLogo);
+      $("fb-goal-scorer").textContent = scorerText;
+      var el = $("fb-goal");
       el.classList.remove("on");
-      el.setAttribute("aria-hidden", "true");
-    }, 4600);
+      void el.offsetWidth;
+      el.classList.add("on");
+      el.setAttribute("aria-hidden", "false");
+      if (fb.goalTimer) clearTimeout(fb.goalTimer);
+      fb.goalTimer = setTimeout(function () {
+        el.classList.remove("on");
+        el.setAttribute("aria-hidden", "true");
+      }, 4600);
+    }
+    if (mode === "small" || mode === "both") {
+      fbGoalSmallFx(team, home, away, scorerText);
+    }
+    try { ensureAudio(); SOUNDS.cheer(); SOUNDS.fanfare(); } catch (e) { /* ignore */ }
+    if (mode !== "small") { playConfetti(); playFlash(); }
   }
   function fbAddGoal(team) {
     if (team === "home") fb.homeGoals++;
     else fb.awayGoals++;
     fb.goalHistory.push(team);
     renderFootball();
+    var row = $(team === "home" ? "fb-row-home" : "fb-row-away");
+    row.classList.remove("goal-flash");
+    void row.offsetWidth;
+    row.classList.add("goal-flash");
     fbGoalFx(team);
   }
   $("fb-btn-goal-home").addEventListener("click", function () { fbAddGoal("home"); });
@@ -12021,6 +12451,60 @@
   });
 
   /* cards */
+  function fbCardFx(team, isRed) {
+    if (!stage.classList.contains("fb-mode")) setFootballMode(true);
+    var isHome = team === "home";
+    var teamName = isHome
+      ? ($("fb-home-in").value.trim() || "קבוצת בית")
+      : ($("fb-away-in").value.trim() || "קבוצת חוץ");
+    var player = $("fb-card-player-in").value.trim() ||
+      ("דקה " + Math.floor(fb.clockSec / 60) + "׳");
+    var title = isRed ? "כרטיס אדום!" : "כרטיס צהוב";
+    var cls = isRed ? "r" : "y";
+    var teamHTML = fbCrestHTML(teamName,
+        isHome ? $("fb-home-color-in").value : $("fb-away-color-in").value,
+        isHome ? fb.homeLogo : fb.awayLogo) +
+      "<span>" + bbEsc(teamName) + "</span>";
+    var mode = $("fb-card-fx-mode").value;
+    if (mode === "small" || mode === "both") {
+      var el = $("fb-card-small");
+      el.style.setProperty("--card-c", isRed ? "#ff2a1f" : "#ffd23e");
+      $("fb-cs-graphic").className = "fb-card-graphic " + cls;
+      $("fb-cs-title").textContent = title;
+      $("fb-cs-player").textContent = player;
+      $("fb-cs-team").innerHTML = teamHTML;
+      el.classList.remove("on", "out");
+      void el.offsetWidth;
+      el.classList.add("on");
+      el.setAttribute("aria-hidden", "false");
+      if (fb.cardSmallTimer) clearTimeout(fb.cardSmallTimer);
+      fb.cardSmallTimer = setTimeout(function () {
+        el.classList.add("out");
+        setTimeout(function () {
+          el.classList.remove("on", "out");
+          el.setAttribute("aria-hidden", "true");
+        }, 460);
+      }, 5200);
+    }
+    if (mode === "big" || mode === "both") {
+      var big = $("fb-card-big");
+      big.className = "bb-full fb-card-big " + cls;
+      $("fb-cb-graphic").className = "fb-card-graphic " + cls;
+      $("fb-cb-title").textContent = title;
+      $("fb-cb-player").textContent = player;
+      $("fb-cb-team").innerHTML = teamHTML;
+      void big.offsetWidth;
+      big.classList.add("on");
+      big.setAttribute("aria-hidden", "false");
+      if (fb.cardBigTimer) clearTimeout(fb.cardBigTimer);
+      fb.cardBigTimer = setTimeout(function () {
+        big.classList.remove("on");
+        big.setAttribute("aria-hidden", "true");
+      }, 4600);
+    }
+    tone(isRed ? 392 : 880, 0.35, "square", 0.06, 0);
+    if (isRed) tone(311, 0.45, "square", 0.06, 0.22);
+  }
   Array.prototype.forEach.call(document.querySelectorAll("[data-fb-card]"), function (b) {
     b.addEventListener("click", function () {
       var key = b.dataset.fbCard;
@@ -12028,7 +12512,7 @@
       fb.cards[map[key]]++;
       fb.cardHistory.push(map[key]);
       renderFootball();
-      tone(key.indexOf("-r") > 0 ? 392 : 880, 0.35, "square", 0.06, 0);
+      fbCardFx(key.indexOf("home") === 0 ? "home" : "away", key.indexOf("-r") > 0);
       var teamName = key.indexOf("home") === 0
         ? ($("fb-home-in").value.trim() || "קבוצת בית")
         : ($("fb-away-in").value.trim() || "קבוצת חוץ");
@@ -12080,8 +12564,39 @@
     }
   });
   $("fb-others-in").addEventListener("input", buildFbOthers);
-  ["fb-league-in", "fb-home-in", "fb-away-in", "fb-scorers-in", "fb-poss-in"].forEach(function (id) {
+  ["fb-league-in", "fb-home-in", "fb-away-in", "fb-scorers-in", "fb-poss-in",
+   "fb-home-color-in", "fb-away-color-in"].forEach(function (id) {
     $(id).addEventListener("input", renderFootball);
+  });
+  function fbLogoUpload(inputId, key, label) {
+    $(inputId).addEventListener("change", function () {
+      var file = this.files && this.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = 256, scale = Math.min(1, max / Math.max(img.width, img.height));
+          var cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.round(img.width * scale));
+          cv.height = Math.max(1, Math.round(img.height * scale));
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          fb[key] = cv.toDataURL("image/png");
+          renderFootball();
+          setStatus("fb-status", "הלוגו של " + label + " עלה ומופיע ליד שם הקבוצה.", true);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  fbLogoUpload("fb-home-logo-in", "homeLogo", "קבוצת הבית");
+  fbLogoUpload("fb-away-logo-in", "awayLogo", "קבוצת החוץ");
+  $("fb-home-logo-clear").addEventListener("click", function () {
+    fb.homeLogo = null; $("fb-home-logo-in").value = ""; renderFootball();
+  });
+  $("fb-away-logo-clear").addEventListener("click", function () {
+    fb.awayLogo = null; $("fb-away-logo-in").value = ""; renderFootball();
   });
   renderFootball();
   buildFbOthers();
@@ -12093,6 +12608,9 @@
       poss: $("fb-poss-in").value, others: $("fb-others-in").value,
       breaking: $("fb-breaking-in").value, sub: $("fb-sub-in").value,
       homeGoals: fb.homeGoals, awayGoals: fb.awayGoals, cards: fb.cards,
+      homeColor: $("fb-home-color-in").value, awayColor: $("fb-away-color-in").value,
+      homeLogo: fb.homeLogo, awayLogo: fb.awayLogo, goalFxMode: $("fb-goal-fx-mode").value, cardFxMode: $("fb-card-fx-mode").value,
+      cardPlayer: $("fb-card-player-in").value,
       clockSec: Math.floor(fb.clockSec), half: $("fb-half").value, cam: fb.cam
     };
   }
@@ -12105,6 +12623,15 @@
       if (typeof obj[pair[0]] === "string") $(pair[1]).value = obj[pair[0]];
     });
     if (obj.poss != null) $("fb-poss-in").value = obj.poss;
+    if (obj.homeColor) $("fb-home-color-in").value = obj.homeColor;
+    if (obj.awayColor) $("fb-away-color-in").value = obj.awayColor;
+    fb.homeLogo = obj.homeLogo || null;
+    fb.awayLogo = obj.awayLogo || null;
+    if (obj.goalFxMode) $("fb-goal-fx-mode").value = obj.goalFxMode;
+    if (obj.cardFxMode) $("fb-card-fx-mode").value = obj.cardFxMode;
+    if (typeof obj.cardPlayer === "string") $("fb-card-player-in").value = obj.cardPlayer;
+    fb.homeNameSeen = $("fb-home-in").value.trim() || "קבוצת בית";
+    fb.awayNameSeen = $("fb-away-in").value.trim() || "קבוצת חוץ";
     fb.homeGoals = Math.max(0, Number(obj.homeGoals) || 0);
     fb.awayGoals = Math.max(0, Number(obj.awayGoals) || 0);
     if (obj.cards) {
