@@ -1288,6 +1288,13 @@
   body.light .fallback-details > summary { background: #f7f8fb; border-color: #b9beca; color: #33364a; }
   body.light .connect-code { background: #ffffff; color: #14141a; }
 
+  /* ===== remote reporter via Jitsi Meet (primary path) ===== */
+  .pane .jitsi-host { position: absolute; inset: 0; z-index: 1; background: #000; }
+  .reporter-view .jitsi-host { position: absolute; inset: 0; z-index: 1; background: #000; }
+  .jitsi-host iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .jitsi-host[hidden] { display: none !important; }
+  .rowbtns[hidden] { display: none !important; }
+
   /* ===== v4: production (record / lineup / prompter / sounds / save / keys / webrtc) ===== */
   .rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #ff2a1f; flex: none;
     box-shadow: 0 0 10px rgba(255,42,31,.9); }
@@ -2708,7 +2715,7 @@
       <div class="help-body">
         <ul>
           <li>בחר תוכנית בטאב ״תוכניות״, ערוך כותרות ומבזקים בטאב ״תוכן״, ולחץ ״עדכן / שדר״ — רק אז המסך מתעדכן, עם אנימציה.</li>
-          <li>תמונה או וידאו מעלים בטאב ״מדיה״, מצלמות וכתבים מחברים בטאב ״מצלמות״. כתב מרחוק: לחץ שם ״חבר כתב מרחוק״, שלח לו את הקוד הקצר בוואטסאפ, והוא עולה לשידור מהטלפון.</li>
+          <li>תמונה או וידאו מעלים בטאב ״מדיה״, מצלמות וכתבים מחברים בטאב ״מצלמות״. כתב מרחוק: לחץ שם ״חבר כתב מרחוק״, שלח לו את הקישור והקוד בוואטסאפ, והוא עולה לשידור מהטלפון.</li>
           <li>״מסך נקי״ מסתיר את הכתוביות, ״מצב שידור״ או ״מסך מלא״ מציגים רק את המסך, ו״הקלטה״ שומרת סרטון. מצב אנכי 9:16 מוכן לסטורי ולרילס.</li>
           <li>עוד בטאבים: ״הפקה״, ״האח הגדול״, ״הערוץ שלי״, ״כלים לשידור״ ו״שידור משחק״.</li>
         </ul>
@@ -2984,11 +2991,51 @@
       </div>
 
       <h3>כתב בשטח — מצלמת טלפון מרחוק, באמת</h3>
-      <p class="note">הכתב נמצא במקום אחר, העורך באולפן — והווידאו והקול עוברים ביניהם ישירות ממכשיר למכשיר (WebRTC). החיבור עצמו מתווך על ידי שירות חינמי ציבורי (PeerJS), בלי חשבון ובלי מפתח, ככה שלא צריך להעתיק קודים ארוכים: העורך מקבל קוד קצר, הכתב מזין אותו בטלפון, והמצלמה שלו עולה אוטומטית לחלון שנבחר. שני הדפים צריכים להישאר פתוחים בזמן השידור.</p>
+      <p class="note">הכתב נמצא במקום אחר והעורך באולפן. החיבור עובר דרך שירות הווידאו החינמי Jitsi (meet.jit.si) — השרתים שלו מעבירים את הווידאו, ככה שזה עובד גם ברשת סלולרית. הכתב לא צריך חשבון; אתה כעורך עשוי להידרש להתחבר פעם אחת כדי לפתוח את החדר. אתה מקבל קוד וקישור, שולח לכתב בוואטסאפ, והוא מופיע בחלון שתבחר. שני הדפים צריכים להישאר פתוחים בזמן השידור.</p>
       <div class="connect-box">
-        <h4>חיבור מהיר — צד האולפן</h4>
+        <h4>חבר כתב מרחוק — צד האולפן</h4>
         <ol class="steps">
           <li>בחר לאיזה חלון הכתב יעלה, ולחץ <b>״חבר כתב מרחוק״</b>.</li>
+          <li>שלח לכתב בוואטסאפ את <b>הקישור והקוד</b> שיופיעו כאן.</li>
+          <li>הכתב פותח את הקישור בטלפון, מזין שם, לוחץ <b>״התחבר לאולפן ושדר״</b> ומאשר מצלמה — ומופיע כאן בחלון.</li>
+        </ol>
+        <p class="note">שים לב: בפעם הראשונה Jitsi עשוי לבקש ממך להתחבר בתוך החלון עם Google / GitHub / Facebook כדי לפתוח את החדר — זה חינם וחד־פעמי, והכתב לא צריך שום חשבון. פתח את החדר לפני שאתה שולח לכתב את הקישור.</p>
+        <label class="field"><span>לאיזה חלון להעלות את הכתב?</span>
+          <select class="form-select" id="jitsi-slot">
+            <option value="cam2" selected>מצלמה 2 — כתב שני</option>
+            <option value="guest">מצלמה 1 — המרואיין</option>
+            <option value="cam3">מצלמה 3 — כתב שלישי</option>
+            <option value="cam4">מצלמה 4 — כתב רביעי</option>
+            <option value="media">חלון התמונה / האייטם</option>
+          </select>
+        </label>
+        <div class="rowbtns">
+          <button class="btn red" id="btn-jitsi-start" type="button" style="flex:1.4">חבר כתב מרחוק</button>
+          <button class="btn" id="btn-jitsi-stop" type="button" hidden>סגור חיבור כתב</button>
+        </div>
+        <div class="peer-code-display" id="jitsi-code-display">
+          <div class="connect-code" id="jitsi-code-text">----</div>
+          <p class="peer-code-note">זה קוד האולפן. שלח לכתב את הקישור שלמטה בוואטסאפ — אותו קישור עובד גם לכמה כתבים, כולם יופיעו באותו חלון.</p>
+          <label class="field"><span>קישור לכתב (לשלוח בוואטסאפ)</span><input type="text" id="jitsi-link" readonly dir="ltr" style="text-align:left" /></label>
+          <div class="rowbtns">
+            <button class="btn" id="btn-jitsi-copy-msg" type="button">העתק הודעה לוואטסאפ</button>
+            <a class="btn wa" id="btn-jitsi-wa" href="https://wa.me/?text=" target="_blank" rel="noopener">שלח בוואטסאפ</a>
+          </div>
+        </div>
+        <p class="status-line" id="jitsi-status" role="status"></p>
+        <div class="peer-list" id="jitsi-list" aria-live="polite"></div>
+        <div class="rowbtns" id="jitsi-actions" hidden>
+          <button class="btn red" id="btn-jitsi-sound" type="button" style="flex:1.2">הפעל קול הכתב</button>
+          <button class="btn" id="btn-jitsi-retry" type="button">נסה שוב</button>
+        </div>
+        <p class="note">הכתב עולה קודם מושתק אצלך, כדי שלא יהיה פידבק — לחץ ״הפעל קול הכתב״ כדי לשמוע אותו. המיקרופון והמצלמה שלך באולפן נשארים כבויים. שים לב: הקלטת האולפן לא כוללת את וידאו הכתב (הוא מגיע בתוך חלון של Jitsi); בהקלטת מסך חיצונית הוא כן יופיע.</p>
+      </div>
+      <details class="fallback-details" id="peer-fallback-studio">
+        <summary>גיבוי: חיבור ישיר עם קוד (PeerJS) — אם Jitsi לא עובד</summary>
+      <div class="connect-box">
+        <h4>חיבור ישיר מהיר — צד האולפן (גיבוי)</h4>
+        <ol class="steps">
+          <li>בחר לאיזה חלון הכתב יעלה, ולחץ <b>״חבר כתב בחיבור ישיר״</b>.</li>
           <li>שלח לכתב בוואטסאפ את <b>הקוד הקצר</b> שיופיע כאן (יש כפתור העתקה וכפתור שליחה בוואטסאפ).</li>
           <li>הכתב פותח את האולפן בטלפון, לוחץ <b>״מצב כתב שטח״</b>, מזין שם וקוד, מאשר מצלמה ומיקרופון — ועולה לשידור לבד.</li>
         </ol>
@@ -3002,7 +3049,7 @@
           </select>
         </label>
         <div class="rowbtns">
-          <button class="btn red" id="btn-peer-start" type="button" style="flex:1.4">חבר כתב מרחוק</button>
+          <button class="btn red" id="btn-peer-start" type="button" style="flex:1.4">חבר כתב בחיבור ישיר</button>
           <button class="btn" id="btn-peer-stop" type="button" hidden>סגור חיבור מרחוק</button>
         </div>
         <div class="peer-code-display" id="peer-code-display">
@@ -3021,6 +3068,7 @@
         </div>
         <p class="note">הווידאו של הכתב עולה קודם מושתק (ככה הדפדפן מרשה הפעלה אוטומטית) — לחץ ״הפעל וידאו וקול״ כדי לשמוע אותו. אם החיבור נופל לרגע, האולפן לא סוגר אותו: הוא מחכה ומבקש מהכתב להתחבר מחדש אוטומטית עם אותו קוד. בכנות: התיווך עובר דרך השירות החינמי הציבורי של PeerJS, והווידאו עובר ישירות בין המכשירים או דרך שרת מעבר חינמי כשצריך. ברשתות מחמירות במיוחד עדיין עלול להיכשל — אז נסה שהכתב יהיה על ויי־פיי אחר או על נתונים סלולריים, או עבור לחיבור הידני שלמטה.</p>
       </div>
+      </details>
       <details class="fallback-details" id="manual-fallback-studio">
         <summary>לא עובד? חיבור ידני עם קודים (גיבוי בלי שירות חיצוני)</summary>
         <div class="connect-box">
@@ -3944,9 +3992,10 @@
   </div>
   <div class="reporter-view">
     <video id="reporter-video" playsinline muted autoplay hidden></video>
+    <div class="jitsi-host" id="jitsi-reporter-host" hidden></div>
     <div class="rep-empty" id="reporter-empty">
       <span>המצלמה שלך תופיע כאן</span>
-      <span style="font-weight:500">הזן שם וקוד מהעורך, ולחץ ״התחבר לאולפן ושדר״</span>
+      <span style="font-weight:500">הזן שם וקוד מהעורך למטה, ולחץ ״התחבר לאולפן ושדר״</span>
     </div>
     <span class="rep-live" id="reporter-live"><span class="dot"></span><span id="reporter-live-text">בשידור מהשטח</span></span>
   </div>
@@ -3959,20 +4008,37 @@
     </div>
     <p class="status-line" id="reporter-status" role="status"></p>
     <div class="connect-box" style="margin-top:1rem">
-      <h4>חיבור מהיר לאולפן</h4>
+      <h4>חיבור לאולפן</h4>
+      <ol class="steps">
+        <li>הזן למעלה את <b>השם שלך</b> ואת <b>קוד האולפן</b> שהעורך שלח לך בוואטסאפ (אם פתחת את הקישור שלו, הקוד כבר מולא).</li>
+        <li>לחץ <b>״התחבר לאולפן ושדר״</b> ואשר מצלמה ומיקרופון כשהטלפון שואל.</li>
+        <li>זהו — אתה מופיע בחלון הכתב באולפן. השאר את הדף פתוח ואת המסך דולק בזמן השידור. אם מופיע מסך המתנה, חכה רגע שהעורך יפתח את החדר — אתה לא צריך שום חשבון.</li>
+      </ol>
+      <div class="rowbtns">
+        <button class="btn apply-big" id="btn-jitsi-join" type="button" style="flex:1.4">התחבר לאולפן ושדר</button>
+        <button class="btn" id="btn-jitsi-leave" type="button" hidden>נתק מהאולפן</button>
+      </div>
+      <p class="status-line" id="jitsi-rep-status" role="status"></p>
+      <p class="note">החיבור עובר דרך שירות הווידאו החינמי Jitsi, ככה שהוא עובד גם ברשת סלולרית. אם החיבור נופל לרגע, השאר את הדף פתוח — בדרך כלל הוא מתאושש לבד. אם בכל זאת לא מתחבר, נסה ויי־פיי אחר או נתונים סלולריים, או עבור לגיבוי שלמטה.</p>
+    </div>
+    <details class="fallback-details" id="peer-fallback-reporter" style="margin-top:1rem">
+      <summary>גיבוי: חיבור ישיר עם קוד (PeerJS) — אם Jitsi לא עובד</summary>
+    <div class="connect-box" style="margin-top:1rem">
+      <h4>חיבור ישיר לאולפן (גיבוי)</h4>
       <ol class="steps">
         <li>הזן למעלה את <b>השם שלך</b> ואת <b>קוד האולפן</b> שהעורך שלח לך בוואטסאפ.</li>
-        <li>לחץ <b>״התחבר לאולפן ושדר״</b> ואשר גישה למצלמה ולמיקרופון.</li>
+        <li>לחץ <b>״התחבר בחיבור ישיר ושדר״</b> ואשר גישה למצלמה ולמיקרופון.</li>
         <li>זהו — אתה עולה אוטומטית למסך באולפן. השאר את הדף פתוח בזמן השידור.</li>
       </ol>
       <div class="rowbtns">
-        <button class="btn apply-big" id="btn-peer-join" type="button" style="flex:1.4">התחבר לאולפן ושדר</button>
+        <button class="btn apply-big" id="btn-peer-join" type="button" style="flex:1.4">התחבר בחיבור ישיר ושדר</button>
         <button class="btn" id="btn-peer-retry" type="button" hidden>נסה שוב</button>
         <button class="btn" id="btn-peer-leave" type="button" hidden>נתק מהאולפן</button>
       </div>
       <p class="status-line" id="peer-rep-status" role="status"></p>
       <p class="note">החיבור מתווך על ידי שירות חינמי ציבורי (PeerJS), והווידאו עובר ישירות מהטלפון שלך לאולפן או דרך שרת מעבר חינמי כשצריך. אם החיבור נופל לרגע הוא ינסה להתחבר מחדש לבד — השאר את הדף פתוח ואת המסך דולק (ננסה גם למנוע כיבוי מסך אוטומטי). אם בכל זאת נכשל, נסה ויי־פיי אחר או נתונים סלולריים, או עבור לחיבור הידני שלמטה.</p>
     </div>
+    </details>
     <details class="fallback-details" id="manual-fallback-reporter" style="margin-top:1rem">
       <summary>לא עובד? חיבור ידני עם קודים (גיבוי)</summary>
       <div class="connect-box" style="margin-top:1rem">
@@ -6122,6 +6188,7 @@
   function reporterStatus(msg) { $("reporter-status").textContent = msg; }
   function stopReporterCam() {
     peerReporterLeave(true);
+    if (typeof jitsiReporterLeave === "function") jitsiReporterLeave(true);
     if (reporterStream) {
       reporterStream.getTracks().forEach(function (t) { t.stop(); });
       reporterStream = null;
@@ -6173,10 +6240,18 @@
     $("reporter-overlay").setAttribute("aria-hidden", "true");
   });
   $("btn-reporter-cam").addEventListener("click", function () {
+    if (typeof jitsiReporterApi !== "undefined" && jitsiReporterApi) {
+      reporterStatus("אתה בשידור דרך Jitsi — המצלמה כבר פועלת בחלון למעלה. לניתוק לחץ ״נתק מהאולפן״.");
+      return;
+    }
     if (reporterStream) { stopReporterCam(); reporterStatus("המצלמה כובתה."); }
     else startReporterCam();
   });
   $("btn-reporter-flip").addEventListener("click", function () {
+    if (typeof jitsiReporterApi !== "undefined" && jitsiReporterApi) {
+      reporterStatus("בזמן שידור דרך Jitsi אי אפשר להחליף מצלמה מכאן — נתק מהאולפן, החלף מצלמה והתחבר שוב.");
+      return;
+    }
     reporterFacing = reporterFacing === "user" ? "environment" : "user";
     if (reporterStream && peerReporterCall) {
       /* live to the studio: swap the track without dropping the call */
@@ -6334,7 +6409,7 @@
   function peerStudioUi(active) {
     var startBtn = $("btn-peer-start"), stopBtn = $("btn-peer-stop");
     startBtn.disabled = !!active;
-    startBtn.textContent = active ? "החיבור פעיל — מחכה לכתב" : "חבר כתב מרחוק";
+    startBtn.textContent = active ? "החיבור פעיל — מחכה לכתב" : "חבר כתב בחיבור ישיר";
     stopBtn.hidden = !active;
     $("peer-code-display").classList.toggle("on", !!active);
   }
@@ -7105,7 +7180,7 @@
   }
   function peerReporterUi(connected) {
     $("btn-peer-join").disabled = !!connected;
-    $("btn-peer-join").textContent = connected ? "מחובר לאולפן" : "התחבר לאולפן ושדר";
+    $("btn-peer-join").textContent = connected ? "מחובר לאולפן" : "התחבר בחיבור ישיר ושדר";
     $("btn-peer-leave").hidden = !connected;
     if (connected) $("btn-peer-retry").hidden = true;
   }
@@ -7479,6 +7554,10 @@
   }
   $("btn-peer-join").addEventListener("click", function () {
     if (peerReporter) return;
+    if (typeof jitsiReporterApi !== "undefined" && jitsiReporterApi) {
+      peerRepStatus("אתה כבר מחובר לאולפן דרך Jitsi — נתק אותו קודם, ואז התחבר בחיבור הישיר.");
+      return;
+    }
     var code = normalizePeerCode($("in-reporter-code").value);
     if (!code) {
       peerRepStatus("הזן את קוד האולפן שהעורך שלח לך, בפורמט XXXX-XXXX.");
@@ -7543,6 +7622,516 @@
     $("reporter-overlay").classList.add("on");
     $("reporter-overlay").setAttribute("aria-hidden", "false");
     peerRepStatus("הקוד " + code + " מולא מהקישור. הזן את השם שלך ולחץ ״התחבר לאולפן ושדר״.", true);
+  })();
+
+  /* ---------------- remote reporter via Jitsi Meet (primary) ----------------
+     The direct PeerJS connection kept failing on cellular networks, so the
+     primary path is the free meet.jit.si service: the studio opens a room
+     named from a short code, the reporter opens the WhatsApp link (or types
+     the code), approves camera+mic, and appears inside the chosen pane in a
+     Jitsi iframe with the Jitsi UI hidden as far as the API allows. Jitsi's
+     servers relay the media, which is what makes it reliable on mobile
+     networks. The editor joins with camera+mic off and the reporter's
+     volume at 0 locally (no feedback); "הפעל קול הכתב" raises it. The
+     PeerJS and manual-code paths stay as folded backups. */
+  var JITSI_DOMAIN = "meet.jit.si";
+  var jitsiApiWaiters = null;
+  function loadJitsiApi(done) {
+    if (typeof JitsiMeetExternalAPI !== "undefined") { done(true); return; }
+    if (jitsiApiWaiters) { jitsiApiWaiters.push(done); return; }
+    jitsiApiWaiters = [done];
+    var finished = false;
+    function finish(ok) {
+      if (finished) return;
+      finished = true;
+      var waiters = jitsiApiWaiters;
+      jitsiApiWaiters = null;
+      var ready = ok && typeof JitsiMeetExternalAPI !== "undefined";
+      waiters.forEach(function (cb) { cb(ready); });
+    }
+    var script = document.createElement("script");
+    script.src = "https://meet.jit.si/external_api.js";
+    script.async = true;
+    script.onload = function () { finish(true); };
+    script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+    setTimeout(function () {
+      finish(typeof JitsiMeetExternalAPI !== "undefined");
+    }, 15000);
+  }
+  function jitsiRoomForCode(code) {
+    return "CelebslineLive" + String(code).replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  }
+  function studioBaseUrl() {
+    /* the reporter must open the public studio page, wherever the editor is */
+    return "https://shaylikodi.github.io/our-app/studio/";
+  }
+  function jitsiReporterLink(code) { return studioBaseUrl() + "#jitsi=" + code; }
+  function jitsiDirectLink(code) {
+    return "https://meet.jit.si/" + jitsiRoomForCode(code) +
+      "#config.disableDeepLinking=true&config.prejoinConfig.enabled=false";
+  }
+  function jitsiConfigOverwrite(isReporter) {
+    return {
+      startWithAudioMuted: !isReporter,
+      startWithVideoMuted: !isReporter,
+      prejoinConfig: { enabled: false },
+      disableDeepLinking: true,
+      disableSelfView: true,
+      enableWelcomePage: false,
+      enableClosePage: false,
+      hideConferenceSubject: true,
+      hideConferenceTimer: true,
+      disableInviteFunctions: true,
+      doNotStoreRoom: true,
+      defaultLanguage: "he",
+      subject: "Celebsline",
+      localSubject: "Celebsline",
+      p2p: { enabled: false },
+      resolution: 720,
+      constraints: { video: { height: { ideal: 720, max: 720 }, width: { ideal: 1280, max: 1280 } } },
+      filmstrip: { disabled: true },
+      disableAudioLevels: !isReporter,
+      channelLastN: 6,
+      notifications: []
+    };
+  }
+  function jitsiInterfaceOverwrite(isReporter) {
+    return {
+      TOOLBAR_BUTTONS: isReporter ? ["microphone", "camera", "hangup"] : [],
+      SHOW_JITSI_WATERMARK: false,
+      SHOW_WATERMARK_FOR_GUESTS: false,
+      SHOW_BRAND_WATERMARK: false,
+      SHOW_POWERED_BY: false,
+      DEFAULT_BACKGROUND: "#000000",
+      DISABLE_JOIN_LEAVE_NOTIFICATIONS: true,
+      DISABLE_SELF_VIEW: true,
+      MOBILE_APP_PROMO: false,
+      SHOW_CHROME_EXTENSION_BANNER: false,
+      HIDE_INVITE_MORE_HEADER: true,
+      VERTICAL_FILMSTRIP: false
+    };
+  }
+  function jitsiCmd(api, command) {
+    if (!api) return;
+    try {
+      api.executeCommand.apply(api, [command].concat(
+        Array.prototype.slice.call(arguments, 2)));
+    } catch (e) { /* a Jitsi version may not know a command */ }
+  }
+
+  /* ----- studio (editor) side ----- */
+  var jitsiStudioApi = null, jitsiStudioCode = "", jitsiStudioSlot = "cam2";
+  var jitsiStudioHost = null, jitsiParticipants = {}, jitsiSoundOn = false;
+  var jitsiStudioJoined = false, jitsiStudioStarting = false, jitsiStudioTimer = null;
+  function jitsiStudioStatus(msg, ok) { setStatus("jitsi-status", msg, ok); }
+  function jitsiInviteMessage() {
+    return "היי! אתה עולה לשידור באולפן Celebsline.\n" +
+      "פתח את הקישור בטלפון, הזן את השם שלך, לחץ ״התחבר לאולפן ושדר״ ואשר מצלמה ומיקרופון:\n" +
+      jitsiReporterLink(jitsiStudioCode) + "\n" +
+      "הקוד שלך: " + jitsiStudioCode + " (אם הקישור לא מילא אותו לבד)\n" +
+      "השאר את הדף פתוח ואת המסך דולק בזמן השידור.\n" +
+      "אם הקישור לא נפתח, היכנס ישירות מכאן ואשר מצלמה: " + jitsiDirectLink(jitsiStudioCode);
+  }
+  function jitsiParticipantNames() {
+    return Object.keys(jitsiParticipants).map(function (id) { return jitsiParticipants[id]; });
+  }
+  function renderJitsiList() {
+    var list = $("jitsi-list");
+    if (!list) return;
+    list.innerHTML = "";
+    Object.keys(jitsiParticipants).forEach(function (id) {
+      var row = document.createElement("div");
+      row.className = "peer-row";
+      var dot = document.createElement("span"); dot.className = "peer-dot";
+      var who = document.createElement("div"); who.className = "peer-who";
+      who.textContent = jitsiParticipants[id];
+      var small = document.createElement("small");
+      small.textContent = "בשידור · " + slotInfo(jitsiStudioSlot).label +
+        (jitsiSoundOn ? " · קול פעיל" : " · קול מושתק אצלך");
+      who.appendChild(small);
+      var kick = document.createElement("button");
+      kick.type = "button"; kick.className = "btn"; kick.textContent = "הוצא מהחדר";
+      kick.addEventListener("click", function () {
+        jitsiCmd(jitsiStudioApi, "kickParticipant", id);
+        jitsiStudioStatus("ביקשנו להוציא את ״" + (jitsiParticipants[id] || "הכתב") + "״ מהחדר.");
+      });
+      row.appendChild(dot); row.appendChild(who); row.appendChild(kick);
+      list.appendChild(row);
+    });
+  }
+  function applyJitsiVolume() {
+    Object.keys(jitsiParticipants).forEach(function (id) {
+      jitsiCmd(jitsiStudioApi, "setParticipantVolume", id, jitsiSoundOn ? 1 : 0);
+    });
+    $("btn-jitsi-sound").textContent = jitsiSoundOn ? "השתק את קול הכתב" : "הפעל קול הכתב";
+    renderJitsiList();
+  }
+  function updateJitsiStrap() {
+    var els = paneEls(jitsiStudioSlot);
+    if (!els.strapName) return;
+    var names = jitsiParticipantNames();
+    els.strapName.textContent = names.length ? names.join(" · ") : "כתב מהשטח — ממתין לחיבור";
+  }
+  function jitsiStudioUi(active, starting) {
+    var startBtn = $("btn-jitsi-start");
+    startBtn.disabled = !!(active || starting);
+    startBtn.textContent = starting ? "פותח חדר לכתב…" :
+      (active ? "החיבור פעיל — מחכה לכתב" : "חבר כתב מרחוק");
+    $("btn-jitsi-stop").hidden = !active;
+    $("jitsi-code-display").classList.toggle("on", !!active);
+    $("jitsi-actions").hidden = !active;
+    $("jitsi-slot").disabled = !!active;
+  }
+  function teardownJitsiStudio(expectedApi) {
+    if (expectedApi && jitsiStudioApi !== expectedApi) return false;
+    if (jitsiStudioTimer) { clearTimeout(jitsiStudioTimer); jitsiStudioTimer = null; }
+    var api = jitsiStudioApi;
+    jitsiStudioApi = null;
+    jitsiStudioJoined = false;
+    jitsiStudioStarting = false;
+    jitsiParticipants = {};
+    jitsiSoundOn = false;
+    if (api) { try { api.dispose(); } catch (e) {} }
+    if (jitsiStudioHost) { jitsiStudioHost.remove(); jitsiStudioHost = null; }
+    var occupant = sources.filter(function (x) { return x.id === slotSource[jitsiStudioSlot]; })[0];
+    if (occupant) {
+      setPaneFromSource(jitsiStudioSlot, occupant);
+    } else {
+      clearPane(jitsiStudioSlot);
+      var els = paneEls(jitsiStudioSlot);
+      var defaults = { guest: "כתב הבידור שלנו", cam2: "כתב שני", cam3: "כתב שלישי", cam4: "כתב רביעי" };
+      if (els.strapName && defaults[jitsiStudioSlot]) els.strapName.textContent = defaults[jitsiStudioSlot];
+    }
+    renderJitsiList();
+    jitsiStudioUi(false, false);
+    return true;
+  }
+  function openJitsiFallbackStudio() {
+    var fb = $("peer-fallback-studio");
+    if (fb) fb.open = true;
+  }
+  function startJitsiStudio(reuse) {
+    if (jitsiStudioApi || jitsiStudioStarting) return;
+    jitsiStudioSlot = reuse ? reuse.slot : ($("jitsi-slot").value || "cam2");
+    jitsiStudioCode = reuse ? reuse.code : makePeerCode();
+    jitsiParticipants = {};
+    jitsiSoundOn = false;
+    jitsiStudioJoined = false;
+    jitsiStudioStarting = true;
+    jitsiStudioUi(false, true);
+    jitsiStudioStatus(reuse ? "מתחבר מחדש לחדר עם אותו קוד…" :
+      "טוען את שירות הווידאו החינמי (Jitsi) ופותח חדר לכתב…");
+    loadJitsiApi(function (ok) {
+      if (!jitsiStudioStarting) return;
+      if (!ok) {
+        jitsiStudioStarting = false;
+        jitsiStudioUi(false, false);
+        jitsiStudioStatus("לא הצלחנו לטעון את Jitsi — ייתכן שהרשת חוסמת אותו. נסה רשת אחרת, או עבור לגיבוי החיבור הישיר (PeerJS) שלמטה.");
+        openJitsiFallbackStudio();
+        return;
+      }
+      autoLayoutFor(jitsiStudioSlot);
+      var els = paneEls(jitsiStudioSlot);
+      els.img.hidden = true;
+      els.vid.hidden = true;
+      if (els.ph) els.ph.style.display = "none";
+      var host = document.createElement("div");
+      host.className = "jitsi-host";
+      els.pane.appendChild(host);
+      jitsiStudioHost = host;
+      var api = null;
+      try {
+        api = new JitsiMeetExternalAPI(JITSI_DOMAIN, {
+          roomName: jitsiRoomForCode(jitsiStudioCode),
+          parentNode: host,
+          width: "100%",
+          height: "100%",
+          userInfo: { displayName: "אולפן Celebsline" },
+          configOverwrite: jitsiConfigOverwrite(false),
+          interfaceConfigOverwrite: jitsiInterfaceOverwrite(false)
+        });
+      } catch (e) { api = null; }
+      if (!api) {
+        teardownJitsiStudio(null);
+        jitsiStudioStatus("לא הצלחנו לפתוח את חדר Jitsi. נסה שוב, או עבור לגיבוי החיבור הישיר (PeerJS) שלמטה.");
+        openJitsiFallbackStudio();
+        return;
+      }
+      jitsiStudioApi = api;
+      jitsiStudioStarting = false;
+      $("jitsi-code-text").textContent = jitsiStudioCode;
+      $("jitsi-link").value = jitsiReporterLink(jitsiStudioCode);
+      $("btn-jitsi-wa").href = "https://wa.me/?text=" + encodeURIComponent(jitsiInviteMessage());
+      $("btn-jitsi-sound").textContent = "הפעל קול הכתב";
+      updateJitsiStrap();
+      renderJitsiList();
+      jitsiStudioUi(true, false);
+      jitsiStudioStatus("פותח את החדר בחלון " + slotInfo(jitsiStudioSlot).label +
+        "… אם מופיע בחלון מסך כניסה של Jitsi, התחבר שם ורק אז שלח לכתב את הקישור בוואטסאפ.");
+      jitsiStudioTimer = setTimeout(function () {
+        if (jitsiStudioApi !== api || jitsiStudioJoined) return;
+        jitsiStudioStatus("אם מופיע בחלון מסך כניסה של Jitsi, התחבר שם עם Google / GitHub / Facebook כדי לפתוח את החדר (חינם, פעם אחת; הכתב לא צריך חשבון). אם אין מסך כזה והחדר לא נפתח, ייתכן ש-Jitsi חסום ברשת הזו — לחץ ״נסה שוב״ או עבור לגיבוי החיבור הישיר (PeerJS) שלמטה.");
+        jitsiStudioTimer = setTimeout(function () {
+          if (jitsiStudioApi === api && !jitsiStudioJoined) openJitsiFallbackStudio();
+        }, 30000);
+      }, 12000);
+      api.addEventListener("videoConferenceJoined", function () {
+        if (jitsiStudioApi !== api) return;
+        jitsiStudioJoined = true;
+        if (jitsiStudioTimer) { clearTimeout(jitsiStudioTimer); jitsiStudioTimer = null; }
+        jitsiCmd(api, "setTileView", false);
+        if (!Object.keys(jitsiParticipants).length) {
+          jitsiStudioStatus("החדר פתוח והאולפן בתוכו, מחכה לכתב. עכשיו שלח לו את הקישור בוואטסאפ — הקוד: " + jitsiStudioCode, true);
+        }
+      });
+      api.addEventListener("participantJoined", function (e) {
+        if (jitsiStudioApi !== api || !e || !e.id) return;
+        jitsiParticipants[e.id] = (e.displayName || "").trim() || "כתב מהשטח";
+        var count = Object.keys(jitsiParticipants).length;
+        jitsiCmd(api, "setParticipantVolume", e.id, jitsiSoundOn ? 1 : 0);
+        if (count >= 2) {
+          jitsiCmd(api, "setTileView", true);
+        } else {
+          jitsiCmd(api, "setTileView", false);
+          try { api.pinParticipant(e.id, true); } catch (err) {}
+          jitsiCmd(api, "setLargeVideoParticipant", e.id);
+        }
+        updateJitsiStrap();
+        renderJitsiList();
+        jitsiStudioStatus("״" + jitsiParticipants[e.id] + "״ נכנס לחדר — הווידאו שלו בחלון " +
+          slotInfo(jitsiStudioSlot).label +
+          (jitsiSoundOn ? " עם קול." : " (מושתק אצלך; לחץ ״הפעל קול הכתב״ כדי לשמוע אותו)."), true);
+      });
+      api.addEventListener("participantLeft", function (e) {
+        if (jitsiStudioApi !== api || !e || !e.id) return;
+        var name = jitsiParticipants[e.id] || "הכתב";
+        delete jitsiParticipants[e.id];
+        var count = Object.keys(jitsiParticipants).length;
+        if (count < 2) jitsiCmd(api, "setTileView", false);
+        updateJitsiStrap();
+        renderJitsiList();
+        jitsiStudioStatus(count ?
+          ("״" + name + "״ יצא מהחדר. נשארו " + count + " כתבים בחלון.") :
+          ("״" + name + "״ יצא מהחדר. החדר עדיין פתוח עם אותו קוד — אפשר לשלוח את הקישור לכתב הבא."));
+      });
+      api.addEventListener("displayNameChange", function (e) {
+        if (jitsiStudioApi !== api || !e || !e.id || !jitsiParticipants[e.id]) return;
+        jitsiParticipants[e.id] = (e.displayname || e.displayName || "").trim() || jitsiParticipants[e.id];
+        updateJitsiStrap();
+        renderJitsiList();
+      });
+      api.addEventListener("dominantSpeakerChanged", function (e) {
+        if (jitsiStudioApi !== api || !e || !jitsiParticipants[e.id]) return;
+        if (Object.keys(jitsiParticipants).length === 1) {
+          jitsiCmd(api, "setLargeVideoParticipant", e.id);
+        }
+      });
+      api.addEventListener("errorOccurred", function () {
+        if (jitsiStudioApi !== api) return;
+        jitsiStudioStatus("שגיאה בחיבור Jitsi. אם הווידאו לא עולה, לחץ ״נסה שוב״ או עבור לגיבוי החיבור הישיר (PeerJS) שלמטה.");
+      });
+      api.addEventListener("readyToClose", function () {
+        if (teardownJitsiStudio(api)) {
+          jitsiStudioStatus("החיבור לכתב נסגר. לחיבור חדש לחץ ״חבר כתב מרחוק״ ותקבל קוד וקישור חדשים.");
+        }
+      });
+    });
+  }
+  $("btn-jitsi-start").addEventListener("click", function () { startJitsiStudio(null); });
+  $("btn-jitsi-stop").addEventListener("click", function () {
+    if (teardownJitsiStudio(null)) {
+      jitsiStudioStatus("חיבור הכתב נסגר והקוד כבר לא פעיל. אם הכתב עדיין בחדר הישן, לחיבור חדש שלח לו קישור חדש.");
+    }
+  });
+  $("btn-jitsi-retry").addEventListener("click", function () {
+    var reuse = { code: jitsiStudioCode, slot: jitsiStudioSlot };
+    teardownJitsiStudio(null);
+    startJitsiStudio(reuse);
+  });
+  $("btn-jitsi-sound").addEventListener("click", function () {
+    jitsiSoundOn = !jitsiSoundOn;
+    applyJitsiVolume();
+    jitsiStudioStatus(jitsiSoundOn ?
+      (jitsiParticipantNames().length ?
+        "הקול של הכתב פעיל עכשיו. המיקרופון שלך באולפן נשאר כבוי, ככה שלא יהיה פידבק." :
+        "הקול יופעל אוטומטית כשהכתב ייכנס לחדר.") :
+      "קול הכתב מושתק אצלך. הווידאו ממשיך כרגיל.", jitsiSoundOn);
+  });
+  $("btn-jitsi-copy-msg").addEventListener("click", function () {
+    if (!jitsiStudioCode) return;
+    copyText(jitsiInviteMessage(), function () {
+      jitsiStudioStatus("ההודעה עם הקישור והקוד הועתקה. הדבק אותה לכתב בוואטסאפ.", true);
+    });
+  });
+
+  /* ----- reporter (field phone) side ----- */
+  var jitsiReporterApi = null, jitsiReporterJoined = false;
+  var jitsiReporterStarting = false, jitsiReporterTimer = null, jitsiWakeLock = null;
+  function jitsiRepStatus(msg, ok) { setStatus("jitsi-rep-status", msg, ok); }
+  function jitsiReporterUi(active, starting) {
+    var joinBtn = $("btn-jitsi-join");
+    joinBtn.disabled = !!(active || starting);
+    joinBtn.textContent = starting ? "מתחבר…" :
+      (active ? "מחובר לאולפן — אתה בשידור" : "התחבר לאולפן ושדר");
+    $("btn-jitsi-leave").hidden = !active;
+  }
+  function teardownJitsiReporter(expectedApi) {
+    if (expectedApi && jitsiReporterApi !== expectedApi) return false;
+    if (jitsiReporterTimer) { clearTimeout(jitsiReporterTimer); jitsiReporterTimer = null; }
+    var api = jitsiReporterApi;
+    jitsiReporterApi = null;
+    jitsiReporterJoined = false;
+    jitsiReporterStarting = false;
+    if (api) { try { api.dispose(); } catch (e) {} }
+    var host = $("jitsi-reporter-host");
+    host.innerHTML = "";
+    host.hidden = true;
+    $("reporter-empty").style.display = "";
+    $("reporter-live").classList.remove("on");
+    if (jitsiWakeLock) {
+      try { jitsiWakeLock.release(); } catch (e) {}
+      jitsiWakeLock = null;
+    }
+    jitsiReporterUi(false, false);
+    return true;
+  }
+  function jitsiReporterLeave(silent) {
+    if (!jitsiReporterApi && !jitsiReporterStarting) return;
+    if (jitsiReporterApi) jitsiCmd(jitsiReporterApi, "hangup");
+    if (teardownJitsiReporter(null) && !silent) {
+      jitsiRepStatus("התנתקת מהאולפן. להתחברות שוב לחץ ״התחבר לאולפן ושדר״.");
+    }
+  }
+  function openJitsiFallbackReporter() {
+    var fb = $("peer-fallback-reporter");
+    if (fb) fb.open = true;
+  }
+  function startJitsiReporter(code, name) {
+    if (jitsiReporterApi || jitsiReporterStarting) return;
+    jitsiReporterStarting = true;
+    jitsiReporterJoined = false;
+    jitsiReporterUi(false, true);
+    jitsiRepStatus("טוען את שירות הווידאו החינמי (Jitsi) ומתחבר לאולפן…");
+    loadJitsiApi(function (ok) {
+      if (!jitsiReporterStarting) return;
+      if (!ok) {
+        jitsiReporterStarting = false;
+        jitsiReporterUi(false, false);
+        jitsiRepStatus("לא הצלחנו לטעון את Jitsi — ייתכן שהרשת חוסמת אותו. נסה ויי־פיי אחר או נתונים סלולריים, או עבור לגיבוי החיבור הישיר שלמטה.");
+        openJitsiFallbackReporter();
+        return;
+      }
+      /* free the camera for the Jitsi window */
+      if (reporterStream) {
+        reporterStream.getTracks().forEach(function (t) { t.stop(); });
+        reporterStream = null;
+      }
+      var vid = $("reporter-video");
+      vid.hidden = true;
+      vid.srcObject = null;
+      $("reporter-empty").style.display = "none";
+      $("btn-reporter-cam").textContent = "הפעל את מצלמת הטלפון";
+      var host = $("jitsi-reporter-host");
+      host.innerHTML = "";
+      host.hidden = false;
+      var api = null;
+      try {
+        api = new JitsiMeetExternalAPI(JITSI_DOMAIN, {
+          roomName: jitsiRoomForCode(code),
+          parentNode: host,
+          width: "100%",
+          height: "100%",
+          userInfo: { displayName: name },
+          configOverwrite: jitsiConfigOverwrite(true),
+          interfaceConfigOverwrite: jitsiInterfaceOverwrite(true)
+        });
+      } catch (e) { api = null; }
+      if (!api) {
+        teardownJitsiReporter(null);
+        jitsiRepStatus("לא הצלחנו לפתוח את חדר Jitsi. נסה שוב, או עבור לגיבוי החיבור הישיר שלמטה.");
+        openJitsiFallbackReporter();
+        return;
+      }
+      jitsiReporterApi = api;
+      jitsiReporterStarting = false;
+      jitsiReporterUi(true, false);
+      jitsiRepStatus("נכנס לחדר האולפן… אשר מצלמה ומיקרופון כשהטלפון שואל.");
+      jitsiReporterTimer = setTimeout(function () {
+        if (jitsiReporterApi !== api || jitsiReporterJoined) return;
+        jitsiRepStatus("אם מופיע מסך המתנה או כניסה, חכה שהעורך יפתח את החדר קודם — אתה לא צריך שום חשבון. אם זה לא מתקדם, ייתכן ש-Jitsi חסום ברשת הזו: נסה ויי־פיי אחר או נתונים סלולריים, נתק ונסה שוב, או עבור לגיבוי החיבור הישיר שלמטה.");
+        jitsiReporterTimer = setTimeout(function () {
+          if (jitsiReporterApi === api && !jitsiReporterJoined) openJitsiFallbackReporter();
+        }, 30000);
+      }, 15000);
+      api.addEventListener("videoConferenceJoined", function () {
+        if (jitsiReporterApi !== api) return;
+        jitsiReporterJoined = true;
+        if (jitsiReporterTimer) { clearTimeout(jitsiReporterTimer); jitsiReporterTimer = null; }
+        jitsiCmd(api, "setTileView", false);
+        $("reporter-live-text").textContent = "בשידור מהשטח · " + name;
+        $("reporter-live").classList.add("on");
+        jitsiRepStatus("אתה בשידור באולפן! השאר את הדף פתוח ואת המסך דולק. העורך רואה אותך בחלון הכתב.", true);
+        if (navigator.wakeLock && navigator.wakeLock.request) {
+          navigator.wakeLock.request("screen").then(function (lock) {
+            jitsiWakeLock = lock;
+          }).catch(function () {});
+        }
+      });
+      api.addEventListener("participantJoined", function () {
+        if (jitsiReporterApi !== api || !jitsiReporterJoined) return;
+        jitsiRepStatus("האולפן מחובר לחדר ורואה אותך. אתה בשידור — השאר את הדף פתוח.", true);
+      });
+      api.addEventListener("videoMuteStatusChanged", function (e) {
+        if (jitsiReporterApi !== api || !jitsiReporterJoined) return;
+        if (e && e.muted) {
+          jitsiRepStatus("המצלמה שלך כבויה כרגע — לחץ על כפתור המצלמה בתחתית החלון כדי להדליק אותה.");
+        }
+      });
+      api.addEventListener("audioMuteStatusChanged", function (e) {
+        if (jitsiReporterApi !== api || !jitsiReporterJoined) return;
+        if (e && e.muted) {
+          jitsiRepStatus("המיקרופון שלך מושתק כרגע — לחץ על כפתור המיקרופון בתחתית החלון כדי שהעורך ישמע אותך.");
+        }
+      });
+      api.addEventListener("errorOccurred", function () {
+        if (jitsiReporterApi !== api) return;
+        jitsiRepStatus("שגיאה בחיבור Jitsi. אם אתה לא מופיע באולפן, נתק ונסה שוב, או עבור לגיבוי החיבור הישיר שלמטה.");
+      });
+      api.addEventListener("readyToClose", function () {
+        if (teardownJitsiReporter(api)) {
+          jitsiRepStatus("השידור מהשטח הסתיים. להתחברות שוב לחץ ״התחבר לאולפן ושדר״.");
+        }
+      });
+    });
+  }
+  $("btn-jitsi-join").addEventListener("click", function () {
+    if (jitsiReporterApi || jitsiReporterStarting) return;
+    if (peerReporter) {
+      jitsiRepStatus("אתה כבר מחובר בחיבור הישיר (גיבוי) — נתק אותו קודם, ואז התחבר כאן.");
+      return;
+    }
+    var code = normalizePeerCode($("in-reporter-code").value);
+    if (!code) {
+      jitsiRepStatus("הזן את קוד האולפן שהעורך שלח לך, בפורמט XXXX-XXXX.");
+      $("in-reporter-code").focus();
+      return;
+    }
+    $("in-reporter-code").value = code;
+    var name = $("in-reporter-name").value.trim() || "כתב מהשטח";
+    startJitsiReporter(code, name);
+  });
+  $("btn-jitsi-leave").addEventListener("click", function () { jitsiReporterLeave(false); });
+  /* a WhatsApp link may carry the code (#jitsi=XXXX-XXXX): prefill + open */
+  (function () {
+    var m = (location.hash + "&" + location.search).match(/jitsi=([A-Za-z0-9-]{4,20})/);
+    if (!m) return;
+    var code = normalizePeerCode(m[1]);
+    if (!code) return;
+    $("in-reporter-code").value = code;
+    $("reporter-overlay").classList.add("on");
+    $("reporter-overlay").setAttribute("aria-hidden", "false");
+    jitsiRepStatus("הקוד " + code + " מולא מהקישור. הזן את השם שלך ולחץ ״התחבר לאולפן ושדר״.", true);
   })();
 
   /* ---------------- custom programs (build design around a logo) ---------------- */
