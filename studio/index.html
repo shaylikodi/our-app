@@ -5698,14 +5698,20 @@
     if (src.stream) {
       els.img.hidden = true;
       els.vid.removeAttribute("src");
-      if (els.vid.srcObject !== src.stream) els.vid.srcObject = src.stream;
+      var sameStream = els.vid.srcObject === src.stream;
+      var keepSound = sameStream && !els.vid.muted;
+      if (!sameStream) els.vid.srcObject = src.stream;
       els.vid.hidden = false;
       els.vid.setAttribute("playsinline", "");
+      els.vid.setAttribute("webkit-playsinline", "");
       els.vid.autoplay = true;
+      els.vid.loop = false; /* loop is for uploaded files, not a live stream */
       /* Always start muted: browsers block unmuted autoplay, and a blocked
          play() leaves a black pane even though the stream arrived. The
-         editor unmutes with the "הפעל וידאו וקול" button (a real click). */
-      els.vid.muted = true;
+         editor unmutes with the "הפעל וידאו וקול" button (a real click).
+         Re-attaching the SAME stream (e.g. a name update) keeps the sound
+         the editor already turned on instead of silently re-muting. */
+      els.vid.muted = !keepSound;
       var tryPlay = function () {
         var p = els.vid.play();
         if (p && p.catch) p.catch(function () {
@@ -5877,7 +5883,8 @@
       prev.appendChild(badge);
       if (src.stream) {
         var v = document.createElement("video");
-        v.muted = true; v.autoplay = true; v.setAttribute("playsinline", "");
+        v.muted = true; v.autoplay = true; v.loop = false;
+        v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
         v.srcObject = src.stream;
         prev.appendChild(v);
         v.play().catch(function () {});
@@ -6133,7 +6140,7 @@
     }
     reporterStatus("מבקש אישור מצלמה…");
     navigator.mediaDevices.getUserMedia({
-      video: { facingMode: reporterFacing, width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 24, max: 30 } },
+      video: { facingMode: reporterFacing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } },
       audio: false
     })
       .then(function (stream) {
@@ -6275,7 +6282,11 @@
       peerReporters[id] = {
         name: "כתב מהשטח", call: null, conn: null, src: null, stream: null,
         state: "connecting", slot: "cam2", lastSeen: Date.now(),
-        graceTimer: null, streamTimer: null, byeSent: false
+        graceTimer: null, streamTimer: null, byeSent: false,
+        connOpen: false, sendQueue: [], wantAudio: false, audioBlocked: false,
+        framesOk: false, lastFrameTime: -1, lastTotalFrames: null,
+        lastFrameAt: 0, frameWatchStarted: 0, reattachTries: 0,
+        lastReattachAt: 0, recallForStream: false
       };
     }
     return peerReporters[id];
@@ -6332,27 +6343,99 @@
       "פתח את האולפן בטלפון, לחץ ״מצב כתב שטח״, הזן את השם שלך ואת הקוד: " + peerStudioCode + "\n" +
       "ואז לחץ ״התחבר לאולפן ושדר״ ואשר מצלמה ומיקרופון. השאר את הדף פתוח ואת המסך דולק בזמן השידור.";
   }
+  /* NEVER send on the data connection before it is open: PeerJS throws /
+     emits "not-open-yet" and the message is lost. Queue control messages
+     and flush them on "open"; pings are disposable and simply dropped. */
   function sendToReporter(entry, msg) {
-    if (!entry.conn) return false;
-    try { entry.conn.send(msg); return true; } catch (e) { return false; }
+    if (!entry || !msg) return false;
+    if (entry.conn && entry.conn.open) {
+      try { entry.conn.send(msg); return true; } catch (e) {
+        if (msg.type === "ping" || msg.type === "pong") return false;
+      }
+    } else if (msg.type === "ping" || msg.type === "pong") {
+      return false;
+    }
+    entry.sendQueue = (entry.sendQueue || []).filter(function (q) {
+      return !(q.msg.type === msg.type &&
+        (msg.type === "recall" || msg.type === "onair" || msg.type === "welcome"));
+    });
+    entry.sendQueue.push({ msg: msg, at: Date.now() });
+    if (entry.sendQueue.length > 20) {
+      entry.sendQueue.splice(0, entry.sendQueue.length - 20);
+    }
+    return "queued";
+  }
+  function flushReporterQueue(entry) {
+    if (!entry.conn || !entry.conn.open) return;
+    var queue = entry.sendQueue || [];
+    entry.sendQueue = [];
+    queue.forEach(function (item) {
+      if (item.msg.type === "ping" || item.msg.type === "pong") return;
+      /* a stale recall/onair must not fire on a fresh connection */
+      if (item.msg.type === "recall" && Date.now() - item.at > 20000) return;
+      if (item.msg.type === "onair" && entry.state !== "live") return;
+      try { entry.conn.send(item.msg); }
+      catch (e) { entry.sendQueue.push(item); }
+    });
+  }
+  /* Play the reporter's pane, handling the play() promise. Sound is only
+     announced once frames are verified flowing (entry.framesOk) — a stream
+     object existing is NOT proof the pane is not black. */
+  function tryPlayPane(entry, unmute) {
+    if (!entry.src || !entry.src.slot) return null;
+    var vid = paneEls(entry.src.slot).vid;
+    vid.setAttribute("playsinline", "");
+    vid.setAttribute("webkit-playsinline", "");
+    vid.autoplay = true;
+    vid.loop = false;
+    if (entry.stream && vid.srcObject !== entry.stream) vid.srcObject = entry.stream;
+    vid.hidden = false;
+    vid.muted = !unmute;
+    var p = null;
+    try { p = vid.play(); } catch (e) { p = null; }
+    if (p && p.then) {
+      p.then(function () {
+        if (unmute && !vid.muted) {
+          entry.audioBlocked = false;
+          if (entry.framesOk && entry.src && entry.src.slot) {
+            peerStudioStatus("הווידאו והקול של ״" + entry.name + "״ פועלים ב" +
+              slotInfo(entry.src.slot).label + ".", true);
+          }
+        }
+      }).catch(function () {
+        if (!vid.muted) {
+          /* autoplay-with-sound blocked: fall back to muted playback */
+          entry.audioBlocked = true;
+          vid.muted = true;
+          var p2 = null;
+          try { p2 = vid.play(); } catch (e2) { p2 = null; }
+          if (p2 && p2.catch) p2.catch(function () {});
+          if (entry.framesOk) {
+            peerStudioStatus("הדפדפן חוסם קול אוטומטי — הווידאו של ״" + entry.name +
+              "״ פועל מושתק. לחץ שוב על ״הפעל וידאו וקול״.");
+          }
+        }
+      });
+    }
+    return p;
   }
   function playPeerReporter(id, unmute) {
     var entry = peerReporters[id];
     if (!entry) return;
+    entry.wantAudio = !!unmute;
     if (entry.src && entry.src.slot) {
-      /* re-attach in case the pane went black, then play (unmuted on click) */
+      /* re-attach in case the pane went black, then play (the click is the
+         user gesture that lets sound start) */
       setPaneFromSource(entry.src.slot, entry.src);
-      var els = paneEls(entry.src.slot);
-      els.vid.muted = !unmute;
-      var p = els.vid.play();
-      if (p && p.catch) p.catch(function () {
-        els.vid.muted = true;
-        var p2 = els.vid.play();
-        if (p2 && p2.catch) p2.catch(function () {});
-        peerStudioStatus("הדפדפן חוסם קול אוטומטי — הווידאו של ״" + entry.name + "״ פועל מושתק. לחץ שוב על ״הפעל וידאו וקול״.");
-      });
-      if (unmute) {
-        peerStudioStatus("הווידאו והקול של ״" + entry.name + "״ פועלים ב" + slotInfo(entry.src.slot).label + ".", true);
+      tryPlayPane(entry, unmute);
+      watchReporterFrames(id, entry);
+      var vid = paneEls(entry.src.slot).vid;
+      if (entry.framesOk && vid.videoWidth > 0 && !vid.paused) {
+        peerStudioStatus("הווידאו והקול של ״" + entry.name + "״ פועלים ב" +
+          slotInfo(entry.src.slot).label + ".", true);
+      } else {
+        peerStudioStatus("מנסה להפעיל את הווידאו של ״" + entry.name +
+          "״ — ממתין לפריימים מהמצלמה שלו לפני שמכריזים שזה פועל…");
       }
     } else {
       peerStudioStatus("עדיין אין וידאו מ״" + entry.name + "״ — " +
@@ -6364,8 +6447,12 @@
     if (!entry) return;
     entry.state = "reconnecting";
     renderPeerList();
-    if (sendToReporter(entry, { type: "recall", force: true })) {
+    var sent = sendToReporter(entry, { type: "recall", force: true });
+    if (sent === true) {
       peerStudioStatus("ביקשנו מ״" + entry.name + "״ להתחבר מחדש — מחכה לווידאו…");
+    } else if (sent === "queued") {
+      peerStudioStatus("ערוץ הבקרה עם ״" + entry.name +
+        "״ עוד לא נפתח — הבקשה להתחבר מחדש תישלח ברגע שהוא ייפתח. אם זה נתקע, בקש ממנו ללחוץ ״נסה שוב״ בטלפון.");
     } else {
       peerStudioStatus("אין כרגע ערוץ פתוח ל״" + entry.name + "״. בקש ממנו ללחוץ ״נסה שוב״ בטלפון או להתחבר שוב עם אותו קוד " + peerStudioCode + " — הקוד עדיין פתוח.");
     }
@@ -6376,29 +6463,134 @@
     if (entry.framePoll) { clearInterval(entry.framePoll); entry.framePoll = null; }
   }
   /* Only call it "live" once frames are really flowing: a stream event with
-     a still-muted track is exactly the old "connected but no video" state. */
+     a still-muted track is exactly the old "connected but black" state.
+     The frame monitor keeps running while live so a frozen/black pane is
+     detected and retried instead of staying on air forever. */
   function markReporterLive(id, entry) {
     if (peerReporters[id] !== entry) return;
-    if (entry.framePoll) { clearInterval(entry.framePoll); entry.framePoll = null; }
     if (entry.graceTimer) { clearTimeout(entry.graceTimer); entry.graceTimer = null; }
     if (entry.streamTimer) { clearTimeout(entry.streamTimer); entry.streamTimer = null; }
     var wasLive = entry.state === "live";
     entry.state = "live";
+    entry.framesOk = true;
+    entry.lastFrameAt = Date.now();
     entry.lastSeen = Date.now();
     renderPeerList();
     if (!wasLive && entry.src && entry.src.slot) {
+      var vid = paneEls(entry.src.slot).vid;
+      if (entry.wantAudio && vid.muted) tryPlayPane(entry, true);
       peerStudioStatus("״" + entry.name + "״ מחובר מהשטח — וידאו פעיל ב" +
-        slotInfo(entry.src.slot).label + " (מושתק בהתחלה; לחץ ״הפעל וידאו וקול״ כדי לשמוע). אותו קוד פתוח גם לכתב נוסף.", true);
+        slotInfo(entry.src.slot).label +
+        (entry.wantAudio && !vid.muted
+          ? "."
+          : " (מושתק בהתחלה; לחץ ״הפעל וידאו וקול״ כדי לשמוע).") +
+        " אותו קוד פתוח גם לכתב נוסף.", true);
       sendToReporter(entry, { type: "onair", slot: slotInfo(entry.src.slot).label });
     }
+  }
+  /* Real frames = a decoded size, readyState, playing, AND time/frame-count
+     actually advancing between checks. videoWidth alone can sit at a stale
+     value on a frozen pane. */
+  function videoFramesFlowing(vid, entry) {
+    if (!vid || vid.videoWidth <= 0 || vid.videoHeight <= 0 ||
+        vid.readyState < 2 || vid.paused) return false;
+    var quality = null;
+    try {
+      quality = vid.getVideoPlaybackQuality ? vid.getVideoPlaybackQuality() : null;
+    } catch (e) { quality = null; }
+    if (quality && typeof quality.totalVideoFrames === "number" &&
+        quality.totalVideoFrames > 0) {
+      if (entry.lastTotalFrames !== null &&
+          quality.totalVideoFrames > entry.lastTotalFrames) {
+        entry.lastTotalFrames = quality.totalVideoFrames;
+        entry.lastFrameTime = vid.currentTime;
+        return true;
+      }
+      entry.lastTotalFrames = quality.totalVideoFrames;
+    }
+    if (entry.lastFrameTime >= 0 && vid.currentTime > entry.lastFrameTime + 0.04) {
+      entry.lastFrameTime = vid.currentTime;
+      return true;
+    }
+    entry.lastFrameTime = vid.currentTime;
+    return false;
+  }
+  /* Watch the pane until frames arrive (and while live): retry play() every
+     tick while paused/zero-size, force a srcObject re-attach if the decoder
+     stays at 0x0, and ask the reporter to re-send once if nothing arrives. */
+  function watchReporterFrames(id, entry) {
+    if (entry.framePoll) return; /* one monitor per reporter */
+    entry.framePoll = setInterval(function () {
+      if (peerReporters[id] !== entry) {
+        clearInterval(entry.framePoll); entry.framePoll = null; return;
+      }
+      if (!entry.src || !entry.src.slot || !entry.stream) return;
+      if (document.hidden) {
+        /* a hidden tab may not decode frames: don't count that time
+           against the reporter or declare the picture frozen */
+        if (entry.frameWatchStarted) entry.frameWatchStarted += 700;
+        if (entry.lastFrameAt) entry.lastFrameAt += 700;
+        return;
+      }
+      var vid = paneEls(entry.src.slot).vid;
+      if (vid.srcObject !== entry.stream) {
+        setPaneFromSource(entry.src.slot, entry.src);
+        vid = paneEls(entry.src.slot).vid;
+      }
+      if (videoFramesFlowing(vid, entry)) {
+        entry.lastFrameAt = Date.now();
+        if (!entry.framesOk || entry.state !== "live") markReporterLive(id, entry);
+        return;
+      }
+      var now = Date.now();
+      var sinceAttach = now - (entry.frameWatchStarted || now);
+      if (vid.paused || vid.videoWidth === 0 || vid.readyState < 2) {
+        if (vid.videoWidth === 0 && sinceAttach > 6000 &&
+            entry.reattachTries < 2 && now - (entry.lastReattachAt || 0) > 6000) {
+          /* stuck at 0x0: reset the decoder by detaching and re-attaching */
+          entry.reattachTries++;
+          entry.lastReattachAt = now;
+          try { vid.pause(); } catch (e) {}
+          vid.srcObject = null;
+          setPaneFromSource(entry.src.slot, entry.src);
+        } else {
+          tryPlayPane(entry, entry.framesOk && !vid.muted);
+        }
+      }
+      if (!entry.framesOk && sinceAttach > 20000 && !entry.recallForStream) {
+        entry.recallForStream = true;
+        entry.state = "waiting-video";
+        renderPeerList();
+        peerStudioStatus("״" + entry.name +
+          "״ מחובר, אבל לא מגיעים פריימים והחלון עדיין שחור — מבקשים מהטלפון שלו לשלוח וידאו מחדש. אם זה חוזר, בקש ממנו לעבור לויי־פיי אחר או לנתונים סלולריים.");
+        sendToReporter(entry, { type: "recall", force: true });
+      } else if (entry.framesOk && entry.lastFrameAt &&
+                 now - entry.lastFrameAt > 10000 && entry.state === "live") {
+        /* was live, picture froze: drop back to waiting and recover */
+        entry.framesOk = false;
+        entry.state = "waiting-video";
+        entry.frameWatchStarted = now;
+        entry.recallForStream = false;
+        entry.reattachTries = 0;
+        entry.lastFrameTime = -1;
+        entry.lastTotalFrames = null;
+        renderPeerList();
+        peerStudioStatus("התמונה מ״" + entry.name +
+          "״ נעצרה — מנסים להפעיל אותה שוב, ואם צריך נבקש מהטלפון לשלוח מחדש…");
+        tryPlayPane(entry, false);
+      }
+    }, 700);
   }
   function disconnectPeerReporter(id, silent, reason) {
     var entry = peerReporters[id];
     if (!entry) return;
     delete peerReporters[id];
     clearEntryTimers(entry);
+    entry.sendQueue = [];
     if (entry.conn) {
-      if (!entry.byeSent) { try { entry.conn.send({ type: "bye" }); } catch (e) {} }
+      if (!entry.byeSent && entry.conn.open) {
+        try { entry.conn.send({ type: "bye" }); } catch (e) {}
+      }
       try { entry.conn.close(); } catch (e) {}
     }
     if (entry.call) { try { entry.call.close(); } catch (e) {} }
@@ -6457,23 +6649,34 @@
     var entry = peerEntry(conn.peer);
     if (entry.conn && entry.conn !== conn) { try { entry.conn.close(); } catch (e) {} }
     entry.conn = conn;
+    entry.connOpen = false;
     entry.lastSeen = Date.now();
     if (conn.metadata && conn.metadata.name) entry.name = String(conn.metadata.name).slice(0, 60);
     if (entry.state === "ended") entry.state = "connecting";
-    conn.on("open", function () {
+    var opened = false;
+    function onConnOpen() {
+      if (opened || entry.conn !== conn) return;
+      opened = true;
+      entry.connOpen = true;
       entry.lastSeen = Date.now();
+      /* queued control messages go out only now that the channel is open */
+      flushReporterQueue(entry);
       sendToReporter(entry, { type: "welcome", slot: slotInfo($("peer-slot").value).label });
-      if (entry.state !== "live") {
+      if (entry.state === "live" && entry.framesOk && entry.src && entry.src.slot) {
+        sendToReporter(entry, { type: "onair", slot: slotInfo(entry.src.slot).label });
+      } else if (entry.state !== "live") {
         peerStudioStatus("״" + entry.name + "״ מחובר לאולפן — ממתין לווידאו מהטלפון שלו…");
       }
       renderPeerList();
-    });
+    }
+    conn.on("open", onConnOpen);
+    if (conn.open) onConnOpen();
     conn.on("data", function (data) {
       entry.lastSeen = Date.now();
       if (!data) return;
       if (data.type === "hello" && data.name) {
         entry.name = String(data.name).slice(0, 60);
-        if (entry.src) {
+        if (entry.src && entry.src.name !== entry.name) {
           entry.src.name = entry.name;
           if (entry.src.slot) setPaneFromSource(entry.src.slot, entry.src);
           renderSources();
@@ -6487,7 +6690,7 @@
       /* ping/pong: lastSeen above is all we need */
     });
     conn.on("close", function () {
-      if (entry.conn === conn) entry.conn = null;
+      if (entry.conn === conn) { entry.conn = null; entry.connOpen = false; }
       if (peerReporters[conn.peer] !== entry) return;
       if (entry.state === "live" && entry.call) {
         /* media can outlive the data channel; keep showing the video */
@@ -6499,6 +6702,10 @@
     });
     conn.on("error", function (err) {
       if (peerReporters[conn.peer] !== entry) return;
+      /* sends are queued until open now, so this is never worth alarming
+         the editor about — it just means "not open yet, wait". */
+      if (err && (err.type === "not-open-yet" ||
+          String(err.message || "").indexOf("not-open-yet") >= 0)) return;
       peerStudioStatus("שגיאה בערוץ הבקרה עם ״" + entry.name + "״: " + peerErrReason(err && err.type) + ". ממשיכים לנסות…");
     });
     renderPeerList();
@@ -6538,10 +6745,24 @@
     }
   }
   function attachReporterStream(id, entry, stream) {
+    var isNewStream = entry.stream !== stream;
     entry.stream = stream;
     entry.lastSeen = Date.now();
     if (entry.streamTimer) { clearTimeout(entry.streamTimer); entry.streamTimer = null; }
     if (entry.graceTimer) { clearTimeout(entry.graceTimer); entry.graceTimer = null; }
+    if (isNewStream) {
+      /* frames must be re-proven for every new stream: never inherit the
+         previous stream's "live" and announce a black pane as working */
+      entry.framesOk = false;
+      entry.lastFrameTime = -1;
+      entry.lastTotalFrames = null;
+      entry.lastFrameAt = 0;
+      entry.frameWatchStarted = Date.now();
+      entry.reattachTries = 0;
+      entry.lastReattachAt = 0;
+      entry.recallForStream = false;
+      if (entry.state === "live") entry.state = "waiting-video";
+    }
     var hasVideo = liveTracks(stream, "video").length > 0;
     if (!entry.src) {
       entry.src = addSource({ name: entry.name, kind: "remote", stream: stream });
@@ -6553,41 +6774,24 @@
       else assignSource(entry.src, entry.slot || "cam2");
       renderSources();
     }
+    /* muted + playsinline + play() with promise handling, right away */
+    tryPlayPane(entry, false);
     if (hasVideo) {
-      var els = paneEls(entry.src.slot);
-      var flowing = els.vid.videoWidth > 0 ||
-        liveTracks(stream, "video").some(function (t) { return !t.muted; });
-      if (flowing) {
-        markReporterLive(id, entry);
-      } else {
+      if (!entry.framesOk) {
         entry.state = "waiting-video";
         renderPeerList();
-        peerStudioStatus("״" + entry.name + "״ מחובר — ממתין לווידאו מהמצלמה שלו…");
-        if (entry.framePoll) clearInterval(entry.framePoll);
-        var pollStarted = Date.now();
-        entry.framePoll = setInterval(function () {
-          if (peerReporters[id] !== entry) {
-            clearInterval(entry.framePoll); entry.framePoll = null; return;
-          }
-          var vid = paneEls(entry.src.slot).vid;
-          if (vid.videoWidth > 0 && !vid.paused) { markReporterLive(id, entry); return; }
-          if (vid.paused) {
-            var p = vid.play();
-            if (p && p.catch) p.catch(function () {});
-          }
-          if (Date.now() - pollStarted > 20000) {
-            clearInterval(entry.framePoll); entry.framePoll = null;
-            peerStudioStatus("״" + entry.name + "״ מחובר, אבל הווידאו עוד לא מצטייר על המסך. לחץ ״הפעל וידאו וקול״ — ואם עדיין שחור, לחץ ״נסה שוב״ ליד השם שלו, ובקש מהכתב לעבור לויי־פיי אחר או לנתונים סלולריים.");
-            sendToReporter(entry, { type: "recall", force: true });
-          }
-        }, 700);
+        peerStudioStatus("״" + entry.name + "״ מחובר — ממתין לפריימים מהמצלמה שלו…");
       }
     } else {
       entry.state = "waiting-video";
       renderPeerList();
       peerStudioStatus("״" + entry.name + "״ מחובר, אבל עדיין לא הגיע וידאו מהמצלמה שלו — ממתין… אם זה נתקע, לחץ ״נסה שוב״.");
     }
-    if (stream && stream.addEventListener) {
+    /* poll the pane: retry play / re-attach until real frames flow, then
+       (and only then) markReporterLive announces it and tells the phone */
+    watchReporterFrames(id, entry);
+    if (stream && stream.addEventListener && !stream._celebsWatched) {
+      stream._celebsWatched = true;
       stream.addEventListener("addtrack", function () {
         if (peerReporters[id] === entry) attachReporterStream(id, entry, stream);
       });
@@ -6599,12 +6803,17 @@
         }
       };
       track.onmute = function () {
-        if (peerReporters[id] === entry) {
+        if (peerReporters[id] === entry && entry.state === "live") {
           peerStudioStatus("הווידאו של ״" + entry.name + "״ מושתק זמנית (אולי המסך שלו כבה או שהדף עבר לרקע) — מחכים שיחזור…");
         }
       };
       track.onunmute = function () {
-        if (peerReporters[id] === entry) markReporterLive(id, entry);
+        /* unmute alone is NOT proof of frames: nudge playback and let the
+           frame monitor decide when it is really live */
+        if (peerReporters[id] === entry) {
+          tryPlayPane(entry, false);
+          watchReporterFrames(id, entry);
+        }
       };
     });
   }
@@ -6778,12 +6987,10 @@
     if (document.hidden) return;
     Object.keys(peerReporters).forEach(function (id) {
       var entry = peerReporters[id];
-      if (entry.src && entry.src.slot) {
+      if (entry.src && entry.src.slot && entry.state === "live") {
         var els = paneEls(entry.src.slot);
-        if (els.vid.paused && entry.state === "live") {
-          var p = els.vid.play();
-          if (p && p.catch) p.catch(function () {});
-        }
+        if (els.vid.paused) tryPlayPane(entry, !els.vid.muted);
+        watchReporterFrames(id, entry);
       }
     });
     if (peerStudio && !peerStudio.open && !peerStudio.destroyed) {
@@ -6802,6 +7009,7 @@
   var peerReporterCode = "", peerReporterName = "", peerReporterAttempts = 0;
   var peerReporterRetryTimer = null, peerReporterKeepalive = null;
   var peerReporterReconnectTimer = null, peerReporterOnAir = false;
+  var peerReporterSendQueue = [];
   var reporterWakeLock = null;
   function peerRepStatus(msg, ok) { setStatus("peer-rep-status", msg, ok); }
   function requestReporterWakeLock() {
@@ -6864,7 +7072,9 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fail(); return; }
     var videoConstraints = {
       facingMode: reporterFacing,
-      width: { ideal: 960 }, height: { ideal: 540 },
+      /* 720p class: sharp on air, but not so heavy that an iPhone on
+         cellular stalls or overheats. Sender scaling caps it too. */
+      width: { ideal: 1280 }, height: { ideal: 720 },
       frameRate: { ideal: 24, max: 30 }
     };
     if (liveTracks(reporterStream, "video").length) {
@@ -6904,6 +7114,7 @@
     if (peerReporterRetryTimer) { clearTimeout(peerReporterRetryTimer); peerReporterRetryTimer = null; }
     if (peerReporterKeepalive) { clearInterval(peerReporterKeepalive); peerReporterKeepalive = null; }
     if (peerReporterReconnectTimer) { clearTimeout(peerReporterReconnectTimer); peerReporterReconnectTimer = null; }
+    peerReporterSendQueue = [];
     if (peerReporterConn) { try { peerReporterConn.close(); } catch (e) {} peerReporterConn = null; }
     if (peerReporterCall) { try { peerReporterCall.close(); } catch (e) {} peerReporterCall = null; }
     if (peerReporter) { try { peerReporter.destroy(); } catch (e) {} peerReporter = null; }
@@ -6914,7 +7125,9 @@
   function peerReporterLeave(silent) {
     if (!peerReporter && !peerReporterCall && !peerReporterConn) return;
     peerReporterLeaving = true;
-    if (peerReporterConn) { try { peerReporterConn.send({ type: "leaving" }); } catch (e) {} }
+    if (peerReporterConn && peerReporterConn.open) {
+      try { peerReporterConn.send({ type: "leaving" }); } catch (e) {}
+    }
     peerReporterCleanup();
     if (!silent) peerRepStatus("נותקת מהאולפן. המצלמה עדיין פועלת — אפשר להתחבר שוב עם אותו קוד.", true);
   }
@@ -6922,7 +7135,7 @@
     var oldStream = reporterStream;
     peerRepStatus("מחליף מצלמה בלי לנתק את השידור…");
     navigator.mediaDevices.getUserMedia({
-      video: { facingMode: reporterFacing, width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 24, max: 30 } },
+      video: { facingMode: reporterFacing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } },
       audio: true
     }).then(function (stream) {
       var pc = peerReporterCall && peerReporterCall.peerConnection;
@@ -6958,11 +7171,50 @@
         if (!sender.track || sender.track.kind !== "video" || !sender.getParameters) return;
         var params = sender.getParameters();
         if (!params.encodings || !params.encodings.length) params.encodings = [{}];
-        params.encodings[0].maxBitrate = 1200000;
+        /* cap the long edge at 1280 (720p class) whatever the phone camera
+           handed us, so an iPhone never pushes 1080p/4K over cellular */
+        var settings = sender.track.getSettings ? sender.track.getSettings() : {};
+        var longEdge = Math.max(settings.width || 0, settings.height || 0);
+        if (longEdge > 1280) {
+          params.encodings[0].scaleResolutionDownBy = longEdge / 1280;
+        }
+        params.encodings[0].maxBitrate = 1500000;
         params.encodings[0].maxFramerate = 24;
+        try { params.degradationPreference = "maintain-framerate"; } catch (e) {}
         if (sender.setParameters) sender.setParameters(params).catch(function () {});
       });
     } catch (e) { /* tuning is best-effort */ }
+  }
+  /* Same rule as the studio: never send before the data channel is open
+     (PeerJS "not-open-yet"). Queue control messages, drop pings/pongs. */
+  function sendToStudio(msg) {
+    if (!msg) return false;
+    if (peerReporterConn && peerReporterConn.open) {
+      try { peerReporterConn.send(msg); return true; } catch (e) {
+        if (msg.type === "ping" || msg.type === "pong") return false;
+      }
+    } else if (msg.type === "ping" || msg.type === "pong") {
+      return false;
+    }
+    peerReporterSendQueue = peerReporterSendQueue.filter(function (q) {
+      return !(q.msg.type === msg.type && msg.type === "hello");
+    });
+    peerReporterSendQueue.push({ msg: msg, at: Date.now() });
+    if (peerReporterSendQueue.length > 20) {
+      peerReporterSendQueue.splice(0, peerReporterSendQueue.length - 20);
+    }
+    return "queued";
+  }
+  function flushStudioQueue() {
+    if (!peerReporterConn || !peerReporterConn.open) return;
+    var queue = peerReporterSendQueue;
+    peerReporterSendQueue = [];
+    queue.forEach(function (item) {
+      if (item.msg.type === "ping" || item.msg.type === "pong") return;
+      if (Date.now() - item.at > 30000 && item.msg.type !== "hello") return;
+      try { peerReporterConn.send(item.msg); }
+      catch (e) { peerReporterSendQueue.push(item); }
+    });
   }
   function scheduleReporterReconnect() {
     if (peerReporterReconnectTimer || !peerReporter) return;
@@ -7012,19 +7264,27 @@
       metadata: { name: peerReporterName }, reliable: true
     });
     peerReporterConn = conn;
-    conn.on("open", function () {
-      try { conn.send({ type: "hello", name: peerReporterName }); } catch (e) {}
+    /* queued now, flushed on "open" — never sent into a closed channel */
+    sendToStudio({ type: "hello", name: peerReporterName });
+    var opened = false;
+    function onConnOpen() {
+      if (opened || peerReporterConn !== conn) return;
+      opened = true;
+      flushStudioQueue();
       if (!peerReporterOnAir) peerRepStatus("האולפן קיבל את החיבור — מעלה את הווידאו שלך למסך…");
-    });
+    }
+    conn.on("open", onConnOpen);
+    if (conn.open) onConnOpen();
     conn.on("data", function (data) {
       if (!data) return;
       if (data.type === "ping") {
-        try { conn.send({ type: "pong", at: Date.now() }); } catch (e) {}
+        sendToStudio({ type: "pong", at: Date.now() });
       } else if (data.type === "welcome") {
         if (!peerReporterOnAir) {
           peerRepStatus("מחובר לאולפן — ממתין שהווידאו יעלה למסך" + (data.slot ? (" (" + data.slot + ")") : "") + "…");
         }
       } else if (data.type === "onair") {
+        /* the studio sends this only after real frames reached its pane */
         peerReporterOnAir = true;
         peerReporterAttempts = 0;
         if (peerReporterTimer) { clearTimeout(peerReporterTimer); peerReporterTimer = null; }
@@ -7038,7 +7298,7 @@
         var ice = pc && pc.iceConnectionState;
         if (!data.force && peerReporterOnAir && (ice === "connected" || ice === "completed")) {
           /* soft keepalive probe: we're fine, just answer it */
-          try { conn.send({ type: "pong", at: Date.now() }); } catch (e) {}
+          sendToStudio({ type: "pong", at: Date.now() });
           return;
         }
         peerRepStatus("האולפן ביקש חיבור מחדש — שולח את הווידאו שוב…");
@@ -7058,7 +7318,10 @@
         setTimeout(connectReporterData, 2500);
       }
     });
-    conn.on("error", function () { /* media call is what matters */ });
+    conn.on("error", function () {
+      /* media call is what matters; "not-open-yet" cannot happen now that
+         sends are queued until open, and is never shown to the reporter */
+    });
   }
   function makeReporterCall(isRetry) {
     if (!peerReporter || peerReporterLeaving) return;
@@ -7083,6 +7346,7 @@
       metadata: { name: peerReporterName }
     });
     peerReporterCall = call;
+    tuneReporterSenders(call);
     var watchdog = setTimeout(function () {
       if (peerReporterCall !== call || peerReporterLeaving || peerReporterOnAir) return;
       scheduleReporterRecall("הווידאו עוד לא הגיע לאולפן");
@@ -7160,9 +7424,7 @@
         requestReporterWakeLock();
         if (peerReporterKeepalive) clearInterval(peerReporterKeepalive);
         peerReporterKeepalive = setInterval(function () {
-          if (peerReporterConn && peerReporterConn.open) {
-            try { peerReporterConn.send({ type: "ping", at: Date.now() }); } catch (e) {}
-          }
+          sendToStudio({ type: "ping", at: Date.now() });
         }, 10000);
         if (peerReporterTimer) clearTimeout(peerReporterTimer);
         peerReporterTimer = setTimeout(function () {
