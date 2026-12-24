@@ -553,6 +553,65 @@
   .finish-action{grid-column:1/-1;background:linear-gradient(135deg,var(--green-dark),var(--green));border-color:var(--green);color:#fff;box-shadow:0 10px 20px rgba(21,153,71,.3)}
   .share-wide{grid-column:1/-1}
 
+  /* ===== share list (link + code) ===== */
+  .share-bar{
+    width:100%;margin-top:14px;border-radius:22px;padding:14px 16px;color:#fff;text-align:start;
+    background:linear-gradient(135deg,#4a3aa8 0%,#7c5cd6 58%,#9a7fe8 100%);
+    box-shadow:0 14px 28px rgba(92,72,190,.34);
+    display:flex;align-items:center;gap:13px;
+  }
+  .share-bar:active{transform:scale(.985)}
+  .share-bar:disabled{opacity:.5;box-shadow:none}
+  .share-bar .share-bar-icon{flex:0 0 auto;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+  .share-bar .share-bar-icon svg{width:30px;height:30px}
+  .share-bar b{display:block;font-size:1.32rem;font-weight:900;line-height:1.15}
+  .share-bar small{display:block;font-size:.92rem;font-weight:700;opacity:.95;margin-top:2px;line-height:1.35}
+  .share-bar .chev{margin-inline-start:auto;flex:0 0 auto}
+  .share-bar .chev svg{width:26px;height:26px;display:block}
+  .action-btn.share-main{
+    background:linear-gradient(135deg,#4a3aa8,#7c5cd6 60%,#9a7fe8);border-color:#7c5cd6;color:#fff;
+    box-shadow:0 12px 24px rgba(92,72,190,.34);min-height:64px;font-size:1.14rem;
+  }
+  .share-explain{margin:0 0 14px;color:var(--muted);font-weight:650;line-height:1.6;font-size:.97rem}
+  .share-explain b{color:var(--ink)}
+  .share-link-row{display:flex;gap:9px}
+  .share-link-input{
+    flex:1;min-width:0;height:56px;border:2px solid var(--line);border-radius:16px;padding:0 13px;
+    font-size:.9rem;font-weight:650;background:#f7f5ff;color:#4a3aa8;
+  }
+  .share-link-input:focus{border-color:#7c5cd6;outline:none;box-shadow:0 0 0 4px rgba(124,92,214,.16)}
+  .share-copy-btn{flex:0 0 auto;min-height:56px;padding:10px 18px;border-radius:16px;background:#4a3aa8;color:#fff;font-weight:900}
+  .share-copy-btn:active{transform:scale(.98)}
+  .share-sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .share-sheet-actions .action-btn{min-height:58px}
+  .share-code-note{margin:12px 2px 0;color:var(--muted);font-size:.9rem;font-weight:650;line-height:1.55}
+  .incoming-meta{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+  .incoming-meta span{background:#f1eefc;color:#4a3aa8;border:1px solid #ddd3f7;border-radius:99px;padding:6px 13px;font-weight:900;font-size:.9rem}
+  .incoming-preview{
+    max-height:264px;overflow-y:auto;border:1px solid var(--line);border-radius:18px;background:#fbfefb;
+    padding:8px 14px;margin-bottom:14px;
+  }
+  .incoming-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .incoming-row:last-child{border-bottom:0}
+  .incoming-row .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+  .incoming-row .in-name{flex:1;min-width:0;font-weight:850;overflow-wrap:anywhere}
+  .incoming-row.done .in-name{text-decoration:line-through;color:#8aa392}
+  .incoming-row .in-qty{flex:0 0 auto;background:var(--green-soft);color:var(--green-dark);font-weight:900;border-radius:10px;padding:4px 10px;font-size:.88rem;white-space:nowrap}
+  .incoming-row.done .in-qty{background:#eef1ee;color:#8aa392}
+  .incoming-actions{display:grid;gap:10px}
+  .incoming-actions button{min-height:58px;border-radius:16px;font-weight:900;font-size:1.04rem;padding:10px 14px}
+  .incoming-actions .btn-merge{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;box-shadow:0 10px 20px rgba(21,153,71,.3)}
+  .incoming-actions .btn-replace{background:#fdf0f0;color:var(--red);border:2px solid #f3caca}
+  .incoming-actions .btn-cancel{background:#f0f5f0;color:var(--ink)}
+  .incoming-actions button:active{transform:scale(.985)}
+  @media(max-width:420px){
+    .share-bar{padding:13px 14px}
+    .share-bar .share-bar-icon{width:46px;height:46px;border-radius:14px}
+    .share-bar b{font-size:1.22rem}
+    .share-link-row{flex-direction:column}
+    .share-copy-btn{width:100%}
+  }
+
   /* ===== monthly statistics ===== */
   .stats-hero{
     position:relative;overflow:hidden;border-radius:26px;color:#fff;
@@ -646,6 +705,19 @@
     <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
     <div class="progress-label" id="progressLabel">הרשימה ריקה — בואו נתחיל</div>
   </section>
+
+  <button type="button" class="share-bar" id="homeShareBtn" disabled>
+    <span class="share-bar-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>
+    </span>
+    <span>
+      <b>שתף רשימה</b>
+      <small id="homeShareHint">הוסיפו מוצרים — ואז שולחים קישור, ומי שפותח רואה את הרשימה אצלו</small>
+    </span>
+    <span class="chev" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg>
+    </span>
+  </button>
 
   <section class="card purchase-card" aria-label="תאריך הקנייה ומצב סופר">
     <div class="date-field">
@@ -948,20 +1020,24 @@
 
   <section class="card" aria-label="שיתוף הרשימה">
     <h2><svg viewBox="0 0 24 24" fill="none" stroke="#7c5cd6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg> שיתוף הרשימה</h2>
-    <p class="catalog-hint" style="margin-bottom:12px">שולחים את הרשימה הנוכחית למישהו אחר — בוואטסאפ, בהעתקה, בקובץ או בקוד שיתוף.</p>
+    <p class="catalog-hint" style="margin-bottom:12px">שולחים את הרשימה הנוכחית למישהו אחר — קישור שפותח את הרשימה אצלו באתר, בוואטסאפ, בהעתקה, בקובץ או בקוד שיתוף. הקישור הוא צילום של הרשימה ברגע השיתוף: שינויים אחר כך לא יתעדכנו אצל מי שקיבל אותו.</p>
     <div class="actions" style="margin-top:0">
+      <button type="button" class="action-btn share-wide share-main" id="settingsShareBtn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>
+        שתף רשימה — קישור
+      </button>
       <button type="button" class="action-btn share-wide" id="shareCodeBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="#7c5cd6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>
-        קוד שיתוף
+        העתקת קוד שיתוף
       </button>
     <button class="action-btn wa" id="waBtn">
       <svg viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 1 1 6.98 3.86zm4.52-6.14c-.25-.12-1.47-.72-1.69-.81-.23-.08-.4-.12-.56.13-.17.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg>
-      שיתוף בוואטסאפ
+      רשימה כטקסט בוואטסאפ
     </button>
 
     <button class="action-btn" id="copyBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="#0b6e32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-      העתקת הרשימה
+      העתקה כטקסט
     </button>
 
     <button class="action-btn" id="exportBtn">
@@ -977,7 +1053,7 @@
     <p class="tool-status" id="shareStatus" aria-live="polite"></p>
   </section>
 
-  <p class="keep-note" id="saveNote">הרשימה, הקטגוריות, סדר המדפים, התאריך, התקציב וההיסטוריה נשמרים במכשיר הזה וייפתחו שוב בכניסה הבאה. לשיתוף עם מישהו אחר — שלחו לו קוד שיתוף או את הרשימה בוואטסאפ.</p>
+  <p class="keep-note" id="saveNote">הרשימה, הקטגוריות, סדר המדפים, התאריך, התקציב וההיסטוריה נשמרים במכשיר הזה וייפתחו שוב בכניסה הבאה. לשיתוף עם מישהו אחר — לחצו ״שתף רשימה״ ושלחו לו קישור; מי שפותח אותו רואה את הרשימה אצלו. זה צילום של הרשימה ברגע השיתוף, לא סנכרון חי.</p>
 </div>
 
 <div class="view" id="view-stats" hidden>
@@ -1133,7 +1209,7 @@
 <div class="sheet-backdrop" id="importBackdrop" role="dialog" aria-modal="true" aria-labelledby="importTitle">
   <div class="sheet">
     <h2 id="importTitle">ייבוא רשימה</h2>
-    <p style="margin:0 0 12px;color:var(--muted);font-weight:600;line-height:1.55">הדביקו רשימה שהעתקתם, קוד שיתוף שקיבלתם, או רשימה שייצאתם קודם. המוצרים והתאריך יתווספו לרשימה הנוכחית.</p>
+    <p style="margin:0 0 12px;color:var(--muted);font-weight:600;line-height:1.55">הדביקו רשימה שהעתקתם, קישור שיתוף או קוד שיתוף שקיבלתם, או רשימה שייצאתם קודם. המוצרים יתווספו לרשימה הנוכחית — מוצר שכבר יש אצלכם יגדל בכמות.</p>
     <textarea id="importText" placeholder="תאריך הקנייה: יום חמישי, 24 בדצמבר 2026&#10;חלב ×2&#10;עגבניות — 1 ק״ג&#10;לחם" aria-label="הדבקת רשימה"></textarea>
     <div class="sheet-actions">
       <button type="button" class="btn-primary" id="importDo">ייבוא לרשימה</button>
@@ -1176,6 +1252,48 @@
     <img class="receipt-full" id="receiptFull" alt="תמונת הקבלה">
     <div class="sheet-actions">
       <button type="button" class="btn-ghost" id="receiptClose">סגירה</button>
+    </div>
+  </div>
+</div>
+
+<!-- share sheet -->
+<div class="sheet-backdrop" id="shareBackdrop" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="sheet">
+    <h2 id="shareTitle">שתף רשימה</h2>
+    <p class="share-explain" id="shareExplain"></p>
+    <div class="share-link-row">
+      <input class="share-link-input" id="shareLinkInput" type="text" readonly dir="ltr" aria-label="קישור השיתוף של הרשימה">
+      <button type="button" class="share-copy-btn" id="shareCopyLinkBtn">העתקת קישור</button>
+    </div>
+    <div class="share-sheet-actions">
+      <button type="button" class="action-btn wa" id="shareWaBtn">
+        <svg viewBox="0 0 24 24" fill="#fff"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 1 1 6.98 3.86zm4.52-6.14c-.25-.12-1.47-.72-1.69-.81-.23-.08-.4-.12-.56.13-.17.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg>
+        שליחה בוואטסאפ
+      </button>
+      <button type="button" class="action-btn" id="shareCopyCodeBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7c5cd6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>
+        העתקת קוד שיתוף
+      </button>
+    </div>
+    <p class="share-code-note">הקוד הוא גיבוי: אם הקישור לא נפתח אצל מי שקיבל, הוא מדביק את הקוד ב״ייבוא רשימה״ שבהגדרות — והרשימה אצלו.</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" id="shareCloseBtn">סגירה</button>
+    </div>
+  </div>
+</div>
+
+<!-- incoming shared list sheet -->
+<div class="sheet-backdrop" id="incomingBackdrop" role="dialog" aria-modal="true" aria-labelledby="incomingTitle">
+  <div class="sheet">
+    <h2 id="incomingTitle">קיבלתם רשימת קניות</h2>
+    <p class="share-explain" id="incomingExplain"></p>
+    <div class="incoming-meta" id="incomingMeta"></div>
+    <div class="incoming-preview" id="incomingPreview" aria-label="המוצרים ברשימה שהתקבלה"></div>
+    <p class="share-explain" id="incomingQuestion"></p>
+    <div class="incoming-actions">
+      <button type="button" class="btn-merge" id="incomingMergeBtn">מיזוג עם הרשימה שלי</button>
+      <button type="button" class="btn-replace" id="incomingReplaceBtn">החלפת הרשימה שלי</button>
+      <button type="button" class="btn-cancel" id="incomingCancelBtn">לא עכשיו</button>
     </div>
   </div>
 </div>
@@ -1889,7 +2007,7 @@
     var el=$("saveNote");
     if(!el) return;
     el.textContent = storageOK
-      ? "הרשימה, הקטגוריות, סדר המדפים, התאריך, התקציב וההיסטוריה נשמרים במכשיר הזה וייפתחו שוב בכניסה הבאה. לשיתוף עם מישהו אחר — שלחו לו קוד שיתוף או את הרשימה בוואטסאפ."
+      ? "הרשימה, הקטגוריות, סדר המדפים, התאריך, התקציב וההיסטוריה נשמרים במכשיר הזה וייפתחו שוב בכניסה הבאה. לשיתוף עם מישהו אחר — לחצו ״שתף רשימה״ ושלחו לו קישור; מי שפותח אותו רואה את הרשימה אצלו. זה צילום של הרשימה ברגע השיתוף, לא סנכרון חי."
       : "השמירה במכשיר חסומה בדפדפן הזה כרגע — הרשימה חיה במסך הזה. כדי לשמור לפעם הבאה שתפו קוד שיתוף, העתיקו או ייצאו לקובץ.";
   }
 
@@ -2188,6 +2306,13 @@
       remain===0 ? "הכול בעגלה — לצפייה בהתקדמות" :
       remain===1 ? "נשאר מוצר אחד לקנות" :
       "נשארו "+remain+" מוצרים לקנות";
+    $("homeShareBtn").disabled = total===0;
+    $("settingsShareBtn").disabled = total===0;
+    $("shareCodeBtn").disabled = total===0;
+    $("homeShareHint").textContent =
+      total===0 ? "הוסיפו מוצרים — ואז שולחים קישור, ומי שפותח רואה את הרשימה אצלו" :
+      total===1 ? "מוצר אחד ברשימה — שלחו קישור, ומי שפותח רואה אותו אצלו" :
+      total+" מוצרים ברשימה — שלחו קישור, ומי שפותח רואה אותם אצלו";
 
     var vis=visibleItems();
     if(total===0){
@@ -2468,13 +2593,17 @@
   /* ---------- edit sheet ---------- */
   function openSheet(id){ $(id).classList.add("open"); }
   function closeSheet(id){ $(id).classList.remove("open"); }
-  ["editBackdrop","importBackdrop","barcodeBackdrop","receiptBackdrop"].forEach(function(id){
+  ["editBackdrop","importBackdrop","barcodeBackdrop","receiptBackdrop","shareBackdrop"].forEach(function(id){
     $(id).addEventListener("click",function(e){ if(e.target===$(id)) closeSheet(id); });
+  });
+  $("incomingBackdrop").addEventListener("click",function(e){
+    if(e.target===$("incomingBackdrop")) dismissIncoming();
   });
   document.addEventListener("keydown",function(e){
     if(e.key!=="Escape") return;
     if(superOpen) closeSuper();
-    else { closeSheet("editBackdrop"); closeSheet("importBackdrop"); closeBarcode(); closeSheet("receiptBackdrop"); }
+    else if($("incomingBackdrop").classList.contains("open")) dismissIncoming();
+    else { closeSheet("editBackdrop"); closeSheet("importBackdrop"); closeBarcode(); closeSheet("receiptBackdrop"); closeSheet("shareBackdrop"); }
   });
 
   function openEdit(it){
@@ -2596,8 +2725,9 @@
   $("importCancel").addEventListener("click",function(){closeSheet("importBackdrop");});
   $("importDo").addEventListener("click",function(){
     var raw=$("importText").value;
-    if(raw.trim().indexOf("SL1.")===0){
-      var n=importShareCode(raw.trim());
+    var codeMatch=raw.match(/SL1\.[A-Za-z0-9\-_+/=]+/);
+    if(codeMatch){
+      var n=importShareCode(codeMatch[0]);
       closeSheet("importBackdrop");
       toast(n?("יובאו "+n+" מוצרים מהקוד"):"הקוד לא תקין — בדקו שהעתקתם את כולו");
       render();
@@ -2831,55 +2961,252 @@
     });
   });
 
-  /* ---------- share code ---------- */
-  function shareCode(){
+  /* ---------- share list: link (hash) + code ---------- */
+  /* The open address of this site. The list itself rides in the hash,
+     so whoever opens the link loads the list on their own device —
+     a snapshot of the moment of sharing, not a live sync. */
+  var SHARE_BASE="https://shaylikodi.github.io/our-app/shopping/";
+  var currentShareLink="", currentShareCode="";
+  var pendingIncoming=null;   /* decoded shared list waiting for a merge/replace choice */
+  var incomingHandledCode="";
+
+  function shareData(){
     var usedCats={};
     items.forEach(function(it){ usedCats[it.cat]=true; });
-    var data={d:purchaseDate,b:budget,s:store,
+    return {d:purchaseDate,b:budget,s:store,at:Date.now(),
       c:CATEGORIES.filter(function(c){return usedCats[c.id];}).map(function(c){return [c.id,c.name,c.color];}),
       i:items.map(function(it){return [it.name,it.qty,it.unit,it.cat,it.done?1:0,it.price||0];})};
-    return "SL1."+btoa(unescape(encodeURIComponent(JSON.stringify(data))));
   }
-  function importShareCode(code){
+  function encodeShareData(data){
+    return "SL1."+btoa(unescape(encodeURIComponent(JSON.stringify(data))))
+      .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function shareCode(){ return encodeShareData(shareData()); }
+  function decodeShareCode(code){
     try{
-      var data=JSON.parse(decodeURIComponent(escape(atob(code.slice(4).replace(/\s+/g,"")))));
-      if(!data || !Array.isArray(data.i)) return 0;
-      var catMap={}, createdCats=false;
-      if(Array.isArray(data.c)){
-        data.c.forEach(function(row){
-          if(!row || !row[0] || !row[1]) return;
-          var name=String(row[1]).trim();
-          if(!name) return;
-          var existing=null;
-          CATEGORIES.forEach(function(c){
-            if(c.id===row[0] || c.name.trim().toLowerCase()===name.toLowerCase()) existing=c;
-          });
-          if(existing){ catMap[row[0]]=existing.id; return; }
-          var color=(typeof row[2]==="string" && /^#[0-9a-fA-F]{3,8}$/.test(row[2]))?row[2]:CAT_COLORS[CATEGORIES.length%CAT_COLORS.length];
-          var created=addCategory(name,color);
-          if(created){ catMap[row[0]]=created.id; createdCats=true; }
+      var body=String(code||"").trim().replace(/\s+/g,"");
+      if(body.indexOf("SL1.")!==0) return null;
+      body=body.slice(4).replace(/-/g,"+").replace(/_/g,"/");
+      while(body.length%4) body+="=";
+      var data=JSON.parse(decodeURIComponent(escape(atob(body))));
+      if(!data || !Array.isArray(data.i) || !data.i.length) return null;
+      var valid=data.i.some(function(row){ return row && String(row[0]||"").trim(); });
+      return valid ? data : null;
+    }catch(e){ return null; }
+  }
+
+  /* mode "merge": add to the current list (same name+unit grows in quantity).
+     mode "replace": the shared list takes the place of the current one,
+     together with its purchase date, budget and preferred supermarket. */
+  function applyShareData(data,mode){
+    var hadItems=items.length>0;
+    var catMap={}, createdCats=false;
+    if(Array.isArray(data.c)){
+      data.c.forEach(function(row){
+        if(!row || !row[0] || !row[1]) return;
+        var name=String(row[1]).trim().slice(0,40);
+        if(!name) return;
+        var existing=null;
+        CATEGORIES.forEach(function(c){
+          if(c.id===row[0] || c.name.trim().toLowerCase()===name.toLowerCase()) existing=c;
+        });
+        if(existing){ catMap[row[0]]=existing.id; return; }
+        var color=(typeof row[2]==="string" && /^#[0-9a-fA-F]{3,8}$/.test(row[2]))?row[2]:CAT_COLORS[CATEGORIES.length%CAT_COLORS.length];
+        var created=addCategory(name,color);
+        if(created){ catMap[row[0]]=created.id; createdCats=true; }
+      });
+    }
+    if(mode==="replace") items=[];
+    var n=0;
+    data.i.forEach(function(row){
+      if(!row || !String(row[0]||"").trim()) return;
+      var name=String(row[0]).trim().slice(0,80);
+      var qty=parseFloat(row[1])>0?parseFloat(row[1]):1;
+      var unit=String(row[2]||"יח׳").trim().slice(0,20)||"יח׳";
+      var prod=catalogByName(name);
+      var cat=catMap[row[3]] || (catExists(row[3])?row[3]:(prod?prod.cat:fallbackCatId()));
+      var done=!!row[4];
+      var price=parseFloat(row[5])>0?parseFloat(row[5]):(prod?estPrice(prod):0);
+      var existing=null;
+      if(mode==="merge"){
+        items.forEach(function(it){
+          if(!existing && it.name===name && it.unit===unit) existing=it;
         });
       }
-      var n=0;
-      data.i.forEach(function(row){
-        if(!row || !row[0]) return;
-        var prod=catalogByName(row[0]);
-        var cat=catMap[row[3]] || (catExists(row[3])?row[3]:(prod?prod.cat:fallbackCatId()));
-        items.push({id:nextId++,name:String(row[0]),qty:parseFloat(row[1])>0?parseFloat(row[1]):1,
-          unit:row[2]||"יח׳",cat:validCatId(cat),done:!!row[4],
-          price:parseFloat(row[5])>0?parseFloat(row[5]):(prod?estPrice(prod):0)});
-        n++;
-      });
-      if(data.d && parseISODate(data.d)) setPurchaseDate(data.d);
-      if(createdCats) refreshCategoryUI();
-      return n;
-    }catch(e){ return 0; }
+      if(existing){
+        existing.qty=Math.round((existing.qty+qty)*100)/100;
+        existing.done=existing.done && done;
+        if(price>0) existing.price=price;
+      }else{
+        items.push({id:nextId++,name:name,qty:qty,unit:unit,cat:validCatId(cat),done:done,price:price});
+      }
+      n++;
+    });
+    if(data.d && parseISODate(data.d) && (mode==="replace" || !hadItems)) setPurchaseDate(data.d);
+    if(mode==="replace"){
+      budget=(typeof data.b==="number" && data.b>0)?data.b:0;
+      $("budgetInput").value=budget>0?budget:"";
+      if(typeof data.s==="string" && Object.prototype.hasOwnProperty.call(STORES,data.s)){
+        store=data.s;
+        $("storeSelect").value=store;
+        updateStoreNote();
+        renderAisleOrder();
+      }
+    }
+    if(createdCats) refreshCategoryUI();
+    return n;
   }
+  function importShareCode(code){
+    var data=decodeShareCode(code);
+    return data ? applyShareData(data,"merge") : 0;
+  }
+
+  /* ----- sending: the share sheet ----- */
+  function openShareSheet(){
+    if(!items.length){ toast("הרשימה ריקה — הוסיפו מוצרים קודם"); return; }
+    currentShareCode=shareCode();
+    currentShareLink=SHARE_BASE+"#list="+currentShareCode;
+    $("shareLinkInput").value=currentShareLink;
+    $("shareExplain").innerHTML=
+      "הקישור מכיל <b>צילום של הרשימה ברגע הזה</b> — "+items.length+" מוצרים"
+      +(purchaseDate?" לקנייה ב"+esc(formatPurchaseDate(purchaseDate)):"")
+      +". מי שפותח אותו רואה את הרשימה אצלו באתר, ויכול למזג אותה עם הרשימה שלו או להחליף אותה. "
+      +"<b>אם תשנו את הרשימה אחר כך, השינויים לא יגיעו אליו</b> — פשוט שלחו קישור חדש.";
+    openSheet("shareBackdrop");
+  }
+  $("homeShareBtn").addEventListener("click",openShareSheet);
+  $("settingsShareBtn").addEventListener("click",openShareSheet);
+  $("shareCloseBtn").addEventListener("click",function(){ closeSheet("shareBackdrop"); });
+  $("shareCopyLinkBtn").addEventListener("click",function(){
+    $("shareLinkInput").select();
+    copyText(currentShareLink,"הקישור הועתק — שלחו אותו למי שצריך לקנות");
+  });
+  $("shareCopyCodeBtn").addEventListener("click",function(){
+    copyText(currentShareCode,"קוד השיתוף הועתק — מדביקים אותו ב״ייבוא רשימה״ שבהגדרות");
+  });
+  $("shareWaBtn").addEventListener("click",function(){
+    var msg="היי! זו רשימת הקניות שלי ("+items.length+" מוצרים"
+      +(purchaseDate?", "+formatPurchaseDate(purchaseDate):"")+"):\n"
+      +currentShareLink+"\n"
+      +"פותחים את הקישור והרשימה נטענת אצלכם באתר. זה צילום של הרשימה עכשיו — שינויים אחר כך לא יתעדכנו אצלכם.";
+    window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
+  });
   $("shareCodeBtn").addEventListener("click",function(){
     if(!items.length){ toast("הרשימה ריקה — הוסיפו מוצרים קודם"); return; }
     copyText(shareCode(),"קוד השיתוף הועתק — שלחו אותו, והצד השני ידביק בייבוא רשימה");
-    $("shareStatus").textContent="קוד השיתוף הועתק. מי שמקבל אותו לוחץ ״ייבוא רשימה״ כאן למעלה ומדביק — והרשימה אצלו.";
+    $("shareStatus").textContent="קוד השיתוף הועתק. מי שמקבל אותו לוחץ ״ייבוא רשימה״ כאן למטה ומדביק — והרשימה אצלו. נוח יותר לשלוח קישור עם ״שתף רשימה״ למעלה.";
   });
+
+  /* ----- receiving: a shared link was opened ----- */
+  function clearShareHash(){
+    incomingHandledCode="";
+    try{ history.replaceState(null,"",location.pathname+location.search); }
+    catch(e){ location.hash=""; }
+  }
+  function dismissIncoming(){
+    pendingIncoming=null;
+    closeSheet("incomingBackdrop");
+    clearShareHash();
+  }
+  function incomingCatColor(data,catId){
+    if(Array.isArray(data.c)){
+      for(var i=0;i<data.c.length;i++){
+        var row=data.c[i];
+        if(row && row[0]===catId && typeof row[2]==="string" && /^#[0-9a-fA-F]{3,8}$/.test(row[2]))
+          return row[2];
+      }
+    }
+    return catExists(catId) ? catById(catId).color : "#7d8b81";
+  }
+  function showIncoming(data){
+    pendingIncoming=data;
+    var rows=data.i.filter(function(row){ return row && String(row[0]||"").trim(); });
+    var remain=rows.filter(function(row){ return !row[4]; }).length;
+    var done=rows.length-remain;
+    var est=0;
+    rows.forEach(function(row){
+      var q=parseFloat(row[1])>0?parseFloat(row[1]):1;
+      var p=parseFloat(row[5])>0?parseFloat(row[5]):0;
+      est+=q*p;
+    });
+    $("incomingExplain").innerHTML=
+      "מישהו שיתף איתכם את רשימת הקניות שלו. זה <b>צילום של הרשימה ברגע השיתוף</b> — "
+      +"שינויים שייעשו אצלו אחר כך לא יגיעו לכאן, אלא אם ישלח קישור חדש.";
+    var meta=["<span>"+rows.length+" מוצרים</span>"];
+    if(remain) meta.push("<span>"+remain+" נשאר לקנות</span>");
+    if(done) meta.push("<span>"+done+" כבר בעגלה</span>");
+    if(data.d && parseISODate(data.d)) meta.push("<span>"+esc(formatPurchaseDate(data.d))+"</span>");
+    if(data.s && STORES[data.s] && STORES[data.s].name) meta.push("<span>"+esc(STORES[data.s].name)+"</span>");
+    if(est>0) meta.push("<span>כ־"+fmtMoney(est)+"</span>");
+    if(typeof data.at==="number" && data.at>0){
+      try{
+        meta.push("<span>נשלח ב"+esc(new Intl.DateTimeFormat("he-IL",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(new Date(data.at)))+"</span>");
+      }catch(e){}
+    }
+    $("incomingMeta").innerHTML=meta.join("");
+    $("incomingPreview").innerHTML=rows.map(function(row){
+      var name=String(row[0]).trim();
+      var qty=parseFloat(row[1])>0?parseFloat(row[1]):1;
+      var unit=String(row[2]||"יח׳").trim()||"יח׳";
+      return '<div class="incoming-row'+(row[4]?" done":"")+'">'
+        +'<span class="dot" style="background:'+incomingCatColor(data,row[3])+'"></span>'
+        +'<span class="in-name">'+esc(name)+(row[4]?" · בעגלה":"")+'</span>'
+        +'<span class="in-qty">'+fmtQty(qty)+" "+esc(unit)+"</span></div>";
+    }).join("");
+    if(items.length){
+      $("incomingQuestion").innerHTML=
+        "אצלכם כבר יש רשימה עם <b>"+items.length+" מוצרים</b>. "
+        +"<b>מיזוג</b> מוסיף את המוצרים שהתקבלו לרשימה שלכם (כמות של מוצר שכבר יש אצלכם תגדל). "
+        +"<b>החלפה</b> מוחקת את הרשימה שלכם ושמה במקומה את זו שהתקבלה, עם התאריך והתקציב שלה.";
+      $("incomingMergeBtn").textContent="מיזוג עם הרשימה שלי";
+      $("incomingReplaceBtn").hidden=false;
+    }else{
+      $("incomingQuestion").innerHTML="אצלכם הרשימה ריקה — אפשר לטעון את הרשימה שהתקבלה כמו שהיא, עם התאריך והתקציב שלה.";
+      $("incomingMergeBtn").textContent="טעינת הרשימה אצלי";
+      $("incomingReplaceBtn").hidden=true;
+    }
+    openSheet("incomingBackdrop");
+  }
+  function acceptIncoming(mode){
+    if(!pendingIncoming) return;
+    var data=pendingIncoming;
+    pendingIncoming=null;
+    var merging=mode==="merge" && items.length>0;
+    var n=applyShareData(data,merging?"merge":"replace");
+    closeSheet("incomingBackdrop");
+    clearShareHash();
+    switchView("home");
+    render();
+    toast(merging
+      ? "הרשימה מוזגה — "+n+" מוצרים נוספו או עודכנו"
+      : "הרשימה שהתקבלה נטענה — "+n+" מוצרים");
+    setTimeout(function(){
+      var title=document.querySelector(".section-title");
+      if(title) title.scrollIntoView({behavior:"smooth",block:"start"});
+    },80);
+  }
+  $("incomingMergeBtn").addEventListener("click",function(){ acceptIncoming("merge"); });
+  $("incomingReplaceBtn").addEventListener("click",function(){ acceptIncoming("replace"); });
+  $("incomingCancelBtn").addEventListener("click",function(){
+    dismissIncoming();
+    toast("הרשימה שהתקבלה לא נטענה");
+  });
+  function checkIncomingShare(){
+    var hash=location.hash||"";
+    if(hash.indexOf("#list=")!==0) return;
+    var code;
+    try{ code=decodeURIComponent(hash.slice(6)); }catch(e){ code=hash.slice(6); }
+    if(!code || code===incomingHandledCode) return;
+    incomingHandledCode=code;
+    var data=decodeShareCode(code);
+    if(!data){
+      toast("הקישור לא תקין — בקשו שישלחו שוב את הרשימה");
+      clearShareHash();
+      return;
+    }
+    showIncoming(data);
+  }
+  window.addEventListener("hashchange",checkIncomingShare);
 
   /* ---------- history + receipts ---------- */
   function renderHistory(){
@@ -3428,7 +3755,9 @@
   updateSaveNote();
   renderPresets();
   render();
-  if(hadSaved && items.length) toast("הרשימה השמורה נטענה — "+items.length+" מוצרים");
+  if(hadSaved && items.length && (location.hash||"").indexOf("#list=")!==0)
+    toast("הרשימה השמורה נטענה — "+items.length+" מוצרים");
+  checkIncomingShare();
 })();
 </script>
 </body>
