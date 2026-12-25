@@ -8,7 +8,7 @@
 <title>אולפן חדשות Celebsline</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Oswald:wght@500;600;700&family=Rubik:wght@500;700;900&family=Assistant:wght@600;700;800&family=Secular+One&family=Suez+One&family=Frank+Ruhl+Libre:wght@700;900&family=Miriam+Libre:wght@700&family=Varela+Round&family=Alef:wght@700&family=IBM+Plex+Sans+Hebrew:wght@600;700&family=Karantina:wght@400;700&family=Playpen+Sans+Hebrew:wght@600;800&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
@@ -2864,6 +2864,260 @@
     .backdrop[data-pattern="bubbles"]::before, .stage.speaker-frame .pane.speaking,
     .lower-third.breaking-blink, .search-hit { animation: none !important; }
   }
+  /* ================================================================
+     DESIGN ENGINE ∞ — parametric styles, libraries, slides, fx
+     ================================================================ */
+  .stage.design-on {
+    --d-c1: #e10600; --d-c2: #ffd23e; --d-c3: #ff2e88;
+    --d-bar: linear-gradient(90deg, rgba(10,10,12,.95), rgba(60,4,4,.93));
+    --d-tag: linear-gradient(90deg, #b00500, #e10600);
+    --d-tag-fg: #fff; --d-bar-fg: #fff; --d-sub-fg: #ffd9d6;
+    --d-ticker: #0c0c0f; --d-stagebg: radial-gradient(120% 140% at 80% 0%, #3d0505, #050506 75%);
+    --d-font: "Heebo", system-ui, sans-serif;
+    --d-radius: 1cqw; --d-glow: 1.6cqw; --d-skew: 0deg; --d-ls: 0em;
+    background: var(--d-stagebg);
+  }
+  .stage.design-on .lower-third {
+    background: var(--d-bar); color: var(--d-bar-fg);
+    font-family: var(--d-font);
+    border-top: .38cqw solid var(--d-c2);
+    border-radius: var(--d-radius);
+    letter-spacing: var(--d-ls);
+    box-shadow: 0 1.2cqw 3.5cqw rgba(0,0,0,.55), 0 0 var(--d-glow) var(--glow);
+  }
+  .stage.design-on .lt-kicker { color: var(--d-c2); font-family: var(--d-font); }
+  .stage.design-on .lt-sub { color: var(--d-sub-fg); }
+  .stage.design-on .banner-tag {
+    background: var(--d-tag); color: var(--d-tag-fg);
+    font-family: var(--d-font); letter-spacing: var(--d-ls);
+    border-radius: calc(var(--d-radius) * .7);
+    transform: skewX(var(--d-skew));
+    box-shadow: 0 .8cqw 2.4cqw rgba(0,0,0,.5), 0 0 var(--d-glow) var(--glow);
+  }
+  .stage.design-on .banner-tag > span { transform: none; }
+  .stage.design-on .banner-tag.pulse { animation: dTagPulse 1.6s ease-in-out infinite; }
+  @keyframes dTagPulse {
+    0%,100% { transform: skewX(var(--d-skew)) scale(1); }
+    50% { transform: skewX(var(--d-skew)) scale(1.06); } }
+  .stage.design-on .bug-program {
+    background: var(--d-tag); color: var(--d-tag-fg);
+    font-family: var(--d-font); letter-spacing: var(--d-ls);
+    border-bottom-color: var(--d-c2);
+    border-radius: calc(var(--d-radius) * .6);
+    box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.45), 0 0 var(--d-glow) var(--glow);
+  }
+  .stage.design-on .ticker { background: var(--d-ticker); border-top-color: var(--d-c1); font-family: var(--d-font); }
+  .stage.design-on .ticker-clock { background: var(--d-tag); color: var(--d-tag-fg); }
+  .stage.design-on .name-strap { border-inline-start-color: var(--d-c1); font-family: var(--d-font);
+    border-radius: calc(var(--d-radius) * .5); }
+  .stage.design-on .strip { border-top-color: var(--d-c1); font-family: var(--d-font);
+    border-radius: var(--d-radius); }
+  .stage.design-on .pane { box-shadow: 0 0 0 .18cqw var(--pane-line), 0 1.2cqw 3cqw rgba(0,0,0,.55),
+    0 0 var(--d-glow) var(--glow); border-radius: calc(var(--d-radius) * .8); }
+  .stage.design-on .bug-live { background: var(--d-tag); color: var(--d-tag-fg); font-family: var(--d-font); }
+
+  /* shapes */
+  .stage.design-on[data-dshape="pill"] .lower-third { inset-inline: 2.4cqw; bottom: 4.6cqw;
+    border-radius: 99px; padding-inline: 3.4cqw; }
+  .stage.design-on[data-dshape="pill"] .banner-tag { border-radius: 99px; }
+  .stage.vertical.design-on[data-dshape="pill"] .lower-third { bottom: 10.6cqw; }
+  .stage.design-on[data-dshape="sharp"] .lower-third { border-radius: 0;
+    border-inline-start: 1.1cqw solid var(--d-c1); box-shadow: .8cqw .8cqw 0 rgba(0,0,0,.55); }
+  .stage.design-on[data-dshape="sharp"] .banner-tag { border-radius: 0;
+    box-shadow: .55cqw .55cqw 0 rgba(0,0,0,.55); }
+  .stage.design-on[data-dshape="slant"] .lower-third { transform: skewX(-5deg) scale(1.015);
+    border-radius: .3cqw; }
+  .stage.design-on[data-dshape="slant"] .banner-tag { --d-skew: -10deg; }
+  .stage.design-on[data-dshape="ribbon"] .lower-third { transform: rotate(-1deg) scale(1.02);
+    border-top: .45cqw solid rgba(255,255,255,.85); border-bottom: .45cqw solid rgba(255,255,255,.85); }
+  .stage.design-on[data-dshape="ticket"] .lower-third { inset-inline: 2.2cqw; bottom: 4.8cqw;
+    clip-path: polygon(0 12%, 2.5% 0, 97.5% 0, 100% 12%, 100% 88%, 97.5% 100%, 2.5% 100%, 0 88%); }
+  .stage.design-on[data-dshape="arrow"] .lower-third { inset-inline: 1.6cqw; bottom: 4.8cqw;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 3.2% 100%, 0 50%, 3.2% 0); padding-inline-start: 4.4cqw; }
+  .stage.design-on[data-dshape="arrow"] .banner-tag {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 9% 100%, 0 50%, 9% 0); padding-inline-start: 2.6cqw; }
+  .stage.design-on[data-dshape="wave"] .lower-third { inset-inline: 1.8cqw; bottom: 4.7cqw;
+    border-radius: 3.2cqw 3.2cqw .6cqw .6cqw / 2.2cqw 2.2cqw .6cqw .6cqw; }
+  .stage.design-on[data-dshape="double"] .lower-third { inset-inline: 2cqw; bottom: 4.8cqw;
+    outline: .3cqw solid var(--d-c2); outline-offset: -.85cqw; }
+  .stage.design-on[data-dshape="outline"] .lower-third { inset-inline: 2cqw; bottom: 4.8cqw;
+    background: rgba(5,5,9,.42); border: .32cqw solid var(--d-c2); backdrop-filter: blur(6px);
+    color: #fff; }
+  .stage.design-on[data-dshape="outline"] .banner-tag { background: rgba(5,5,9,.55);
+    border: .32cqw solid var(--d-c2); color: #fff; }
+  .stage.design-on[data-dshape="glass"] .lower-third { inset-inline: 1.8cqw; bottom: 4.7cqw;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.45);
+    backdrop-filter: blur(12px); color: #fff; }
+  .stage.design-on[data-dshape="glass"] .lt-sub { color: #f0f0f6; }
+  .stage.design-on[data-dshape="glass"] .banner-tag { background: rgba(255,255,255,.2);
+    border: 1px solid rgba(255,255,255,.55); backdrop-filter: blur(8px); color: #fff; }
+  .stage.design-on[data-dshape="neon"] .lower-third { inset-inline: 2cqw; bottom: 4.8cqw;
+    background: rgba(4,4,12,.92); border: .32cqw solid var(--d-c2); color: #fff;
+    box-shadow: 0 0 2.6cqw var(--glow), inset 0 0 1.6cqw var(--glow); }
+  .stage.design-on[data-dshape="neon"] .lt-headline { text-shadow: 0 0 1.6cqw var(--d-c2); }
+  .stage.design-on[data-dshape="neon"] .banner-tag { background: rgba(4,4,12,.92);
+    border: .32cqw solid var(--d-c2); color: #fff; box-shadow: 0 0 2.2cqw var(--glow); }
+  .stage.design-on[data-dshape="card"] .lower-third { inset-inline: 2.2cqw; bottom: 4.9cqw;
+    border-top: 0; border-inline-start: .9cqw solid var(--d-c1); }
+  .stage.design-on[data-dshape="splitbar"] .lower-third { border-top: 0;
+    border-bottom: .5cqw solid var(--d-c2); }
+  .stage.design-on[data-dshape="minimal"] .lower-third { background: transparent; border-top: 0;
+    box-shadow: none; color: #fff;
+    text-shadow: 0 .3cqw 1.6cqw rgba(0,0,0,.9), 0 0 3cqw rgba(0,0,0,.7); }
+  .stage.design-on[data-dshape="minimal"] .lt-sub { color: #fff; }
+  .stage.design-on[data-dshape="bigtype"] .lt-headline { font-size: calc(4.4cqw * var(--lt-scale, 1)); }
+  .stage.vertical.design-on[data-dshape="bigtype"] .lt-headline { font-size: calc(8.8cqw * var(--lt-scale, 1)); }
+  .stage.vertical.design-on[data-dshape="ticket"] .lower-third,
+  .stage.vertical.design-on[data-dshape="arrow"] .lower-third,
+  .stage.vertical.design-on[data-dshape="wave"] .lower-third,
+  .stage.vertical.design-on[data-dshape="double"] .lower-third,
+  .stage.vertical.design-on[data-dshape="outline"] .lower-third,
+  .stage.vertical.design-on[data-dshape="glass"] .lower-third,
+  .stage.vertical.design-on[data-dshape="neon"] .lower-third,
+  .stage.vertical.design-on[data-dshape="card"] .lower-third { bottom: 11cqw; }
+
+  /* design slide / opener */
+  .d-slide { position: absolute; inset: 0; z-index: 43; display: none; overflow: hidden;
+    align-items: center; justify-content: center; text-align: center;
+    background: var(--d-slidebg, radial-gradient(90% 100% at 50% 40%, #4d0202, #070709 80%));
+    font-family: var(--d-font, "Heebo", sans-serif); cursor: pointer; }
+  .d-slide.on { display: flex; }
+  .d-slide .d-pattern { position: absolute; inset: -25%; pointer-events: none; }
+  .d-slide[data-pattern="rays"] .d-pattern {
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.13) 0 6deg, transparent 6deg 14deg);
+    animation: dSpinSlow 26s linear infinite; }
+  .d-slide[data-pattern="beams"] .d-pattern {
+    background: repeating-linear-gradient(115deg, transparent 0 70px, rgba(255,255,255,.16) 70px 75px, transparent 75px 155px);
+    animation: beams 1.6s linear infinite; }
+  .d-slide[data-pattern="dots"] .d-pattern {
+    background: radial-gradient(circle, rgba(255,255,255,.5) 3px, transparent 4px);
+    background-size: 52px 52px; opacity: .35; animation: dotsMove 8s linear infinite; }
+  .d-slide[data-pattern="grid"] .d-pattern {
+    background: repeating-linear-gradient(0deg, transparent 0 54px, rgba(255,255,255,.22) 54px 56px),
+      repeating-linear-gradient(90deg, transparent 0 54px, rgba(255,255,255,.22) 54px 56px); }
+  .d-slide[data-pattern="rings"] .d-pattern {
+    background: repeating-radial-gradient(circle at 50% 50%, transparent 0 64px, rgba(255,255,255,.2) 64px 68px, transparent 68px 140px);
+    animation: wavePulse 5s ease-in-out infinite alternate; }
+  .d-slide[data-pattern="waves"] .d-pattern {
+    background: repeating-radial-gradient(circle at 50% 135%, transparent 0 60px, rgba(255,255,255,.22) 60px 64px, transparent 64px 132px);
+    animation: wavePulse 6s ease-in-out infinite alternate; }
+  .d-slide[data-pattern="stars"] .d-pattern {
+    background: radial-gradient(circle, #fff 1.8px, transparent 2.8px),
+      radial-gradient(circle, rgba(255,255,255,.8) 1.3px, transparent 2.3px);
+    background-size: 140px 140px, 95px 95px; background-position: 0 0, 40px 60px;
+    opacity: .7; animation: starDrift 14s linear infinite; }
+  .d-slide[data-pattern="checker"] .d-pattern {
+    background: repeating-conic-gradient(rgba(255,255,255,.1) 0 25%, transparent 0 50%);
+    background-size: 90px 90px; animation: dotsMove 10s linear infinite; }
+  .d-slide[data-pattern="diag"] .d-pattern {
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 26px, transparent 26px 60px);
+    animation: beams 2.2s linear infinite; }
+  .d-slide[data-pattern="halftone"] .d-pattern {
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.55) 4px, transparent 5px);
+    background-size: 34px 34px; opacity: .28; }
+  @keyframes dSpinSlow { to { transform: rotate(360deg); } }
+  .d-slide .d-deco { position: absolute; border-radius: 50%; pointer-events: none;
+    background: rgba(255,255,255,.14); }
+  .d-slide-inner { position: relative; z-index: 2; display: flex; flex-direction: column;
+    align-items: center; gap: 1.7cqw; padding: 4cqw 6cqw; max-width: 96%; }
+  .d-slide-kicker { font-size: 2.6cqw; font-weight: 800; color: var(--d-c2, #ffd23e);
+    letter-spacing: .06em; }
+  .stage.vertical .d-slide-kicker { font-size: 5cqw; }
+  .d-slide-title { font-size: 8.4cqw; font-weight: 900; color: #fff; line-height: 1.06;
+    text-shadow: 0 .6cqw 3cqw rgba(0,0,0,.6), 0 0 3.5cqw var(--glow, rgba(225,6,0,.5));
+    text-wrap: balance; }
+  .stage.vertical .d-slide-title { font-size: 13.5cqw; }
+  .d-slide-tag { font-size: 2.9cqw; font-weight: 700; color: rgba(255,255,255,.94); text-wrap: balance; }
+  .stage.vertical .d-slide-tag { font-size: 5.4cqw; }
+  .d-slide-word { background: var(--d-tag, #e10600); color: var(--d-tag-fg, #fff);
+    font-weight: 900; font-size: 3.1cqw; padding: .7cqw 3.2cqw;
+    border-radius: calc(var(--d-radius, 1cqw) * .7);
+    box-shadow: 0 0 3.5cqw var(--glow, rgba(225,6,0,.5)); }
+  .stage.vertical .d-slide-word { font-size: 5.8cqw; }
+  .d-slide-bar { position: absolute; inset-inline: 0; height: 6.5%; z-index: 1;
+    background: var(--d-tag, #e10600); }
+  .d-slide-bar.top { top: 0; } .d-slide-bar.bottom { bottom: 0; }
+
+  /* design transition + fx layers */
+  .d-tr { position: absolute; inset: 0; z-index: 41; pointer-events: none; display: none; overflow: hidden; }
+  .d-tr.on { display: block; }
+  .d-tr-p { position: absolute; background: var(--d-trbg, linear-gradient(115deg, #0a0a0d 30%, var(--accent) 135%)); }
+  .d-tr-logo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: "Oswald", sans-serif; font-weight: 700; font-size: 6.5cqw; color: #fff; direction: ltr;
+    text-shadow: 0 0 2.5cqw var(--glow); opacity: 0; z-index: 2; }
+  .d-fx { position: absolute; inset: 0; z-index: 44; pointer-events: none; overflow: hidden; }
+  .d-p { position: absolute; will-change: transform, opacity; line-height: 1; }
+  .stage.clean .d-slide, .stage.clean .d-tr { display: none !important; }
+
+  /* ===== engine panel UI ===== */
+  .engine-hero { border-radius: 16px; padding: 1rem; margin-bottom: .8rem; color: #fff;
+    background: linear-gradient(120deg, #2b0202, #e10600 55%, #ff2e88 110%);
+    box-shadow: 0 10px 30px rgba(225,6,0,.35); position: relative; overflow: hidden; }
+  .engine-hero::after { content: "∞"; position: absolute; inset-inline-end: .4rem; top: -1.6rem;
+    font-size: 7rem; font-weight: 900; opacity: .18; line-height: 1; }
+  .engine-hero h4 { margin: 0 0 .3rem; font-size: 1.25rem; font-weight: 900; position: relative; z-index: 1; }
+  .engine-hero p { margin: 0 0 .8rem; font-size: .92rem; line-height: 1.55; opacity: .95;
+    position: relative; z-index: 1; }
+  .engine-hero .rowbtns { position: relative; z-index: 1; }
+  .btn.surprise { background: #fff; color: #b00500; border-color: #fff; font-size: 1.05rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .btn.surprise:hover { background: #ffe9e7; }
+  .combo-count { font-weight: 900; font-size: 1.02rem; }
+  .lib-tools { display: flex; flex-direction: column; gap: .55rem; margin-bottom: .7rem; }
+  .lib-tools input[type="search"] { width: 100%; min-height: 48px; padding: .6rem .85rem;
+    background: #17171e; border: 1px solid #2e2e38; border-radius: 12px; color: #fff;
+    font: inherit; font-size: 1rem; }
+  .lib-tools input[type="search"]:focus { outline: 2px solid #e10600; border-color: transparent; }
+  .lib-counts { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .lib-counts .cnt { background: #1b1b22; border: 1px solid #33333f; border-radius: 99px;
+    padding: .28rem .7rem; font-size: .82rem; font-weight: 800; color: #d8d8e0; }
+  .lib-counts .cnt b { color: #ffd23e; }
+  .lib-section { margin-bottom: 1rem; }
+  .lib-section[hidden] { display: none; }
+  .lib-section > h4 { margin: .9rem 0 .5rem; font-size: .98rem; font-weight: 900; color: #fff;
+    display: flex; align-items: center; gap: .5rem; }
+  .lib-section > h4 .n { background: #e10600; color: #fff; border-radius: 99px;
+    padding: .05rem .55rem; font-size: .8rem; }
+  .lib-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+  @media (max-width: 420px) { .lib-grid { grid-template-columns: 1fr 1fr; } }
+  .lib-card { text-align: start; border-radius: 12px; padding: 0; overflow: hidden;
+    border: 1.5px solid #33333f; background: #17171e; color: #fff; cursor: pointer;
+    display: flex; flex-direction: column; min-height: 86px; font: inherit; }
+  .lib-card:hover { border-color: #5a5a6a; }
+  .lib-card:active { transform: scale(.98); }
+  .lib-card[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px #e10600; }
+  .lib-card[hidden] { display: none; }
+  .lib-prev { height: 44px; position: relative; overflow: hidden; flex: none; }
+  .lib-prev .mini-bar { position: absolute; inset-inline: 8%; bottom: 18%; height: 34%;
+    border-radius: 4px; background: rgba(0,0,0,.72); border-top: 3px solid #fff; }
+  .lib-prev .mini-tag { position: absolute; inset-inline-start: 8%; bottom: 58%;
+    padding: .05rem .45rem; border-radius: 4px; font-size: .68rem; font-weight: 900; color: #fff; }
+  .lib-prev .mini-glyph { position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 1.5rem; font-weight: 900; color: rgba(255,255,255,.92);
+    text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  .lib-meta { padding: .45rem .6rem .55rem; display: flex; flex-direction: column; gap: 1px; }
+  .lib-meta b { font-size: .9rem; font-weight: 900; line-height: 1.25; }
+  .lib-meta small { font-size: .76rem; color: #9a9aa6; line-height: 1.3; }
+  .genre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .genre-card { min-height: 104px; }
+  .genre-card .lib-prev { height: 58px; }
+  .gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem .9rem; }
+  .color-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .color-field { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem;
+    font-weight: 800; color: #c9c9d4; }
+  .color-field input[type="color"] { width: 64px; height: 46px; border: 1.5px solid #33333f;
+    border-radius: 10px; background: #17171e; padding: 3px; cursor: pointer; }
+  .saved-designs { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .saved-designs .chip .del { margin-inline-start: .2rem; opacity: .75; font-weight: 900; }
+  body.light .lib-card { background: #fff; border-color: #d5d9e4; color: #14141a; }
+  body.light .lib-meta small { color: #55596a; }
+  body.light .lib-section > h4 { color: #14141a; }
+  body.light .lib-tools input[type="search"] { background: #fff; border-color: #c6cad6; color: #14141a; }
+  body.light .lib-counts .cnt { background: #fff; border-color: #d5d9e4; color: #33364a; }
+  @media (prefers-reduced-motion: reduce) {
+    .d-slide .d-pattern { animation: none !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -3091,6 +3345,19 @@
           </div>
         </div>
         <div class="countdown" id="countdown"><span id="countdown-num">3</span></div>
+        <div class="d-tr" id="d-tr" aria-hidden="true"></div>
+        <div class="d-slide" id="d-slide" data-pattern="rays" aria-hidden="true">
+          <div class="d-pattern" aria-hidden="true"></div>
+          <div class="d-slide-bar top" aria-hidden="true"></div>
+          <div class="d-slide-bar bottom" aria-hidden="true"></div>
+          <div class="d-slide-inner" id="d-slide-inner">
+            <div class="d-slide-kicker" id="d-slide-kicker"></div>
+            <div class="d-slide-title" id="d-slide-title"></div>
+            <div class="d-slide-tag" id="d-slide-tag"></div>
+            <div class="d-slide-word" id="d-slide-word"></div>
+          </div>
+        </div>
+        <div class="d-fx" id="d-fx" aria-hidden="true"></div>
 
         <!-- ===== v5: Big Brother ===== -->
         <div class="bb-room-frame" id="bb-room-frame" aria-hidden="true">
@@ -3422,6 +3689,10 @@
       <button type="button" role="tab" data-tab="design" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg>
         עיצוב
+      </button>
+      <button type="button" role="tab" data-tab="studiofx" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        מנוע ∞
       </button>
       <button type="button" role="tab" data-tab="effects" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
@@ -3790,6 +4061,11 @@
 
     <!-- DESIGN -->
     <div class="tabpane" id="tab-design">
+      <div class="engine-hero">
+        <h4>מנוע העיצובים ∞</h4>
+        <p>אלפי שילובי צבעים, צורות וגופנים, וספריות ענק: באנרים, כניסות, יציאות, מעברים, שקופיות ואפקטים — עם ״הפתע אותי״ לעיצוב אקראי.</p>
+        <div class="rowbtns"><button class="btn surprise" id="btn-open-engine" type="button">פתח את מנוע העיצובים ∞</button></div>
+      </div>
       <h3>ערכת צבעים</h3>
       <div class="chips" id="theme-chips"></div>
 
@@ -3840,6 +4116,76 @@
         <span class="lbl">השהה את המבזקים הרצים</span>
         <label class="switch"><input type="checkbox" id="sw-ticker-pause" /><span class="track"></span></label>
       </div>
+    </div>
+
+    <!-- DESIGN ENGINE ∞ -->
+    <div class="tabpane" id="tab-studiofx">
+      <div class="engine-hero">
+        <h4>מנוע העיצובים ∞</h4>
+        <p>מחולל סגנונות פרמטרי: צבעים, גרדיאנטים, צורות וגופנים שמתחברים לאלפי שילובים — ועוד ספריות ענק של באנרים, כניסות, יציאות, מעברים, שקופיות ואפקטים. לחיצה על כל כרטיס מציגה תצוגה מקדימה חיה על המסך.</p>
+        <div class="rowbtns">
+          <button class="btn surprise" id="btn-surprise" type="button">הפתע אותי — עיצוב אקראי</button>
+          <button class="btn" id="btn-engine-off" type="button">כבה מנוע, חזרה לעיצוב התוכנית</button>
+        </div>
+        <p class="combo-count" id="combo-count" style="margin:.7rem 0 0"></p>
+      </div>
+
+      <h3>ערכות עיצוב לפי ז׳אנר</h3>
+      <p class="note">לחיצה אחת טוענת ערכת עיצוב שלמה: צבעים, צורה, גופן, רקע, באנר, כניסת כותרת, מעבר ושקופית פתיח — ומציגה אותם על המסך.</p>
+      <div class="genre-grid" id="genre-grid"></div>
+
+      <h3>מחולל סגנונות — בנה עיצוב משלך</h3>
+      <p class="note">כל בחירה מתעדכנת מיד על המסך. שלב פלטה, גרדיאנט, צורה וגופן, כוונן את המחוונים — וקבל עיצוב שאין לאף אחד.</p>
+      <h4 style="margin:.6rem 0 .45rem;font-size:.95rem;font-weight:900">פלטת צבעים</h4>
+      <div class="chips" id="d-palette-chips"></div>
+      <div class="color-row" style="margin-top:.8rem">
+        <label class="color-field">צבע ראשי<input type="color" id="d-c1" aria-label="צבע ראשי" value="#e10600" /></label>
+        <label class="color-field">צבע משני<input type="color" id="d-c2" aria-label="צבע משני" value="#ffd23e" /></label>
+        <label class="color-field">צבע שלישי<input type="color" id="d-c3" aria-label="צבע שלישי" value="#ff2e88" /></label>
+      </div>
+      <h4 style="margin:.9rem 0 .45rem;font-size:.95rem;font-weight:900">סוג גרדיאנט</h4>
+      <div class="chips" id="d-gradient-chips"></div>
+      <h4 style="margin:.9rem 0 .45rem;font-size:.95rem;font-weight:900">צורת הכותרת והבאנר</h4>
+      <div class="chips" id="d-shape-chips"></div>
+      <h4 style="margin:.9rem 0 .45rem;font-size:.95rem;font-weight:900">גופן</h4>
+      <div class="chips" id="d-font-chips"></div>
+      <h4 style="margin:.9rem 0 .45rem;font-size:.95rem;font-weight:900">רקע אולפן</h4>
+      <div class="chips" id="d-backdrop-chips"></div>
+      <div class="gen-grid" style="margin-top:.9rem">
+        <label class="field"><span>עיגול פינות</span><input type="range" id="d-radius" aria-label="עיגול פינות" min="0" max="30" value="10" /></label>
+        <label class="field"><span>זוהר</span><input type="range" id="d-glow" aria-label="זוהר" min="0" max="40" value="16" /></label>
+        <label class="field"><span>נטיית באנר</span><input type="range" id="d-skew" aria-label="נטיית באנר" min="-16" max="16" value="0" /></label>
+        <label class="field"><span>ריווח אותיות</span><input type="range" id="d-ls" aria-label="ריווח אותיות" min="0" max="12" value="0" /></label>
+        <label class="field"><span>מהירות אנימציות</span><input type="range" id="d-speed" aria-label="מהירות אנימציות" min="40" max="220" value="100" /></label>
+        <label class="field"><span>גודל כותרת</span><input type="range" id="d-ltscale" aria-label="גודל כותרת" min="70" max="150" value="100" /></label>
+      </div>
+      <div class="rowbtns">
+        <button class="btn" id="btn-shuffle-colors" type="button">ערבב צבעים בלבד</button>
+        <button class="btn" id="btn-shuffle-shape" type="button">ערבב צורה וגופן</button>
+        <button class="btn" id="btn-design-replay" type="button">נגן כניסת כותרת</button>
+      </div>
+      <p class="status-line" id="design-status" role="status"></p>
+
+      <h3>ספריות ענק — חיפוש, סינון ותצוגה מקדימה</h3>
+      <div class="lib-tools">
+        <input type="search" id="lib-search" placeholder="חפש בספריות… למשל: מבזק, ניאון, קונפטי, וילון" aria-label="חיפוש בספריות העיצוב" />
+        <div class="chips" id="lib-cat-chips"></div>
+        <div class="chips" id="lib-genre-chips"></div>
+        <div class="lib-counts" id="lib-counts"></div>
+      </div>
+      <div id="lib-sections"></div>
+
+      <h3>צור תוכנית מהעיצוב הנוכחי</h3>
+      <p class="note">העיצוב שעל המסך עכשיו יהפוך לתוכנית משלך ברשימת התוכניות, עם הצבעים, הצורה, הגופן, הכניסה, המעבר והשקופית שלה. אפשר ליצור בלי הגבלה — כל תוכנית נשמרת גם בקובץ ההגדרות ובייצוא התוכניות.</p>
+      <label class="field"><span>שם התוכנית החדשה</span><input type="text" id="d-prog-name" placeholder="למשל: הלילה עם שי-לי" /></label>
+      <label class="field"><span>סלוגן (לא חובה)</span><input type="text" id="d-prog-slogan" placeholder="למשל: כל מה שחם, ראשונים" /></label>
+      <div class="rowbtns">
+        <button class="btn red" id="btn-design-program" type="button">צור תוכנית בעיצוב הזה</button>
+        <button class="btn" id="btn-save-design" type="button">שמור עיצוב לרשימה שלי</button>
+      </div>
+      <h4 style="margin:.9rem 0 .45rem;font-size:.95rem;font-weight:900">העיצובים ששמרתי</h4>
+      <div class="saved-designs" id="saved-designs"></div>
+      <p class="note" id="saved-designs-empty">עדיין לא שמרת עיצובים. בנה אחד במחולל או לחץ ״הפתע אותי״, ואז שמור אותו כאן.</p>
     </div>
 
     <!-- EFFECTS -->
@@ -5657,6 +6003,7 @@
       }
     }
     applyBanner(tpl.banner);
+    if (typeof designApplyProgram === "function") designApplyProgram(tpl.design || null);
     syncTexts();
     buildTicker();
     renderWx();
@@ -9359,6 +9706,7 @@
         (data.slogan ? data.slogan + "\n" : "") +
         "עקבו אחרינו לעדכונים שוטפים כל היום",
       logo: data.logo || null,
+      design: data.design || null,
       c1: data.c1, c2: data.c2,
       styleKey: data.styleKey, slogan: data.slogan || ""
     };
@@ -9403,7 +9751,7 @@
   $("cp-export").addEventListener("click", function () {
     var mine = TEMPLATES.filter(function (t) { return t.custom; }).map(function (t) {
       return { name: t.name, slogan: t.slogan, banner: t.bannerText, logo: t.logo,
-        c1: t.c1, c2: t.c2, styleKey: t.styleKey };
+        c1: t.c1, c2: t.c2, styleKey: t.styleKey, design: t.design || null };
     });
     if (!mine.length) {
       $("cp-status").textContent = "עדיין לא יצרת תוכניות משלך. צור אחת קודם, ואז אפשר להוריד אותה כקובץ.";
@@ -9438,7 +9786,8 @@
             logo: typeof item.logo === "string" && item.logo.indexOf("data:image/") === 0 ? item.logo : null,
             c1: /^#[0-9a-f]{6}$/i.test(item.c1 || "") ? item.c1 : "#e10600",
             c2: /^#[0-9a-f]{6}$/i.test(item.c2 || "") ? item.c2 : "#ffd23e",
-            styleKey: CP_STYLES[item.styleKey] ? item.styleKey : "entertainment"
+            styleKey: CP_STYLES[item.styleKey] ? item.styleKey : "entertainment",
+            design: item.design || null
           }, false);
           added++;
         });
@@ -13023,8 +13372,9 @@
       },
       customPrograms: TEMPLATES.filter(function (t) { return t.custom; }).map(function (t) {
         return { name: t.name, slogan: t.slogan, banner: t.bannerText, logo: t.logo,
-          c1: t.c1, c2: t.c2, styleKey: t.styleKey };
+          c1: t.c1, c2: t.c2, styleKey: t.styleKey, design: t.design || null };
       }),
+      design: (typeof designCollect === "function" ? designCollect() : null),
       switches: switches,
       ltSize: $("in-lt-size").value,
       tickerSpeed: $("in-ticker-speed").value,
@@ -13052,7 +13402,8 @@
         logo: typeof item.logo === "string" && item.logo.indexOf("data:image/") === 0 ? item.logo : null,
         c1: /^#[0-9a-f]{6}$/i.test(item.c1 || "") ? item.c1 : "#e10600",
         c2: /^#[0-9a-f]{6}$/i.test(item.c2 || "") ? item.c2 : "#ffd23e",
-        styleKey: CP_STYLES[item.styleKey] ? item.styleKey : "entertainment"
+        styleKey: CP_STYLES[item.styleKey] ? item.styleKey : "entertainment",
+        design: item.design || null
       }, false);
     });
     if (obj.draft) fillDraft(obj.draft);
@@ -13110,6 +13461,7 @@
     if (obj.tools) toolsApply(obj.tools);
     if (obj.football) footballApply(obj.football);
     commitDraft();
+    if (obj.design && typeof designApplySaved === "function") designApplySaved(obj.design);
     if (st.banner) applyBanner(st.banner);
     var vertical = !!obj.vertical;
     if (stage.classList.contains("vertical") !== vertical) $("btn-orient").click();
@@ -13521,11 +13873,1599 @@
     tone(660, 0.16, "sine", 0.06, 0, 880);
   });
 
+
+  /* ================================================================
+     DESIGN ENGINE ∞ — parametric generator + giant libraries.
+     Additive only: cameras / Jitsi reporter / football / ads / eye
+     code paths are untouched. Headline text still changes only via
+     the existing "עדכן / שדר" draft flow.
+     ================================================================ */
+  var D_GENRES = {
+    news: "אקטואליה", reality: "ריאליטי", ent: "בידור וסלבס", sport: "ספורט",
+    music: "מוזיקה", morning: "בוקר", night: "לילה וטוקשואו", kids: "ילדים",
+    food: "בישול", tech: "טכנולוגיה", money: "כלכלה", cinema: "קולנוע ותרבות",
+    glam: "זוהר", nature: "טבע וטיולים"
+  };
+  /* [id, name, genre, c1, c2, c3] */
+  var D_PALETTES = [
+    ["celebs-red", "סלבסליין אדום־שחור", "ent", "#e10600", "#ffd23e", "#ff2e88"],
+    ["news-blue", "כחול מהדורה", "news", "#0b4fd8", "#5ea0ff", "#d90429"],
+    ["news-steel", "פלדה וקרח", "news", "#155e75", "#67e8f9", "#f59e0b"],
+    ["breaking", "מבזק בוער", "news", "#ff3d00", "#ffd23e", "#111114"],
+    ["reality-eye", "עין טורקיז דרמטית", "reality", "#00a8ad", "#38d6ff", "#7c2ff2"],
+    ["reality-violet", "סגול הדחה", "reality", "#7c2ff2", "#ff2e88", "#38d6ff"],
+    ["reality-lime", "ליים משימות", "reality", "#65a30d", "#bef264", "#f59e0b"],
+    ["ent-pink", "ורוד ביצה", "ent", "#ff2e88", "#ffd23e", "#7c2ff2"],
+    ["ent-candy", "סוכריה מתוקה", "ent", "#ff6b9d", "#a8ecff", "#c9b8ff"],
+    ["glam-gold", "זהב שטיח אדום", "glam", "#c99700", "#ffd23e", "#e10600"],
+    ["glam-pearl", "פנינה ושמפניה", "glam", "#b08968", "#f3e5d8", "#7f5539"],
+    ["sport-green", "ירוק מגרש", "sport", "#0da344", "#3dff7c", "#ffd23e"],
+    ["sport-volt", "וולט לילי", "sport", "#84cc16", "#111114", "#00c2c7"],
+    ["sport-derby", "דרבי אדום־כחול", "sport", "#d90429", "#0b4fd8", "#ffffff"],
+    ["music-neon", "ניאון במה", "music", "#ff00c8", "#00e5ff", "#7c2ff2"],
+    ["music-sunset", "שקיעה אקוסטית", "music", "#ff7a00", "#ffd23e", "#ff2e88"],
+    ["music-vinyl", "ויניל רטרו", "music", "#b45309", "#fde68a", "#065f46"],
+    ["morning-sun", "שמש בוקר", "morning", "#ff7a00", "#ffd23e", "#00a8ad"],
+    ["morning-sky", "שמיים רכים", "morning", "#38bdf8", "#fef08a", "#fb923c"],
+    ["night-indigo", "אינדיגו לילה", "night", "#4f46e5", "#a5b4fc", "#f472b6"],
+    ["night-jazz", "ג׳אז מעושן", "night", "#0f766e", "#fbbf24", "#7c2d12"],
+    ["kids-pop", "פופ צבעוני", "kids", "#f43f5e", "#facc15", "#22c55e"],
+    ["kids-bubble", "בועות סבון", "kids", "#06b6d4", "#f9a8d4", "#a78bfa"],
+    ["food-saffron", "זעפרן ותבלינים", "food", "#d97706", "#fde68a", "#b91c1c"],
+    ["food-herb", "עשבי תיבול", "food", "#15803d", "#facc15", "#ea580c"],
+    ["tech-circuit", "מעגל חשמלי", "tech", "#0891b2", "#22d3ee", "#a3e635"],
+    ["tech-matrix", "מטריקס ירוק", "tech", "#16a34a", "#bbf7d0", "#052e16"],
+    ["money-emerald", "אזמרגד בורסה", "money", "#047857", "#fbbf24", "#0ea5e9"],
+    ["money-navy", "נייבי פיננסי", "money", "#1e3a8a", "#f59e0b", "#e2e8f0"],
+    ["cinema-noir", "נואר קולנועי", "cinema", "#27272a", "#facc15", "#dc2626"],
+    ["cinema-teal", "טיל ואורנג׳", "cinema", "#0f766e", "#fb923c", "#f8fafc"],
+    ["nature-forest", "יער עמוק", "nature", "#166534", "#a3e635", "#fbbf24"],
+    ["nature-ocean", "אוקיינוס", "nature", "#0369a1", "#22d3ee", "#fde68a"]
+  ].map(function (p) { return { id: p[0], name: p[1], genre: p[2], c1: p[3], c2: p[4], c3: p[5] }; });
+
+  var D_GRADIENTS = [
+    { id: "classic", name: "כהה קלאסי" }, { id: "vivid", name: "חי ובועט" },
+    { id: "duotone", name: "דו־גוני" }, { id: "light", name: "בהיר נקי" },
+    { id: "split", name: "בלוק צבע בצד" }, { id: "stripes", name: "פסים אלכסוניים" },
+    { id: "radial", name: "זוהר מרכזי" }, { id: "mesh", name: "ערפל צבעים" },
+    { id: "sunset", name: "שקיעה משולשת" }, { id: "mono", name: "מונוכרום" },
+    { id: "invert", name: "הפוך — משני מוביל" }, { id: "deep", name: "עמוק ודרמטי" }
+  ];
+  var D_SHAPES = [
+    { id: "classic", name: "קלאסי" }, { id: "pill", name: "גלולה עגולה" },
+    { id: "sharp", name: "חד ומודגש" }, { id: "slant", name: "מלוכסן ספורטיבי" },
+    { id: "ribbon", name: "סרט מוטה" }, { id: "ticket", name: "כרטיס כניסה" },
+    { id: "arrow", name: "חץ קדימה" }, { id: "wave", name: "גל רך" },
+    { id: "double", name: "מסגרת כפולה" }, { id: "outline", name: "מסגרת בלבד" },
+    { id: "glass", name: "זכוכית" }, { id: "neon", name: "ניאון" },
+    { id: "card", name: "כרטיס צד" }, { id: "splitbar", name: "פס תחתון" },
+    { id: "minimal", name: "מינימלי" }, { id: "bigtype", name: "טיפוגרפיה ענקית" }
+  ];
+  var D_FONTS = [
+    { id: "heebo", name: "היבו", css: '"Heebo", system-ui, sans-serif' },
+    { id: "rubik", name: "רוביק", css: '"Rubik", "Heebo", sans-serif' },
+    { id: "assistant", name: "אסיסטנט", css: '"Assistant", "Heebo", sans-serif' },
+    { id: "secular", name: "סקולר וואן", css: '"Secular One", "Heebo", sans-serif' },
+    { id: "suez", name: "סואץ וואן", css: '"Suez One", "Heebo", serif' },
+    { id: "frank", name: "פרנק ריהל", css: '"Frank Ruhl Libre", "Heebo", serif' },
+    { id: "miriam", name: "מרים ליברה", css: '"Miriam Libre", "Heebo", sans-serif' },
+    { id: "varela", name: "ורלה ראונד", css: '"Varela Round", "Heebo", sans-serif' },
+    { id: "alef", name: "אלף", css: '"Alef", "Heebo", sans-serif' },
+    { id: "plex", name: "פלקס עברית", css: '"IBM Plex Sans Hebrew", "Heebo", sans-serif' },
+    { id: "karantina", name: "קרנטינה", css: '"Karantina", "Heebo", sans-serif' },
+    { id: "playpen", name: "פלייפן", css: '"Playpen Sans Hebrew", "Heebo", cursive' }
+  ];
+
+  var designState = {
+    on: false, palette: "celebs-red", c1: "#e10600", c2: "#ffd23e", c3: "#ff2e88",
+    gradient: "classic", shape: "classic", font: "heebo", backdrop: "beams",
+    radius: 10, glow: 16, skew: 0, ls: 0, speed: 100, ltScale: 100,
+    entrance: null, exit: null, transition: null, slide: null, slideObj: null,
+    bannerText: null, genre: null
+  };
+  var savedDesigns = [];
+
+  function dPalette(id) {
+    return D_PALETTES.filter(function (p) { return p.id === id; })[0] || D_PALETTES[0];
+  }
+  function dFont(id) {
+    return D_FONTS.filter(function (f) { return f.id === id; })[0] || D_FONTS[0];
+  }
+  function dShapeName(id) {
+    var s = D_SHAPES.filter(function (x) { return x.id === id; })[0];
+    return s ? s.name : id;
+  }
+  function dColors() {
+    var c1 = designState.c1, c2 = designState.c2, c3 = designState.c3;
+    return { c1: c1, c2: c2, c3: c3,
+      dark: mixHex(c1, "#050506", 0.86), dark2: mixHex(c1, "#050506", 0.62),
+      fg1: contrastFg(c1), fg2: contrastFg(c2) };
+  }
+  function dGradientVars(kind, c) {
+    var bar, tag, ticker, stageBg, slide, tr, barFg = "#ffffff", subFg = mixHex(c.c2, "#ffffff", 0.45);
+    switch (kind) {
+      case "vivid":
+        bar = "linear-gradient(90deg," + c.c1 + "," + c.c3 + " 130%)";
+        tag = "linear-gradient(90deg," + c.c3 + "," + c.c1 + ")";
+        ticker = c.dark; break;
+      case "duotone":
+        bar = "linear-gradient(90deg," + mixHex(c.c1, "#050506", 0.35) + "," + mixHex(c.c2, "#050506", 0.45) + ")";
+        tag = "linear-gradient(90deg," + c.c1 + "," + c.c2 + ")"; ticker = c.dark; break;
+      case "light":
+        bar = "linear-gradient(90deg, rgba(255,255,255,.97), " + rgbaOf(mixHex(c.c2, "#ffffff", 0.75), 0.96) + ")";
+        barFg = mixHex(c.c1, "#050506", 0.72); subFg = mixHex(c.c1, "#050506", 0.45);
+        tag = "linear-gradient(90deg," + c.c1 + "," + c.c3 + ")"; ticker = c.c1; break;
+      case "split":
+        bar = "linear-gradient(90deg," + c.c1 + " 0 16%," + rgbaOf(c.dark, 0.95) + " 16% 100%)";
+        tag = c.c1; ticker = c.dark; break;
+      case "stripes":
+        bar = "repeating-linear-gradient(115deg," + rgbaOf(c.dark, 0.96) + " 0 34px," +
+          rgbaOf(mixHex(c.c1, "#050506", 0.55), 0.96) + " 34px 52px)";
+        tag = "repeating-linear-gradient(115deg," + c.c1 + " 0 18px," + c.c3 + " 18px 30px)";
+        ticker = c.dark; break;
+      case "radial":
+        bar = "radial-gradient(120% 220% at 85% 50%," + mixHex(c.c1, "#050506", 0.3) + "," + c.dark + " 72%)";
+        tag = "radial-gradient(120% 200% at 50% 0%," + mixHex(c.c1, "#ffffff", 0.25) + "," + c.c1 + " 75%)";
+        ticker = c.dark; break;
+      case "mesh":
+        bar = "radial-gradient(60% 180% at 88% 20%," + rgbaOf(c.c3, 0.85) + ", transparent 70%)," +
+          "radial-gradient(55% 180% at 8% 90%," + rgbaOf(c.c2, 0.55) + ", transparent 70%)," +
+          "linear-gradient(90deg," + c.dark + "," + c.dark2 + ")";
+        tag = "linear-gradient(120deg," + c.c1 + "," + c.c3 + " 60%," + c.c2 + " 135%)";
+        ticker = c.dark; break;
+      case "sunset":
+        bar = "linear-gradient(90deg," + c.c3 + "," + c.c1 + " 55%," + c.c2 + " 135%)";
+        tag = "linear-gradient(90deg," + c.c2 + "," + c.c1 + ")"; ticker = mixHex(c.c3, "#050506", 0.7); break;
+      case "mono":
+        bar = "linear-gradient(90deg," + mixHex(c.c1, "#050506", 0.78) + "," + mixHex(c.c1, "#050506", 0.42) + ")";
+        tag = "linear-gradient(90deg," + mixHex(c.c1, "#ffffff", 0.18) + "," + c.c1 + ")";
+        ticker = mixHex(c.c1, "#050506", 0.82); break;
+      case "invert":
+        bar = "linear-gradient(90deg," + rgbaOf(mixHex(c.c2, "#050506", 0.8), 0.96) + "," +
+          rgbaOf(mixHex(c.c2, "#050506", 0.55), 0.94) + ")";
+        tag = "linear-gradient(90deg," + c.c2 + "," + mixHex(c.c2, "#ffffff", 0.3) + ")";
+        ticker = mixHex(c.c2, "#050506", 0.82); break;
+      case "deep":
+        bar = "linear-gradient(90deg, rgba(3,3,6,.97)," + rgbaOf(c.dark, 0.95) + ")";
+        tag = c.c1; ticker = "#050506"; break;
+      default:
+        bar = "linear-gradient(90deg," + rgbaOf(c.dark, 0.95) + "," + rgbaOf(c.dark2, 0.93) + ")";
+        tag = "linear-gradient(90deg," + mixHex(c.c1, "#000000", 0.2) + "," + c.c1 + ")";
+        ticker = c.dark;
+    }
+    stageBg = "radial-gradient(120% 140% at 80% 0%," + mixHex(c.c1, "#050506", 0.45) +
+      " 0%," + c.dark + " 52%, #050506 100%)";
+    slide = "radial-gradient(95% 110% at 50% 38%," + mixHex(c.c1, "#050506", 0.32) +
+      " 0%," + mixHex(c.c3, "#050506", 0.72) + " 58%, #060608 100%)";
+    tr = "linear-gradient(115deg,#0a0a0d 28%," + c.c1 + " 125%)";
+    return { bar: bar, tag: tag, ticker: ticker, stageBg: stageBg, slide: slide, tr: tr,
+      barFg: barFg, subFg: subFg };
+  }
+
+  function designStatus(msg) { var el = $("design-status"); if (el) el.textContent = msg || ""; }
+  function dDur(ms) { return Math.max(60, ms * 100 / (designState.speed || 100)); }
+
+  function applyDesign(partial, opts) {
+    opts = opts || {};
+    if (partial) {
+      Object.keys(partial).forEach(function (k) { designState[k] = partial[k]; });
+    }
+    if (partial && partial.palette) {
+      var p = dPalette(partial.palette);
+      designState.c1 = p.c1; designState.c2 = p.c2; designState.c3 = p.c3;
+    }
+    designState.on = true;
+    var c = dColors();
+    var g = dGradientVars(designState.gradient, c);
+    stage.classList.add("design-on");
+    stage.dataset.dshape = designState.shape;
+    var st = stage.style;
+    st.setProperty("--d-c1", c.c1); st.setProperty("--d-c2", c.c2); st.setProperty("--d-c3", c.c3);
+    st.setProperty("--d-bar", g.bar); st.setProperty("--d-tag", g.tag);
+    st.setProperty("--d-tag-fg", designState.gradient === "invert" ? c.fg2 : c.fg1);
+    st.setProperty("--d-bar-fg", g.barFg); st.setProperty("--d-sub-fg", g.subFg);
+    st.setProperty("--d-ticker", g.ticker); st.setProperty("--d-stagebg", g.stageBg);
+    st.setProperty("--d-slidebg", g.slide); st.setProperty("--d-trbg", g.tr);
+    st.setProperty("--d-font", dFont(designState.font).css);
+    st.setProperty("--d-radius", (designState.radius / 10) + "cqw");
+    st.setProperty("--d-glow", (designState.glow / 10) + "cqw");
+    st.setProperty("--d-skew", designState.skew + "deg");
+    st.setProperty("--d-ls", (designState.ls / 100) + "em");
+    st.setProperty("--lt-scale", String(designState.ltScale / 100));
+    st.setProperty("--accent", c.c1); st.setProperty("--accent2", c.c2);
+    st.setProperty("--accent-fg", c.fg1);
+    st.setProperty("--tag-bg", g.tag); st.setProperty("--tag-fg", c.fg1);
+    st.setProperty("--glow", rgbaOf(c.c1, 0.55));
+    st.setProperty("--pane-line", rgbaOf(mixHex(c.c2, "#ffffff", 0.35), 0.9));
+    if (designState.backdrop) {
+      state.backdrop = designState.backdrop;
+      $("backdrop").dataset.pattern = designState.backdrop;
+      refreshChips("backdrop-chips", designState.backdrop);
+      refreshChips("d-backdrop-chips", designState.backdrop);
+    }
+    if (!opts.skipSync) syncDesignControls();
+    if (opts.status) designStatus(opts.status);
+  }
+  function designOff() {
+    designState.on = false;
+    stage.classList.remove("design-on");
+    stage.removeAttribute("data-dshape");
+    applyTheme(state.theme);
+    $("backdrop").dataset.pattern = state.backdrop;
+    var ltSize = $("in-lt-size");
+    if (ltSize) stage.style.setProperty("--lt-scale", String(Number(ltSize.value) / 100));
+    designStatus("המנוע כבוי — המסך חזר לעיצוב התוכנית הרגיל. הבחירות שלך במנוע נשמרו ללחיצה הבאה.");
+  }
+  function syncDesignControls() {
+    refreshChips("d-palette-chips", designState.palette);
+    refreshChips("d-gradient-chips", designState.gradient);
+    refreshChips("d-shape-chips", designState.shape);
+    refreshChips("d-font-chips", designState.font);
+    $("d-c1").value = designState.c1; $("d-c2").value = designState.c2; $("d-c3").value = designState.c3;
+    $("d-radius").value = designState.radius; $("d-glow").value = designState.glow;
+    $("d-skew").value = designState.skew; $("d-ls").value = designState.ls;
+    $("d-speed").value = designState.speed; $("d-ltscale").value = designState.ltScale;
+  }
+  function designSnapshot() {
+    return { palette: designState.palette, c1: designState.c1, c2: designState.c2, c3: designState.c3,
+      gradient: designState.gradient, shape: designState.shape, font: designState.font,
+      backdrop: designState.backdrop, radius: designState.radius, glow: designState.glow,
+      skew: designState.skew, ls: designState.ls, speed: designState.speed,
+      ltScale: designState.ltScale, entrance: designState.entrance, exit: designState.exit,
+      transition: designState.transition, slide: designState.slide,
+      bannerText: designState.bannerText, genre: designState.genre };
+  }
+  function designApplyProgram(d) {
+    if (d) {
+      applyDesign(d, { status: "העיצוב של התוכנית הופעל ממנוע העיצובים ∞." });
+      if (d.slide) designState.slideObj = dSlideById(d.slide);
+      if (d.bannerText) setDesignBanner(d.bannerText, true);
+    } else if (designState.on) {
+      designOff();
+    }
+  }
+  function designCollect() {
+    return { current: designState.on ? designSnapshot() : null, saved: savedDesigns };
+  }
+  function designApplySaved(obj) {
+    if (!obj) return;
+    if (Array.isArray(obj.saved)) { savedDesigns = obj.saved; renderSavedDesigns(); }
+    if (obj.current) designApplyProgram(obj.current);
+  }
+  function setDesignBanner(text, quiet) {
+    designState.bannerText = text;
+    $("in-banner-custom").value = text;
+    var tag = $("banner-tag");
+    $("banner-tag-text").textContent = text;
+    tag.hidden = false;
+    tag.classList.remove("pulse", "tag-in");
+    void tag.offsetWidth;
+    tag.classList.add("tag-in");
+    setTimeout(function () { tag.classList.remove("tag-in"); tag.classList.add("pulse"); }, 600);
+    if (!quiet) updatePendingUI();
+  }
+
+  /* ---------- headline entrances & exits (parametric WAAPI) ---------- */
+  function dFrames(list) { return list; }
+  var D_ENTRANCES = [
+    { id: "slide-r", name: "החלקה מימין", genre: "news", f: function () { return dFrames([
+      { transform: "translateX(105%)", opacity: 0 }, { transform: "none", opacity: 1 }]); } },
+    { id: "slide-l", name: "החלקה משמאל", genre: "news", f: function () { return dFrames([
+      { transform: "translateX(-105%)", opacity: 0 }, { transform: "none", opacity: 1 }]); } },
+    { id: "rise", name: "עלייה מלמטה", genre: "morning", f: function () { return dFrames([
+      { transform: "translateY(135%)", opacity: 0 }, { transform: "none", opacity: 1 }]); } },
+    { id: "drop", name: "נפילה מלמעלה", genre: "kids", f: function () { return dFrames([
+      { transform: "translateY(-260%)", opacity: 0 }, { transform: "translateY(4%)", opacity: 1, offset: .72 },
+      { transform: "translateY(-1.5%)", offset: .88 }, { transform: "none", opacity: 1 }]); } },
+    { id: "pop", name: "קפיצת פופ", genre: "ent", f: function () { return dFrames([
+      { transform: "scale(.35)", opacity: 0 }, { transform: "scale(1.06)", opacity: 1, offset: .7 },
+      { transform: "none", opacity: 1 }]); } },
+    { id: "zoom-in", name: "זום דרמטי מתקרב", genre: "cinema", f: function () { return dFrames([
+      { transform: "scale(1.9)", opacity: 0, filter: "blur(10px)" },
+      { transform: "none", opacity: 1, filter: "blur(0)" }]); } },
+    { id: "zoom-out", name: "זום מתרחב", genre: "sport", f: function () { return dFrames([
+      { transform: "scale(.55)", opacity: 0 }, { transform: "none", opacity: 1 }]); } },
+    { id: "flip-x", name: "סיבוב תלת־ממד אנכי", genre: "tech", f: function () { return dFrames([
+      { transform: "perspective(700px) rotateX(88deg)", opacity: 0 },
+      { transform: "perspective(700px) rotateX(0)", opacity: 1 }]); } },
+    { id: "flip-y", name: "סיבוב תלת־ממד אופקי", genre: "tech", f: function () { return dFrames([
+      { transform: "perspective(900px) rotateY(88deg)", opacity: 0 },
+      { transform: "perspective(900px) rotateY(0)", opacity: 1 }]); } },
+    { id: "swing", name: "נדנוד תלוי", genre: "night", f: function () { return dFrames([
+      { transform: "rotate(7deg)", opacity: 0 }, { transform: "rotate(-4.5deg)", opacity: 1, offset: .35 },
+      { transform: "rotate(2.5deg)", offset: .6 }, { transform: "rotate(-1deg)", offset: .82 },
+      { transform: "none", opacity: 1 }]); } },
+    { id: "bounce", name: "קפיצות גומי", genre: "kids", f: function () { return dFrames([
+      { transform: "translateY(150%)" }, { transform: "translateY(-6%)", offset: .45 },
+      { transform: "translateY(3.5%)", offset: .65 }, { transform: "translateY(-1.5%)", offset: .82 },
+      { transform: "none" }]); } },
+    { id: "elastic", name: "אלסטי נמתח", genre: "ent", f: function () { return dFrames([
+      { transform: "scale(.4,1.6)", opacity: 0 }, { transform: "scale(1.12,.86)", opacity: 1, offset: .55 },
+      { transform: "scale(.96,1.05)", offset: .75 }, { transform: "none", opacity: 1 }]); } },
+    { id: "wipe-r", name: "חשיפה מימין", genre: "news", f: function () { return dFrames([
+      { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0)" }]); } },
+    { id: "wipe-up", name: "חשיפה מלמטה", genre: "money", f: function () { return dFrames([
+      { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0 0 0 0)" }]); } },
+    { id: "blur-in", name: "טשטוש מתחדד", genre: "cinema", f: function () { return dFrames([
+      { filter: "blur(18px)", opacity: 0, transform: "scale(1.07)" },
+      { filter: "blur(0)", opacity: 1, transform: "none" }]); } },
+    { id: "glitch", name: "גליץ׳ דיגיטלי", genre: "tech", f: function () { return dFrames([
+      { transform: "translate(16px,-4px)", opacity: 0 }, { transform: "translate(-12px,3px)", opacity: 1, offset: .18 },
+      { transform: "translate(8px,-2px) skewX(-7deg)", offset: .36 },
+      { transform: "translate(-5px,1px)", offset: .55 }, { transform: "translate(3px,0) skewX(4deg)", offset: .75 },
+      { transform: "none", opacity: 1 }]); } },
+    { id: "neon", name: "ניאון נדלק", genre: "music", f: function () { return dFrames([
+      { opacity: 0 }, { opacity: 1, offset: .14 }, { opacity: .2, offset: .26 },
+      { opacity: 1, offset: .4 }, { opacity: .45, offset: .55 }, { opacity: 1 }]); } },
+    { id: "stretch-x", name: "מתיחה אופקית", genre: "sport", f: function () { return dFrames([
+      { transform: "scaleX(.12)", opacity: 0 }, { transform: "scaleX(1.05)", opacity: 1, offset: .65 },
+      { transform: "none", opacity: 1 }]); } },
+    { id: "stretch-y", name: "מתיחה אנכית", genre: "reality", f: function () { return dFrames([
+      { transform: "scaleY(.1)", opacity: 0 }, { transform: "scaleY(1.08)", opacity: 1, offset: .65 },
+      { transform: "none", opacity: 1 }]); } },
+    { id: "roll", name: "גלגול פנימה", genre: "kids", f: function () { return dFrames([
+      { transform: "translateX(65%) rotate(11deg)", opacity: 0 }, { transform: "none", opacity: 1 }]); } },
+    { id: "spin", name: "סחרור", genre: "ent", f: function () { return dFrames([
+      { transform: "rotate(-10deg) scale(.45)", opacity: 0 }, { transform: "none", opacity: 1 }]); } },
+    { id: "skew-in", name: "נטייה מהירה", genre: "sport", f: function () { return dFrames([
+      { transform: "translateX(60%) skewX(-18deg)", opacity: 0 }, { transform: "none", opacity: 1 }]); } },
+    { id: "fade", name: "דהייה רכה", genre: "glam", f: function () { return dFrames([
+      { opacity: 0 }, { opacity: 1 }]); } },
+    { id: "flash", name: "הבזק מבזק", genre: "news", f: function () { return dFrames([
+      { opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: .08, offset: .36 },
+      { opacity: 1, offset: .54 }, { opacity: .35, offset: .72 }, { opacity: 1 }]); } },
+    { id: "slam", name: "הטחה ענקית", genre: "reality", f: function () { return dFrames([
+      { transform: "scale(2.3)", opacity: 0 }, { transform: "scale(.97)", opacity: 1, offset: .62 },
+      { transform: "scale(1.02)", offset: .8 }, { transform: "none", opacity: 1 }]); } },
+    { id: "wave", name: "גל מתנדנד", genre: "nature", f: function () { return dFrames([
+      { transform: "translateY(40%) rotate(-3deg)", opacity: 0 },
+      { transform: "translateY(-3%) rotate(1.6deg)", opacity: 1, offset: .55 },
+      { transform: "none", opacity: 1 }]); } },
+    { id: "spot", name: "זרקור נפתח", genre: "night", f: function () { return dFrames([
+      { clipPath: "circle(0% at 85% 50%)", opacity: .4 }, { clipPath: "circle(120% at 85% 50%)", opacity: 1 }]); } },
+    { id: "curtain", name: "וילון מהמרכז", genre: "cinema", f: function () { return dFrames([
+      { transform: "scaleX(.04)", opacity: .5 }, { transform: "none", opacity: 1 }]); } },
+    { id: "split-open", name: "נפתח לשניים", genre: "reality", f: function () { return dFrames([
+      { clipPath: "inset(50% 0 50% 0)" }, { clipPath: "inset(0 0 0 0)" }]); } },
+    { id: "spiral", name: "ספירלה", genre: "music", f: function () { return dFrames([
+      { transform: "rotate(-160deg) scale(.3)", opacity: 0 }, { transform: "none", opacity: 1 }]); } },
+    { id: "type", name: "הקלדה חיה", genre: "news", special: "type" },
+    { id: "words", name: "מילה אחרי מילה", genre: "ent", special: "words" },
+    { id: "letters", name: "אות אחרי אות", genre: "glam", special: "letters" }
+  ];
+  var D_EXITS = [
+    ["slide-r-out", "יציאה ימינה", "news"], ["slide-l-out", "יציאה שמאלה", "news"],
+    ["sink", "שקיעה למטה", "morning"], ["fly-up", "מעוף למעלה", "kids"],
+    ["shrink", "התכווצות", "ent"], ["zoom-away", "זום מתרחק", "cinema"],
+    ["zoom-burst", "התפרצות זום", "sport"], ["flip-x-out", "סיבוב החוצה אנכי", "tech"],
+    ["flip-y-out", "סיבוב החוצה אופקי", "tech"], ["swing-out", "נדנוד החוצה", "night"],
+    ["bounce-out", "קפיצה החוצה", "kids"], ["squash-out", "מעיכה", "ent"],
+    ["wipe-l-out", "הסתרה שמאלה", "news"], ["wipe-down-out", "הסתרה למטה", "money"],
+    ["blur-out", "טשטוש נעלם", "cinema"], ["glitch-out", "גליץ׳ מתפרק", "tech"],
+    ["neon-out", "ניאון נכבה", "music"], ["stretch-x-out", "מתיחה ונעלם", "sport"],
+    ["stretch-y-out", "מתיחה אנכית ונעלם", "reality"], ["roll-out", "גלגול החוצה", "kids"],
+    ["spin-out", "סחרור החוצה", "ent"], ["skew-out", "נטייה החוצה", "sport"],
+    ["fade-out", "דהייה החוצה", "glam"], ["flash-out", "הבזק ונעלם", "news"],
+    ["implode", "קריסה פנימה", "reality"], ["wave-out", "גל החוצה", "nature"],
+    ["spot-out", "זרקור נסגר", "night"], ["curtain-out", "וילון נסגר", "cinema"],
+    ["split-close", "נסגר לשניים", "reality"], ["spiral-out", "ספירלה החוצה", "music"]
+  ].map(function (x) { return { id: x[0], name: x[1], genre: x[2] }; });
+
+  function dExitFrames(id) {
+    var map = {
+      "slide-r-out": [{ transform: "none", opacity: 1 }, { transform: "translateX(105%)", opacity: 0 }],
+      "slide-l-out": [{ transform: "none", opacity: 1 }, { transform: "translateX(-105%)", opacity: 0 }],
+      "sink": [{ transform: "none", opacity: 1 }, { transform: "translateY(135%)", opacity: 0 }],
+      "fly-up": [{ transform: "none", opacity: 1 }, { transform: "translateY(-220%)", opacity: 0 }],
+      "shrink": [{ transform: "none", opacity: 1 }, { transform: "scale(.3)", opacity: 0 }],
+      "zoom-away": [{ transform: "none", opacity: 1, filter: "blur(0)" },
+        { transform: "scale(.6)", opacity: 0, filter: "blur(8px)" }],
+      "zoom-burst": [{ transform: "none", opacity: 1 }, { transform: "scale(2.1)", opacity: 0 }],
+      "flip-x-out": [{ transform: "perspective(700px) rotateX(0)", opacity: 1 },
+        { transform: "perspective(700px) rotateX(-88deg)", opacity: 0 }],
+      "flip-y-out": [{ transform: "perspective(900px) rotateY(0)", opacity: 1 },
+        { transform: "perspective(900px) rotateY(-88deg)", opacity: 0 }],
+      "swing-out": [{ transform: "none", opacity: 1 }, { transform: "rotate(-8deg) translateY(30%)", opacity: 0 }],
+      "bounce-out": [{ transform: "none" }, { transform: "translateY(-8%)", offset: .3 },
+        { transform: "translateY(160%)", opacity: 0 }],
+      "squash-out": [{ transform: "none", opacity: 1 }, { transform: "scale(1.25,.25)", opacity: 0 }],
+      "wipe-l-out": [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 100% 0 0)" }],
+      "wipe-down-out": [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 100% 0)" }],
+      "blur-out": [{ filter: "blur(0)", opacity: 1 }, { filter: "blur(18px)", opacity: 0 }],
+      "glitch-out": [{ transform: "none", opacity: 1 }, { transform: "translate(-14px,3px) skewX(8deg)", offset: .3 },
+        { transform: "translate(18px,-4px)", opacity: 0 }],
+      "neon-out": [{ opacity: 1 }, { opacity: .25, offset: .25 }, { opacity: 1, offset: .45 },
+        { opacity: .15, offset: .7 }, { opacity: 0 }],
+      "stretch-x-out": [{ transform: "none", opacity: 1 }, { transform: "scaleX(.08)", opacity: 0 }],
+      "stretch-y-out": [{ transform: "none", opacity: 1 }, { transform: "scaleY(.06)", opacity: 0 }],
+      "roll-out": [{ transform: "none", opacity: 1 }, { transform: "translateX(-65%) rotate(-11deg)", opacity: 0 }],
+      "spin-out": [{ transform: "none", opacity: 1 }, { transform: "rotate(12deg) scale(.4)", opacity: 0 }],
+      "skew-out": [{ transform: "none", opacity: 1 }, { transform: "translateX(-60%) skewX(18deg)", opacity: 0 }],
+      "fade-out": [{ opacity: 1 }, { opacity: 0 }],
+      "flash-out": [{ opacity: 1 }, { opacity: .1, offset: .3 }, { opacity: 1, offset: .55 }, { opacity: 0 }],
+      "implode": [{ transform: "none", opacity: 1 }, { transform: "scale(1.15)", offset: .35 },
+        { transform: "scale(.05)", opacity: 0 }],
+      "wave-out": [{ transform: "none", opacity: 1 }, { transform: "translateY(45%) rotate(3.5deg)", opacity: 0 }],
+      "spot-out": [{ clipPath: "circle(120% at 85% 50%)", opacity: 1 },
+        { clipPath: "circle(0% at 85% 50%)", opacity: .3 }],
+      "curtain-out": [{ transform: "none", opacity: 1 }, { transform: "scaleX(.04)", opacity: .4 }],
+      "split-close": [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(50% 0 50% 0)" }],
+      "spiral-out": [{ transform: "none", opacity: 1 }, { transform: "rotate(170deg) scale(.25)", opacity: 0 }]
+    };
+    return map[id] || map["fade-out"];
+  }
+  function dEntranceById(id) {
+    return D_ENTRANCES.filter(function (x) { return x.id === id; })[0] || null;
+  }
+  var dTypeTimer = null;
+  function dAnimateEl(el, frames, ms, easing) {
+    if (!el || !el.animate) return null;
+    el.getAnimations().forEach(function (a) { a.cancel(); });
+    var anim = el.animate(frames, { duration: dDur(ms || 750),
+      easing: easing || "cubic-bezier(.16,1,.3,1)", fill: "both" });
+    anim.onfinish = function () { anim.cancel(); };
+    return anim;
+  }
+  function playDesignEntrance(id) {
+    var ent = dEntranceById(id || designState.entrance) || D_ENTRANCES[0];
+    var lt = $("lower-third");
+    ANIM_CLASSES.forEach(function (c) { lt.classList.remove(c); });
+    if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+    if (dTypeTimer) { clearInterval(dTypeTimer); dTypeTimer = null; }
+    var hel = $("lt-headline");
+    if (ent.special === "type") {
+      setHeadlinePlain();
+      var full = onAir.headline, i = 0;
+      hel.textContent = "";
+      dAnimateEl(lt, [{ transform: "translateY(60%)", opacity: 0 }, { transform: "none", opacity: 1 }], 450);
+      dTypeTimer = setInterval(function () {
+        i++; hel.textContent = full.slice(0, i);
+        if (i >= full.length) { clearInterval(dTypeTimer); dTypeTimer = null; }
+      }, Math.max(12, 45 * 100 / designState.speed));
+    } else if (ent.special === "words" || ent.special === "letters") {
+      var parts = ent.special === "words"
+        ? onAir.headline.split(/\s+/).filter(Boolean)
+        : onAir.headline.split("");
+      hel.innerHTML = "";
+      parts.forEach(function (part, idx) {
+        var sp = document.createElement("span");
+        sp.style.display = "inline-block";
+        sp.textContent = part === " " ? "\u00a0" : part;
+        hel.appendChild(sp);
+        if (ent.special === "words") hel.appendChild(document.createTextNode(" "));
+        if (sp.animate) {
+          sp.animate([
+            { transform: "translateY(.7em) rotate(5deg) scale(.6)", opacity: 0 },
+            { transform: "none", opacity: 1 }
+          ], { duration: dDur(560), delay: idx * dDur(ent.special === "words" ? 130 : 42),
+            easing: "cubic-bezier(.2,1.5,.3,1)", fill: "both" });
+        }
+      });
+      dAnimateEl(lt, [{ opacity: .35 }, { opacity: 1 }], 400);
+    } else {
+      setHeadlinePlain();
+      var frames = ent.f();
+      var endT = getComputedStyle(lt).transform;
+      if (frames.length && frames[frames.length - 1].transform === "none" && endT && endT !== "none") {
+        frames[frames.length - 1] = Object.assign({}, frames[frames.length - 1], { transform: endT });
+      }
+      lt.style.transformOrigin = ent.id === "swing" ? "50% -40%" :
+        (ent.id === "stretch-x" || ent.id === "curtain") ? "100% 50%" : "50% 100%";
+      dAnimateEl(lt, frames, ent.id === "glitch" || ent.id === "flash" || ent.id === "neon" ? 720 : 800,
+        ent.id === "glitch" || ent.id === "flash" || ent.id === "neon" ? "steps(1)" : undefined);
+    }
+    var tag = $("banner-tag");
+    if (!tag.hidden) {
+      tag.classList.remove("pulse");
+      void tag.offsetWidth;
+      tag.classList.add("pulse");
+    }
+  }
+  function playDesignExit(id, done) {
+    var lt = $("lower-third");
+    var anim = dAnimateEl(lt, dExitFrames(id), 620, "cubic-bezier(.55,0,.85,.4)");
+    var tag = $("banner-tag");
+    if (!tag.hidden) {
+      dAnimateEl(tag, [{ opacity: 1 }, { transform: "translateY(-160%) scale(.7)", opacity: 0 }], 520);
+    }
+    setTimeout(function () { if (done) done(); }, dDur(680));
+    return anim;
+  }
+
+  /* ---------- transitions (32 parametric) ---------- */
+  var D_TRANSITIONS = [
+    ["slide-r", "החלקה מימין עם לוגו", "news", "panel"], ["slide-l", "החלקה משמאל", "news", "panel"],
+    ["slide-up", "החלקה מלמטה", "morning", "panel"], ["slide-down", "החלקה מלמעלה", "night", "panel"],
+    ["diag", "אלכסון מהיר", "sport", "panel"], ["zoom-tr", "זום לתוך המסך", "cinema", "panel"],
+    ["spin-tr", "סיבוב מעבר", "ent", "panel"], ["fade-tr", "דהייה אלגנטית", "glam", "panel"],
+    ["flash-tr", "הבזק לבן", "news", "panel"], ["circle-tr", "עיגול נפתח", "kids", "clip"],
+    ["diamond-tr", "יהלום", "glam", "clip"], ["hex-tr", "משושה", "tech", "clip"],
+    ["star-tr", "כוכב", "music", "clip"], ["triangle-tr", "משולש", "sport", "clip"],
+    ["wipe-angle", "חיתוך זוויתי", "sport", "clip"], ["iris", "צמצם מצלמה", "cinema", "clip"],
+    ["curtain-tr", "וילון במה", "cinema", "pair"], ["doors-tr", "דלתות נפתחות", "reality", "pair"],
+    ["split-x", "פיצול אופקי", "reality", "pair"], ["split-y", "פיצול אנכי", "tech", "pair"],
+    ["blinds-h", "תריס אופקי", "news", "strips"], ["blinds-v", "תריס אנכי", "money", "strips"],
+    ["bars", "פסים יורדים", "music", "strips"], ["rows", "שורות מתחלפות", "tech", "strips"],
+    ["stripes-tr", "פסים אלכסוניים", "sport", "strips"], ["checker", "לוח שחמט", "kids", "grid"],
+    ["mosaic", "פסיפס", "ent", "grid"], ["pixels", "פיקסלים", "tech", "grid"],
+    ["quadrants", "ארבעה רבעים", "reality", "grid"], ["corners", "מהפינות למרכז", "glam", "grid"],
+    ["rings-tr", "טבעות מתרחבות", "nature", "clip"], ["heart-tr", "לב", "ent", "clip"]
+  ].map(function (x) { return { id: x[0], name: x[1], genre: x[2], kind: x[3] }; });
+  function dTransitionById(id) {
+    return D_TRANSITIONS.filter(function (x) { return x.id === id; })[0] || null;
+  }
+  var dTrBusy = false;
+  function playDesignTransition(midCb, doneCb, idOverride) {
+    var tr = dTransitionById(idOverride || designState.transition) || D_TRANSITIONS[0];
+    if (dTrBusy) { if (midCb) midCb(); if (doneCb) doneCb(); return; }
+    dTrBusy = true;
+    var box = $("d-tr");
+    box.innerHTML = "";
+    box.classList.add("on");
+    var c = dColors();
+    var g = dGradientVars(designState.gradient, c);
+    var coverMs = dDur(460), totalMs = dDur(980);
+    var panels = [];
+    function mkPanel(style) {
+      var p = document.createElement("div");
+      p.className = "d-tr-p";
+      p.style.background = g.tr;
+      Object.keys(style || {}).forEach(function (k) { p.style[k] = style[k]; });
+      box.appendChild(p);
+      panels.push(p);
+      return p;
+    }
+    function anim(p, frames, delay) {
+      if (!p.animate) return;
+      p.animate(frames, { duration: totalMs, delay: delay || 0,
+        easing: "cubic-bezier(.75,0,.2,1)", fill: "both" });
+    }
+    var logo = document.createElement("div");
+    logo.className = "d-tr-logo";
+    logo.textContent = "Celebsline";
+    box.appendChild(logo);
+    if (logo.animate) {
+      logo.animate([{ opacity: 0, transform: "scale(.85)" },
+        { opacity: 1, transform: "scale(1)", offset: .48 },
+        { opacity: 1, offset: .62 }, { opacity: 0, transform: "scale(1.06)" }],
+        { duration: totalMs, easing: "ease", fill: "both" });
+    }
+    playWhoosh();
+    var id = tr.id;
+    if (tr.kind === "panel") {
+      var p = mkPanel({ inset: "0" });
+      var frames;
+      if (id === "slide-r") frames = [{ transform: "translateX(105%)" }, { transform: "none", offset: .46 },
+        { transform: "none", offset: .58 }, { transform: "translateX(-105%)" }];
+      else if (id === "slide-l") frames = [{ transform: "translateX(-105%)" }, { transform: "none", offset: .46 },
+        { transform: "none", offset: .58 }, { transform: "translateX(105%)" }];
+      else if (id === "slide-up") frames = [{ transform: "translateY(105%)" }, { transform: "none", offset: .46 },
+        { transform: "none", offset: .58 }, { transform: "translateY(-105%)" }];
+      else if (id === "slide-down") frames = [{ transform: "translateY(-105%)" }, { transform: "none", offset: .46 },
+        { transform: "none", offset: .58 }, { transform: "translateY(105%)" }];
+      else if (id === "diag") frames = [{ transform: "translate(105%,-60%) rotate(-6deg) scale(1.3)" },
+        { transform: "none", offset: .46 }, { transform: "none", offset: .58 },
+        { transform: "translate(-105%,60%) rotate(-6deg) scale(1.3)" }];
+      else if (id === "zoom-tr") frames = [{ transform: "scale(.12) rotate(-7deg)", opacity: 0, borderRadius: "4cqw" },
+        { transform: "scale(1.15)", opacity: 1, offset: .46 }, { transform: "scale(1.15)", opacity: 1, offset: .58 },
+        { transform: "scale(2.3)", opacity: 0 }];
+      else if (id === "spin-tr") frames = [{ transform: "rotate(-15deg) translateY(118%)" },
+        { transform: "none", offset: .46 }, { transform: "none", offset: .58 },
+        { transform: "rotate(11deg) translateY(-118%)" }];
+      else if (id === "flash-tr") { p.style.background = "#ffffff";
+        frames = [{ opacity: 0 }, { opacity: 1, offset: .42 }, { opacity: 1, offset: .55 }, { opacity: 0 }]; }
+      else { p.style.background = "#050506";
+        frames = [{ opacity: 0 }, { opacity: 1, offset: .46 }, { opacity: 1, offset: .58 }, { opacity: 0 }]; }
+      anim(p, frames);
+    } else if (tr.kind === "clip") {
+      var cp = mkPanel({ inset: "0" });
+      var shapes = {
+        "circle-tr": ["circle(0% at 50% 50%)", "circle(82% at 50% 50%)"],
+        "iris": ["circle(82% at 50% 50%)", "circle(0% at 50% 50%)"],
+        "diamond-tr": ["polygon(50% 50%,50% 50%,50% 50%,50% 50%)",
+          "polygon(50% -30%,130% 50%,50% 130%,-30% 50%)"],
+        "hex-tr": ["polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)",
+          "polygon(25% -20%,75% -20%,115% 50%,75% 120%,25% 120%,-15% 50%)"],
+        "triangle-tr": ["polygon(50% 50%,50% 50%,50% 50%)", "polygon(50% -60%,130% 120%,-30% 120%)"],
+        "wipe-angle": ["polygon(115% 0,115% 0,115% 100%,115% 100%)",
+          "polygon(-25% 0,115% 0,115% 100%,-25% 100%)"],
+        "rings-tr": ["circle(0% at 50% 50%)", "circle(82% at 50% 50%)"],
+        "star-tr": ["polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)",
+          "polygon(50% -35%,62% 22%,125% 18%,76% 58%,96% 122%,50% 84%,4% 122%,24% 58%,-25% 18%,38% 22%)"],
+        "heart-tr": ["polygon(50% 55%,50% 55%,50% 55%,50% 55%,50% 55%,50% 55%,50% 55%,50% 55%)",
+          "polygon(50% 125%,-15% 55%,2% 8%,32% -8%,50% 16%,68% -8%,98% 8%,115% 55%)"]
+      };
+      var s = shapes[id] || shapes["circle-tr"];
+      if (id === "iris") {
+        anim(cp, [{ clipPath: s[1] }, { clipPath: s[0], offset: .46 },
+          { clipPath: s[0], offset: .58 }, { clipPath: s[1] }]);
+      } else {
+        anim(cp, [{ clipPath: s[0] }, { clipPath: s[1], offset: .46 },
+          { clipPath: s[1], offset: .58 }, { clipPath: s[0] }]);
+      }
+      if (id === "rings-tr") {
+        for (var r = 0; r < 3; r++) {
+          var ring = mkPanel({ inset: "0", background: "transparent",
+            border: ".8cqw solid " + c.c2, borderRadius: "50%",
+            width: "30cqw", height: "30cqw", margin: "auto" });
+          anim(ring, [{ transform: "scale(.2)", opacity: 1 },
+            { transform: "scale(3.4)", opacity: 0 }], r * dDur(120));
+        }
+      }
+    } else if (tr.kind === "pair") {
+      var a, b;
+      if (id === "curtain-tr" || id === "doors-tr") {
+        a = mkPanel({ top: "0", bottom: "0", insetInlineStart: "0", width: "50.5%" });
+        b = mkPanel({ top: "0", bottom: "0", insetInlineEnd: "0", width: "50.5%" });
+        anim(a, [{ transform: "translateX(105%)" }, { transform: "none", offset: .46 },
+          { transform: "none", offset: .58 }, { transform: "translateX(105%)" }]);
+        anim(b, [{ transform: "translateX(-105%)" }, { transform: "none", offset: .46 },
+          { transform: "none", offset: .58 }, { transform: "translateX(-105%)" }]);
+      } else if (id === "split-x") {
+        a = mkPanel({ top: "0", insetInline: "0", height: "50.5%" });
+        b = mkPanel({ bottom: "0", insetInline: "0", height: "50.5%" });
+        anim(a, [{ transform: "translateY(-105%)" }, { transform: "none", offset: .46 },
+          { transform: "none", offset: .58 }, { transform: "translateY(-105%)" }]);
+        anim(b, [{ transform: "translateY(105%)" }, { transform: "none", offset: .46 },
+          { transform: "none", offset: .58 }, { transform: "translateY(105%)" }]);
+      } else {
+        a = mkPanel({ top: "0", bottom: "0", insetInlineStart: "0", width: "50.5%" });
+        b = mkPanel({ top: "0", bottom: "0", insetInlineEnd: "0", width: "50.5%" });
+        anim(a, [{ transform: "translateY(-105%)" }, { transform: "none", offset: .46 },
+          { transform: "none", offset: .58 }, { transform: "translateY(105%)" }]);
+        anim(b, [{ transform: "translateY(105%)" }, { transform: "none", offset: .46 },
+          { transform: "none", offset: .58 }, { transform: "translateY(-105%)" }]);
+      }
+    } else if (tr.kind === "strips") {
+      var n = id === "stripes-tr" ? 7 : 6, i;
+      for (i = 0; i < n; i++) {
+        var sp;
+        if (id === "blinds-h" || id === "rows") {
+          sp = mkPanel({ insetInline: "0", top: (i * 100 / n) + "%", height: (100 / n + 1) + "%" });
+          anim(sp, [{ transform: "scaleY(0)" }, { transform: "scaleY(1)", offset: .46 },
+            { transform: "scaleY(1)", offset: .58 }, { transform: "scaleY(0)" }], i * dDur(45));
+          sp.style.transformOrigin = i % 2 ? "50% 100%" : "50% 0";
+        } else if (id === "stripes-tr") {
+          sp = mkPanel({ top: "-20%", bottom: "-20%", insetInlineStart: (i * 100 / n - 4) + "%",
+            width: (100 / n + 9) + "%", transform: "skewX(-14deg)" });
+          anim(sp, [{ transform: "skewX(-14deg) translateY(-115%)" },
+            { transform: "skewX(-14deg) translateY(0)", offset: .46 },
+            { transform: "skewX(-14deg) translateY(0)", offset: .58 },
+            { transform: "skewX(-14deg) translateY(115%)" }], i * dDur(40));
+        } else {
+          sp = mkPanel({ top: "0", bottom: "0", insetInlineStart: (i * 100 / n) + "%",
+            width: (100 / n + 1) + "%" });
+          var from = id === "bars" ? "translateY(-105%)" : "scaleX(0)";
+          var to = id === "bars" ? "translateY(105%)" : "scaleX(0)";
+          anim(sp, [{ transform: from }, { transform: "none", offset: .46 },
+            { transform: "none", offset: .58 }, { transform: to }], i * dDur(45));
+        }
+      }
+    } else { /* grid */
+      var cols = id === "pixels" ? 10 : id === "quadrants" || id === "corners" ? 2 : 6;
+      var rowsN = id === "pixels" ? 6 : id === "quadrants" || id === "corners" ? 2 : 4;
+      for (var y = 0; y < rowsN; y++) {
+        for (var x = 0; x < cols; x++) {
+          var cell = mkPanel({ insetInlineStart: (x * 100 / cols) + "%", top: (y * 100 / rowsN) + "%",
+            width: (100 / cols + .6) + "%", height: (100 / rowsN + .6) + "%" });
+          var delay = id === "checker" ? ((x + y) % 2) * dDur(130) + (x + y) * dDur(18)
+            : id === "mosaic" || id === "pixels" ? Math.random() * dDur(260)
+            : id === "corners" ? Math.hypot(x - (cols - 1) / 2, y - (rowsN - 1) / 2) * dDur(160)
+            : (x + y) * dDur(70);
+          var cellFrames = id === "quadrants" || id === "corners"
+            ? [{ transform: "scale(0) rotate(8deg)", opacity: 0 }, { transform: "none", opacity: 1, offset: .46 },
+               { transform: "none", opacity: 1, offset: .58 }, { transform: "scale(0) rotate(-8deg)", opacity: 0 }]
+            : [{ transform: "scale(0)", opacity: 0 }, { transform: "scale(1.02)", opacity: 1, offset: .46 },
+               { transform: "scale(1.02)", opacity: 1, offset: .58 }, { transform: "scale(0)", opacity: 0 }];
+          anim(cell, cellFrames, delay);
+        }
+      }
+    }
+    setTimeout(function () { if (midCb) midCb(); }, coverMs);
+    setTimeout(function () {
+      box.classList.remove("on");
+      box.innerHTML = "";
+      dTrBusy = false;
+      if (doneCb) doneCb();
+    }, totalMs + dDur(320));
+  }
+
+  /* ---------- slides / openers (32) ---------- */
+  var D_SLIDE_PATTERNS = ["rays", "beams", "dots", "grid", "rings", "waves", "stars", "checker", "diag", "halftone"];
+  var D_SLIDE_MOTIONS = ["zoom", "rise", "speed", "pop", "spin", "fade", "doors", "wave", "drop", "blur"];
+  var D_SLIDES = [
+    ["פתיח מהדורה מרכזית", "news", "beams", "zoom", "news-blue"],
+    ["מבזק דרמטי", "news", "diag", "speed", "breaking"],
+    ["חשיפה בלעדית", "ent", "rays", "pop", "celebs-red"],
+    ["שטיח אדום", "glam", "stars", "fade", "glam-gold"],
+    ["ערב הדחה", "reality", "rings", "zoom", "reality-violet"],
+    ["העין פקוחה", "reality", "rings", "blur", "reality-eye"],
+    ["משימת חסינות", "reality", "checker", "speed", "reality-lime"],
+    ["גמר גדול", "reality", "rays", "pop", "glam-gold"],
+    ["הופעה חיה", "music", "beams", "spin", "music-neon"],
+    ["סינגל חדש", "music", "dots", "pop", "music-sunset"],
+    ["ערב אקוסטי", "music", "waves", "fade", "music-vinyl"],
+    ["שריקת פתיחה", "sport", "diag", "speed", "sport-green"],
+    ["דרבי לוהט", "sport", "beams", "slam", "sport-derby"],
+    ["אליפות על הכף", "sport", "rays", "zoom", "sport-volt"],
+    ["בוקר טוב", "morning", "rays", "rise", "morning-sun"],
+    ["קפה ראשון", "morning", "dots", "wave", "morning-sky"],
+    ["לייט נייט", "night", "stars", "fade", "night-indigo"],
+    ["ג׳אז אחרי חצות", "night", "halftone", "blur", "night-jazz"],
+    ["מסיבת ילדים", "kids", "checker", "pop", "kids-pop"],
+    ["בועות וצבעים", "kids", "dots", "wave", "kids-bubble"],
+    ["המטבח המנצח", "food", "halftone", "rise", "food-saffron"],
+    ["טעם של בית", "food", "waves", "fade", "food-herb"],
+    ["עולם המחר", "tech", "grid", "zoom", "tech-circuit"],
+    ["קוד ירוק", "tech", "grid", "speed", "tech-matrix"],
+    ["פתיחת המסחר", "money", "grid", "rise", "money-emerald"],
+    ["כסף גדול", "money", "diag", "zoom", "money-navy"],
+    ["פרמיירה", "cinema", "beams", "doors", "cinema-noir"],
+    ["סרט חדש", "cinema", "halftone", "fade", "cinema-teal"],
+    ["מסע בטבע", "nature", "waves", "rise", "nature-forest"],
+    ["צלילה עמוקה", "nature", "rings", "blur", "nature-ocean"],
+    ["רגע האמת", "reality", "diag", "drop", "breaking"],
+    ["חגיגה גדולה", "ent", "checker", "spin", "ent-candy"]
+  ].map(function (s, i) {
+    return { id: "slide-" + i, name: s[0], genre: s[1], pattern: s[2], motion: s[3], palette: s[4] };
+  });
+  function dSlideById(id) {
+    return D_SLIDES.filter(function (s) { return s.id === id; })[0] || null;
+  }
+  var dSlideTimer = null;
+  function dSlideFrames(motion) {
+    var map = {
+      zoom: [{ transform: "scale(2.2)", opacity: 0, filter: "blur(12px)" },
+        { transform: "scale(1)", opacity: 1, filter: "blur(0)", offset: .22 },
+        { transform: "scale(1.04)", opacity: 1, offset: .84 }, { transform: "scale(1.16)", opacity: 0 }],
+      rise: [{ transform: "translateY(55%)", opacity: 0 }, { transform: "none", opacity: 1, offset: .26 },
+        { transform: "none", opacity: 1, offset: .84 }, { transform: "translateY(-14%)", opacity: 0 }],
+      speed: [{ transform: "translateX(72%) skewX(-10deg)", opacity: 0 },
+        { transform: "none", opacity: 1, offset: .24 }, { transform: "none", opacity: 1, offset: .84 },
+        { transform: "translateX(-72%) skewX(8deg)", opacity: 0 }],
+      pop: [{ transform: "scale(.3) rotate(-7deg)", opacity: 0 },
+        { transform: "scale(1.06) rotate(2deg)", opacity: 1, offset: .24 },
+        { transform: "scale(1)", opacity: 1, offset: .36 }, { transform: "scale(1)", opacity: 1, offset: .84 },
+        { transform: "scale(1.25) rotate(4deg)", opacity: 0 }],
+      spin: [{ transform: "rotate(-14deg) scale(.5)", opacity: 0 },
+        { transform: "none", opacity: 1, offset: .28 }, { transform: "none", opacity: 1, offset: .84 },
+        { transform: "rotate(8deg) scale(1.2)", opacity: 0 }],
+      fade: [{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .84 }, { opacity: 0 }],
+      doors: [{ transform: "scaleX(.15)", opacity: 0 }, { transform: "scaleX(1)", opacity: 1, offset: .28 },
+        { transform: "scaleX(1)", opacity: 1, offset: .84 }, { transform: "scaleX(1.3)", opacity: 0 }],
+      wave: [{ transform: "translateY(32%) rotate(-3deg)", opacity: 0 },
+        { transform: "translateY(-2%) rotate(1.5deg)", opacity: 1, offset: .3 },
+        { transform: "none", opacity: 1, offset: .48 }, { transform: "none", opacity: 1, offset: .84 },
+        { transform: "translateY(-16%)", opacity: 0 }],
+      drop: [{ transform: "translateY(-70%)", opacity: 0 },
+        { transform: "translateY(3%)", opacity: 1, offset: .3 },
+        { transform: "none", opacity: 1, offset: .45 }, { transform: "none", opacity: 1, offset: .84 },
+        { transform: "translateY(18%)", opacity: 0 }],
+      blur: [{ filter: "blur(20px)", opacity: 0, transform: "scale(1.1)" },
+        { filter: "blur(0)", opacity: 1, transform: "none", offset: .3 },
+        { filter: "blur(0)", opacity: 1, offset: .84 }, { filter: "blur(14px)", opacity: 0 }],
+      slam: [{ transform: "scale(2.6)", opacity: 0 }, { transform: "scale(.96)", opacity: 1, offset: .24 },
+        { transform: "scale(1)", opacity: 1, offset: .36 }, { transform: "scale(1.03)", opacity: 1, offset: .84 },
+        { transform: "scale(1.2)", opacity: 0 }]
+    };
+    return map[motion] || map.zoom;
+  }
+  function playDesignSlide(slide, doneCb) {
+    var s = slide || designState.slideObj || D_SLIDES[0];
+    var box = $("d-slide");
+    box.dataset.pattern = s.pattern;
+    var p = dPalette(s.palette || designState.palette);
+    var c = { c1: p.c1, c2: p.c2, c3: p.c3 };
+    box.style.background = "radial-gradient(95% 110% at 50% 38%," +
+      mixHex(c.c1, "#050506", 0.32) + " 0%," + mixHex(c.c3, "#050506", 0.72) + " 58%, #060608 100%)";
+    box.style.setProperty("--d-c2", c.c2);
+    $("d-slide-kicker").textContent = (onAir.kicker || "").trim() || D_GENRES[s.genre] || "";
+    $("d-slide-title").textContent = (onAir.program || "").trim() || s.name;
+    $("d-slide-tag").textContent = (onAir.headline || "").trim();
+    $("d-slide-word").textContent = designState.bannerText || (onAir.sting || "").trim() || "בלעדי";
+    box.classList.remove("on");
+    void box.offsetWidth;
+    box.classList.add("on");
+    var inner = $("d-slide-inner");
+    if (inner.animate) {
+      inner.getAnimations().forEach(function (a) { a.cancel(); });
+      inner.animate(dSlideFrames(s.motion), { duration: dDur(2850),
+        easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
+    }
+    Array.prototype.forEach.call(box.querySelectorAll(".d-slide-bar"), function (bar) {
+      if (!bar.animate) return;
+      var top = bar.classList.contains("top");
+      bar.animate([
+        { transform: top ? "translateY(-110%)" : "translateY(110%)" },
+        { transform: "none", offset: .18 }, { transform: "none", offset: .84 },
+        { transform: top ? "translateY(-110%)" : "translateY(110%)" }
+      ], { duration: dDur(2850), easing: "cubic-bezier(.7,0,.2,1)", fill: "both" });
+    });
+    playIntroSound();
+    if (dSlideTimer) clearTimeout(dSlideTimer);
+    dSlideTimer = setTimeout(function () {
+      box.classList.remove("on");
+      if (doneCb) doneCb();
+    }, dDur(2880));
+  }
+
+  /* ---------- effects (44) ---------- */
+  var D_EFFECTS = [
+    ["confetti", "קונפטי צבעוני", "ent", "✦"], ["confetti-gold", "קונפטי זהב", "glam", "✦"],
+    ["confetti-round", "עיגולי חגיגה", "kids", "●"], ["streamers", "סרטי נייר", "ent", "≋"],
+    ["hearts", "לבבות עפים", "ent", "♥"], ["stars-fall", "גשם כוכבים", "night", "★"],
+    ["notes", "תווים מוזיקליים", "music", "♪"], ["notes2", "תווים כפולים", "music", "♫"],
+    ["sparkles", "נצנוצים", "glam", "✧"], ["snow-fx", "שלג", "nature", "❄"],
+    ["rain-fx", "גשם", "nature", "☂"], ["bubbles", "בועות עולות", "kids", "○"],
+    ["embers", "גיצי אש", "reality", "✺"], ["petals", "עלי כותרת", "glam", "❀"],
+    ["coins", "מטבעות זהב", "money", "₪"], ["diamonds", "יהלומים", "glam", "◆"],
+    ["bolts", "ברקים", "sport", "↯"], ["crowns", "כתרים", "reality", "♛"],
+    ["flags", "דגלוני ניצחון", "sport", "▲"], ["crosses", "פלוסים טכנולוגיים", "tech", "✚"],
+    ["fireworks", "זיקוקים", "ent", "✹"], ["cannon", "תותח קונפטי", "kids", "✸"],
+    ["fountain", "מזרקת כוכבים", "night", "✵"], ["spiral-stars", "ספירלת כוכבים", "music", "✶"],
+    ["rings-fx", "טבעות מתרחבות", "tech", "◎"], ["shockwave", "גל הדף", "reality", "◉"],
+    ["rays-burst", "פרץ קרניים", "morning", "☀"], ["flash-white", "הבזק לבן", "news", "▢"],
+    ["flash-color", "הבזק צבעוני", "ent", "▣"], ["shake-fx", "רעידת מסך", "reality", "≋"],
+    ["shake-hard", "רעידת אדמה", "news", "≣"], ["tilt", "הטיית מצלמה", "cinema", "◪"],
+    ["punch-fx", "זום פתאומי", "sport", "⊙"], ["slow-zoom", "זום איטי דרמטי", "cinema", "⊚"],
+    ["blur-pulse", "פעימת טשטוש", "night", "◐"], ["rgb-split", "פיצול צבעים", "tech", "◑"],
+    ["glitch-fx", "גליץ׳ מסך", "tech", "▤"], ["vignette-fx", "וינייטה פועמת", "cinema", "◍"],
+    ["spotlight-fx", "זרקורים", "night", "✦"], ["siren-fx", "אורות אזהרה", "news", "◉"],
+    ["static-fx", "רעש טלוויזיה", "tech", "▦"], ["sweep-fx", "פס אור חוצה", "glam", "╱"],
+    ["logo-spin-fx", "סיבוב לוגו", "ent", "↻"], ["mirror", "מראה רגעית", "reality", "◫"]
+  ].map(function (x) { return { id: x[0], name: x[1], genre: x[2], glyph: x[3] }; });
+
+  function dSpawnParticles(spec) {
+    var box = $("d-fx");
+    var c = dColors();
+    var colors = spec.colors || [c.c1, c.c2, c.c3, "#ffffff"];
+    var n = spec.count || 55;
+    for (var i = 0; i < n; i++) {
+      var el = document.createElement("span");
+      el.className = "d-p";
+      var col = colors[i % colors.length];
+      if (spec.shape === "rect") {
+        el.style.width = (0.7 + Math.random() * 0.9) + "cqw";
+        el.style.height = (1.2 + Math.random() * 1.6) + "cqw";
+        el.style.background = col;
+        el.style.borderRadius = ".15cqw";
+      } else if (spec.shape === "round") {
+        var sz = 0.7 + Math.random() * 1.3;
+        el.style.width = el.style.height = sz + "cqw";
+        el.style.background = col;
+        el.style.borderRadius = "50%";
+      } else if (spec.shape === "bubble") {
+        var bs = 1.2 + Math.random() * 2.6;
+        el.style.width = el.style.height = bs + "cqw";
+        el.style.border = ".22cqw solid " + rgbaOf(col === "#ffffff" ? "#a8ecff" : col, 0.8);
+        el.style.borderRadius = "50%";
+        el.style.background = "rgba(255,255,255,.08)";
+      } else if (spec.shape === "coin") {
+        el.textContent = "₪";
+        el.style.width = el.style.height = "2.6cqw";
+        el.style.borderRadius = "50%";
+        el.style.background = "radial-gradient(circle at 35% 30%, #fff3b0, #ffd23e 55%, #c99700)";
+        el.style.color = "#7a5b00";
+        el.style.fontSize = "1.7cqw";
+        el.style.fontWeight = "900";
+        el.style.display = "flex";
+        el.style.alignItems = "center";
+        el.style.justifyContent = "center";
+      } else if (spec.shape === "line") {
+        el.style.width = ".28cqw";
+        el.style.height = (2.4 + Math.random() * 2) + "cqw";
+        el.style.background = col;
+        el.style.borderRadius = "99px";
+        el.style.opacity = ".75";
+      } else if (spec.shape === "petal") {
+        el.style.width = "1.5cqw";
+        el.style.height = "2.3cqw";
+        el.style.background = col;
+        el.style.borderRadius = "80% 0 80% 0";
+      } else {
+        el.textContent = spec.glyph || "★";
+        el.style.color = col;
+        el.style.fontSize = (spec.size || 3) * (0.6 + Math.random() * 0.9) + "cqw";
+        el.style.textShadow = "0 0 1.2cqw " + rgbaOf(col === "#ffffff" ? c.c1 : col, 0.8);
+      }
+      var mode = spec.mode || "fall";
+      var startX, startY, endX, endY, rot = (Math.random() * 720 - 360);
+      if (mode === "fall") {
+        startX = Math.random() * 98; startY = -6;
+        endX = startX + (Math.random() * 14 - 7); endY = 108;
+        el.style.left = startX + "%"; el.style.top = startY + "%";
+      } else if (mode === "rise") {
+        startX = Math.random() * 98; startY = 104;
+        endX = startX + (Math.random() * 12 - 6); endY = -10;
+        el.style.left = startX + "%"; el.style.top = startY + "%";
+      } else if (mode === "burst") {
+        var cx = spec.cx != null ? spec.cx : 50, cy = spec.cy != null ? spec.cy : 42;
+        var ang = Math.random() * Math.PI * 2, dist = 16 + Math.random() * 34;
+        startX = cx; startY = cy;
+        endX = cx + Math.cos(ang) * dist; endY = cy + Math.sin(ang) * dist + 14;
+        el.style.left = startX + "%"; el.style.top = startY + "%";
+      } else if (mode === "cannon") {
+        var left = i % 2 === 0;
+        startX = left ? -2 : 100; startY = 96;
+        endX = left ? 18 + Math.random() * 40 : 42 + Math.random() * 40;
+        endY = 8 + Math.random() * 45;
+        el.style.left = startX + "%"; el.style.top = startY + "%";
+      } else if (mode === "spiral") {
+        var t = i / n, a2 = t * Math.PI * 5, r2 = 4 + t * 38;
+        startX = 50; startY = 48;
+        endX = 50 + Math.cos(a2) * r2; endY = 48 + Math.sin(a2) * r2 * 0.62;
+        el.style.left = startX + "%"; el.style.top = startY + "%";
+      } else { /* rain */
+        startX = Math.random() * 104 - 2; startY = -8;
+        endX = startX - 6; endY = 110;
+        el.style.left = startX + "%"; el.style.top = startY + "%";
+      }
+      box.appendChild(el);
+      if (el.animate) {
+        var dx = (endX - startX), dy = (endY - startY);
+        var midX = dx * 0.55 + (mode === "fall" || mode === "rise" ? Math.sin(i) * 4 : 0);
+        var midY = dy * 0.5 - (mode === "burst" || mode === "cannon" ? 12 : 0);
+        var anim = el.animate([
+          { transform: "translate(0,0) rotate(0deg) scale(1)", opacity: 1 },
+          { transform: "translate(" + midX + "cqw," + (midY * 0.5625) + "cqw) rotate(" + (rot / 2) + "deg) scale(1.05)",
+            opacity: 1, offset: .55 },
+          { transform: "translate(" + dx + "cqw," + (dy * 0.5625) + "cqw) rotate(" + rot + "deg) scale(.85)",
+            opacity: .12 }
+        ], { duration: dDur((spec.dur || 2600) * (0.75 + Math.random() * 0.6)),
+          delay: Math.random() * dDur(spec.spread || 450),
+          easing: mode === "rain" ? "linear" : "cubic-bezier(.2,.7,.4,1)", fill: "both" });
+        (function (node, a) { a.onfinish = function () { node.remove(); }; })(el, anim);
+      } else {
+        setTimeout(function () { el.remove(); }, 3000);
+      }
+    }
+  }
+  function dOverlayFlash(color, ms) {
+    var box = $("d-fx");
+    var el = document.createElement("div");
+    el.style.cssText = "position:absolute;inset:0;background:" + color + ";pointer-events:none";
+    box.appendChild(el);
+    if (el.animate) {
+      var a = el.animate([{ opacity: 0 }, { opacity: .92, offset: .14 }, { opacity: 0 }],
+        { duration: dDur(ms || 520), easing: "ease-out", fill: "both" });
+      a.onfinish = function () { el.remove(); };
+    } else setTimeout(function () { el.remove(); }, 600);
+  }
+  function playDesignEffect(id) {
+    var c = dColors();
+    var panes = stage.querySelector(".panes");
+    switch (id) {
+      case "confetti": dSpawnParticles({ shape: "rect" }); break;
+      case "confetti-gold": dSpawnParticles({ shape: "rect", colors: ["#ffd23e", "#fff3b0", "#c99700", "#ffffff"] }); break;
+      case "confetti-round": dSpawnParticles({ shape: "round" }); break;
+      case "streamers": dSpawnParticles({ shape: "line", count: 42, dur: 3200 }); break;
+      case "hearts": dSpawnParticles({ glyph: "♥", mode: "rise", colors: ["#ff2e63", "#ff6b9d", "#e10600", "#ffb3c8"], size: 3.4 }); break;
+      case "stars-fall": dSpawnParticles({ glyph: "★", colors: ["#ffd23e", "#fff3b0", "#ffffff"], size: 3 }); break;
+      case "notes": dSpawnParticles({ glyph: "♪", mode: "rise", colors: [c.c2, c.c3, "#ffffff"], size: 3.6 }); break;
+      case "notes2": dSpawnParticles({ glyph: "♫", mode: "rise", colors: [c.c1, c.c2, "#ffffff"], size: 3.6 }); break;
+      case "sparkles": dSpawnParticles({ glyph: "✧", mode: "burst", count: 46, dur: 1900, size: 2.8 }); break;
+      case "snow-fx": dSpawnParticles({ glyph: "❄", colors: ["#ffffff", "#dff4ff"], count: 70, dur: 4600, size: 2.4, spread: 1400 }); break;
+      case "rain-fx": dSpawnParticles({ shape: "line", mode: "rain", count: 90, dur: 950, spread: 500,
+        colors: ["#9fd8ff", "#cfeaff", "#ffffff"] }); break;
+      case "bubbles": dSpawnParticles({ shape: "bubble", mode: "rise", count: 34, dur: 4200, spread: 1200 }); break;
+      case "embers": dSpawnParticles({ shape: "round", mode: "rise", count: 60, dur: 3000,
+        colors: ["#ff7a00", "#ffd23e", "#ff3d00"] }); break;
+      case "petals": dSpawnParticles({ shape: "petal", count: 44, dur: 3800,
+        colors: ["#ffb3c8", "#ff8fab", "#ffd6e0", "#ffffff"] }); break;
+      case "coins": dSpawnParticles({ shape: "coin", count: 36, dur: 2800 }); break;
+      case "diamonds": dSpawnParticles({ glyph: "◆", colors: ["#a8ecff", "#ffffff", c.c2], size: 2.6 }); break;
+      case "bolts": dSpawnParticles({ glyph: "↯", colors: ["#ffd23e", "#ffffff"], count: 30, dur: 1700, size: 4 }); break;
+      case "crowns": dSpawnParticles({ glyph: "♛", colors: ["#ffd23e", "#fff3b0"], count: 34, size: 3.6 }); break;
+      case "flags": dSpawnParticles({ glyph: "▲", count: 44, size: 2.8 }); break;
+      case "crosses": dSpawnParticles({ glyph: "✚", mode: "rise", colors: [c.c2, "#ffffff"], count: 40, size: 2.6 }); break;
+      case "fireworks":
+        [22, 50, 78].forEach(function (cx, k) {
+          setTimeout(function () {
+            dSpawnParticles({ glyph: "✦", mode: "burst", cx: cx, cy: 30 + k * 8, count: 42, dur: 1900, spread: 60,
+              colors: [[c.c1, "#ffd23e", "#ffffff"], [c.c3, "#a8ecff", "#ffffff"], [c.c2, "#ff8fab", "#ffffff"]][k] });
+          }, k * dDur(340));
+        });
+        tone(180, 0.5, "triangle", 0.1, 0, 60); break;
+      case "cannon": dSpawnParticles({ shape: "rect", mode: "cannon", count: 80, dur: 2700, spread: 200 }); break;
+      case "fountain": dSpawnParticles({ glyph: "★", mode: "burst", cx: 50, cy: 96, count: 60, dur: 2600,
+        colors: ["#ffd23e", "#ffffff", c.c2] }); break;
+      case "spiral-stars": dSpawnParticles({ glyph: "✶", mode: "spiral", count: 52, dur: 2400, spread: 900,
+        colors: [c.c2, c.c3, "#ffffff"] }); break;
+      case "rings-fx": case "shockwave": {
+        var box = $("d-fx");
+        for (var r = 0; r < (id === "rings-fx" ? 4 : 1); r++) {
+          var ring = document.createElement("div");
+          ring.style.cssText = "position:absolute;left:50%;top:46%;width:16cqw;height:16cqw;" +
+            "margin:-8cqw 0 0 -8cqw;border-radius:50%;border:.55cqw solid " +
+            (r % 2 ? c.c2 : c.c1) + ";pointer-events:none";
+          box.appendChild(ring);
+          if (ring.animate) {
+            var ra = ring.animate([{ transform: "scale(.25)", opacity: 1 },
+              { transform: "scale(" + (id === "rings-fx" ? 4.6 : 6.5) + ")", opacity: 0 }],
+              { duration: dDur(1300), delay: r * dDur(230), easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
+            (function (node, a) { a.onfinish = function () { node.remove(); }; })(ring, ra);
+          }
+        }
+        break;
+      }
+      case "rays-burst": {
+        var rb = document.createElement("div");
+        rb.style.cssText = "position:absolute;inset:-30%;pointer-events:none;mix-blend-mode:screen;" +
+          "background:repeating-conic-gradient(from 0deg at 50% 46%, " + rgbaOf(c.c2, 0.4) +
+          " 0 5deg, transparent 5deg 13deg)";
+        $("d-fx").appendChild(rb);
+        if (rb.animate) {
+          var rba = rb.animate([{ transform: "rotate(0deg) scale(.7)", opacity: 0 },
+            { opacity: 1, offset: .25 }, { transform: "rotate(38deg) scale(1.15)", opacity: 0 }],
+            { duration: dDur(1800), easing: "ease-out", fill: "both" });
+          rba.onfinish = function () { rb.remove(); };
+        }
+        break;
+      }
+      case "flash-white": dOverlayFlash("#ffffff", 520); break;
+      case "flash-color": dOverlayFlash(c.c1, 620); break;
+      case "shake-fx": playShake(); break;
+      case "shake-hard":
+        if (stage.animate) stage.animate([
+          { transform: "translate(0,0)" }, { transform: "translate(-14px,7px) rotate(-.6deg)" },
+          { transform: "translate(12px,-8px) rotate(.6deg)" }, { transform: "translate(-10px,-5px)" },
+          { transform: "translate(8px,6px)" }, { transform: "translate(-5px,2px)" }, { transform: "none" }
+        ], { duration: dDur(700), easing: "ease-in-out" });
+        tone(55, 0.6, "sine", 0.22, 0, 38); break;
+      case "tilt":
+        if (panes && panes.animate) panes.animate([
+          { transform: "rotate(0deg) scale(1)" }, { transform: "rotate(-2.4deg) scale(1.06)", offset: .4 },
+          { transform: "rotate(1.6deg) scale(1.06)", offset: .7 }, { transform: "none" }
+        ], { duration: dDur(1600), easing: "ease-in-out" }); break;
+      case "punch-fx": playPunch(); break;
+      case "slow-zoom":
+        if (panes && panes.animate) panes.animate([
+          { transform: "scale(1)" }, { transform: "scale(1.13)", offset: .72 }, { transform: "scale(1)" }
+        ], { duration: dDur(3400), easing: "ease-in-out" }); break;
+      case "blur-pulse":
+        if (panes && panes.animate) panes.animate([
+          { filter: "blur(0)" }, { filter: "blur(9px)", offset: .45 }, { filter: "blur(0)" }
+        ], { duration: dDur(1400), easing: "ease-in-out" }); break;
+      case "rgb-split":
+        if (panes && panes.animate) panes.animate([
+          { filter: "none", transform: "none" },
+          { filter: "drop-shadow(7px 0 rgba(255,0,76,.75)) drop-shadow(-7px 0 rgba(0,229,255,.75))",
+            transform: "translateX(4px)", offset: .3 },
+          { filter: "drop-shadow(-5px 0 rgba(255,0,76,.6)) drop-shadow(5px 0 rgba(0,229,255,.6))",
+            transform: "translateX(-3px)", offset: .6 },
+          { filter: "none", transform: "none" }
+        ], { duration: dDur(900), easing: "steps(2)" }); break;
+      case "glitch-fx":
+        if (panes && panes.animate) panes.animate([
+          { transform: "none", clipPath: "inset(0 0 0 0)" },
+          { transform: "translateX(16px)", clipPath: "inset(12% 0 55% 0)", offset: .2 },
+          { transform: "translateX(-13px)", clipPath: "inset(58% 0 8% 0)", offset: .42 },
+          { transform: "translateX(8px) skewX(-4deg)", clipPath: "inset(30% 0 38% 0)", offset: .64 },
+          { transform: "none", clipPath: "inset(0 0 0 0)" }
+        ], { duration: dDur(760), easing: "steps(1)" });
+        playOverlay("static-noise", 500); break;
+      case "vignette-fx": {
+        var vg = document.createElement("div");
+        vg.style.cssText = "position:absolute;inset:0;pointer-events:none;" +
+          "background:radial-gradient(72% 72% at 50% 46%, transparent 46%, rgba(0,0,0,.88) 100%)";
+        $("d-fx").appendChild(vg);
+        if (vg.animate) {
+          var vga = vg.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1, offset: .7 }, { opacity: 0 }],
+            { duration: dDur(2400), easing: "ease-in-out", fill: "both" });
+          vga.onfinish = function () { vg.remove(); };
+        }
+        break;
+      }
+      case "spotlight-fx": playOverlay("spotlight", 3600); break;
+      case "siren-fx": playOverlay("siren", 2700); break;
+      case "static-fx": playOverlay("static-noise", 1400); break;
+      case "sweep-fx": playSweep(); break;
+      case "logo-spin-fx": playLogoSpin(); break;
+      case "mirror":
+        if (panes && panes.animate) panes.animate([
+          { transform: "scaleX(1)" }, { transform: "scaleX(-1)", offset: .38 },
+          { transform: "scaleX(-1)", offset: .62 }, { transform: "scaleX(1)" }
+        ], { duration: dDur(1500), easing: "cubic-bezier(.6,0,.3,1)" }); break;
+      default: dSpawnParticles({ shape: "rect" });
+    }
+  }
+
+  /* ---------- banners library (56) ---------- */
+  var D_BANNER_TEXTS = [
+    ["מבזק", "news"], ["בלעדי", "ent"], ["פרסום ראשון", "news"], ["עדכון חם", "news"],
+    ["שידור חי", "news"], ["דחוף", "news"], ["חשיפה", "ent"], ["בלעדי הערב", "ent"],
+    ["רק אצלנו", "ent"], ["לפני כולם", "news"], ["חם מהשטח", "news"], ["דיווח מיוחד", "news"],
+    ["מהדורה מיוחדת", "news"], ["רגע האמת", "reality"], ["ההכרעה", "reality"], ["גמר גדול", "reality"],
+    ["הדחה הערב", "reality"], ["הצבעה פתוחה", "reality"], ["תוצאות חיות", "reality"], ["שערוריה", "ent"],
+    ["סנסציה", "ent"], ["הפתעה", "ent"], ["חזרה בגדול", "music"], ["פרידה", "ent"],
+    ["חתונה", "glam"], ["לידה", "glam"], ["רכש חדש", "sport"], ["ניצחון", "sport"],
+    ["הפסד צורב", "sport"], ["שיא חדש", "sport"], ["מזג האוויר", "morning"], ["בורסה", "money"],
+    ["סקר היום", "news"], ["שאלת היום", "morning"], ["משימה חדשה", "reality"], ["תקציב", "reality"],
+    ["חסינות", "reality"], ["מועמד להדחה", "reality"], ["הישרדות", "reality"], ["אודישנים", "music"],
+    ["הופעה חיה", "music"], ["סינגל חדש", "music"], ["אלבום חדש", "music"], ["סרט חדש", "cinema"],
+    ["פרק חדש", "cinema"], ["עונה חדשה", "reality"], ["מתכון מנצח", "food"], ["טיפ היום", "morning"],
+    ["מבצע", "money"], ["חדש", "tech"], ["בקרוב", "cinema"], ["הערב", "night"],
+    ["מחר", "morning"], ["עכשיו", "news"], ["מייד", "news"], ["חג שמח", "kids"]
+  ];
+  var D_BANNERS_LIB = D_BANNER_TEXTS.map(function (b, i) {
+    var genrePalettes = D_PALETTES.filter(function (p) { return p.genre === b[1]; });
+    var pal = genrePalettes.length ? genrePalettes[i % genrePalettes.length]
+      : D_PALETTES[i % D_PALETTES.length];
+    var shape = D_SHAPES[(i * 5 + 2) % D_SHAPES.length];
+    return { id: "banner-" + i, name: b[0], genre: b[1], text: b[0],
+      palette: pal.id, shape: shape.id };
+  });
+
+  /* ---------- genre kits (12) ---------- */
+  var D_GENRE_KITS = [
+    { id: "kit-news", name: "אקטואליה ומהדורה", genre: "news", palette: "news-blue", gradient: "classic",
+      shape: "sharp", font: "heebo", backdrop: "grid", layout: "split", bannerText: "מבזק",
+      entrance: "slide-r", transition: "slide-r", slide: "slide-0", effect: "flash-white" },
+    { id: "kit-breaking", name: "מבזק בוער", genre: "news", palette: "breaking", gradient: "vivid",
+      shape: "slant", font: "secular", backdrop: "beams", layout: "full-media", bannerText: "דחוף",
+      entrance: "slam", transition: "flash-tr", slide: "slide-1", effect: "shake-fx" },
+    { id: "kit-reality", name: "ריאליטי והדחה", genre: "reality", palette: "reality-violet", gradient: "mesh",
+      shape: "neon", font: "rubik", backdrop: "stars", layout: "split", bannerText: "הדחה הערב",
+      entrance: "zoom-in", transition: "doors-tr", slide: "slide-4", effect: "shockwave" },
+    { id: "kit-eye", name: "בית האח — עין דרמטית", genre: "reality", palette: "reality-eye", gradient: "deep",
+      shape: "double", font: "assistant", backdrop: "stars", layout: "guest-big", bannerText: "הצבעה פתוחה",
+      entrance: "spot", transition: "circle-tr", slide: "slide-5", effect: "vignette-fx" },
+    { id: "kit-ent", name: "בידור וסלבס", genre: "ent", palette: "celebs-red", gradient: "vivid",
+      shape: "classic", font: "heebo", backdrop: "beams", layout: "split", bannerText: "בלעדי",
+      entrance: "pop", transition: "stripes-tr", slide: "slide-2", effect: "confetti" },
+    { id: "kit-glam", name: "שטיח אדום וזוהר", genre: "glam", palette: "glam-gold", gradient: "sunset",
+      shape: "wave", font: "frank", backdrop: "stars", layout: "media-big", bannerText: "שטיח אדום",
+      entrance: "letters", transition: "diamond-tr", slide: "slide-3", effect: "sparkles" },
+    { id: "kit-sport", name: "ספורט ודרבי", genre: "sport", palette: "sport-green", gradient: "split",
+      shape: "slant", font: "secular", backdrop: "beams", layout: "full-media", bannerText: "שידור חי",
+      entrance: "skew-in", transition: "diag", slide: "slide-11", effect: "cannon" },
+    { id: "kit-music", name: "מוזיקה ובמה", genre: "music", palette: "music-neon", gradient: "mesh",
+      shape: "neon", font: "karantina", backdrop: "dots", layout: "split", bannerText: "הופעה חיה",
+      entrance: "neon", transition: "star-tr", slide: "slide-8", effect: "notes" },
+    { id: "kit-morning", name: "בוקר ולייפסטייל", genre: "morning", palette: "morning-sun", gradient: "light",
+      shape: "pill", font: "varela", backdrop: "dots", layout: "split", bannerText: "בוקר טוב",
+      entrance: "rise", transition: "slide-up", slide: "slide-14", effect: "rays-burst" },
+    { id: "kit-night", name: "לייט נייט", genre: "night", palette: "night-indigo", gradient: "deep",
+      shape: "glass", font: "miriam", backdrop: "stars", layout: "guest-big", bannerText: "הערב",
+      entrance: "swing", transition: "fade-tr", slide: "slide-16", effect: "spotlight-fx" },
+    { id: "kit-kids", name: "ילדים ומשפחה", genre: "kids", palette: "kids-pop", gradient: "duotone",
+      shape: "pill", font: "playpen", backdrop: "bubbles", layout: "split", bannerText: "חג שמח",
+      entrance: "bounce", transition: "checker", slide: "slide-18", effect: "bubbles" },
+    { id: "kit-food", name: "בישול ואוכל", genre: "food", palette: "food-saffron", gradient: "radial",
+      shape: "ticket", font: "suez", backdrop: "dots", layout: "media-big", bannerText: "מתכון מנצח",
+      entrance: "wave", transition: "wipe-angle", slide: "slide-20", effect: "petals" },
+    { id: "kit-tech", name: "טכנולוגיה וגיימינג", genre: "tech", palette: "tech-circuit", gradient: "stripes",
+      shape: "sharp", font: "plex", backdrop: "grid", layout: "split", bannerText: "חדש",
+      entrance: "glitch", transition: "pixels", slide: "slide-22", effect: "rgb-split" },
+    { id: "kit-money", name: "כלכלה ובורסה", genre: "money", palette: "money-navy", gradient: "classic",
+      shape: "card", font: "assistant", backdrop: "grid", layout: "split", bannerText: "בורסה",
+      entrance: "wipe-up", transition: "blinds-v", slide: "slide-24", effect: "coins" },
+    { id: "kit-cinema", name: "קולנוע ותרבות", genre: "cinema", palette: "cinema-noir", gradient: "deep",
+      shape: "minimal", font: "frank", backdrop: "none", layout: "full-media", bannerText: "פרמיירה",
+      entrance: "blur-in", transition: "iris", slide: "slide-26", effect: "vignette-fx" }
+  ];
+
+  /* ---------- library UI ---------- */
+  function dCardPreview(item, kind) {
+    var pal = item.palette ? dPalette(item.palette)
+      : (D_PALETTES.filter(function (p) { return p.genre === item.genre; })[0] || dPalette(designState.palette));
+    var prev = document.createElement("span");
+    prev.className = "lib-prev";
+    prev.style.background = "linear-gradient(120deg," + mixHex(pal.c1, "#050506", 0.55) +
+      "," + pal.c1 + " 75%," + pal.c3 + " 135%)";
+    if (kind === "banner" || kind === "genre" || kind === "slide") {
+      var tag = document.createElement("span");
+      tag.className = "mini-tag";
+      tag.style.background = pal.c1;
+      tag.style.color = contrastFg(pal.c1);
+      tag.textContent = kind === "banner" ? item.text : (D_GENRES[item.genre] || "");
+      prev.appendChild(tag);
+      var bar = document.createElement("span");
+      bar.className = "mini-bar";
+      bar.style.borderTopColor = pal.c2;
+      prev.appendChild(bar);
+    } else {
+      var gl = document.createElement("span");
+      gl.className = "mini-glyph";
+      gl.textContent = kind === "entrance" ? "↪" : kind === "exit" ? "↩" :
+        kind === "transition" ? "⇄" : (item.glyph || "✦");
+      prev.appendChild(gl);
+    }
+    return prev;
+  }
+  function dMakeCard(item, kind, meta, onPick) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "lib-card" + (kind === "genre" ? " genre-card" : "");
+    b.dataset.kind = kind;
+    b.dataset.id = item.id;
+    b.dataset.genre = item.genre || "";
+    b.dataset.search = (item.name + " " + meta + " " + (D_GENRES[item.genre] || "")).toLowerCase();
+    b.setAttribute("aria-pressed", "false");
+    b.appendChild(dCardPreview(item, kind));
+    var m = document.createElement("span");
+    m.className = "lib-meta";
+    var t = document.createElement("b"); t.textContent = item.name;
+    var s = document.createElement("small"); s.textContent = meta;
+    m.appendChild(t); m.appendChild(s);
+    b.appendChild(m);
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(
+        document.querySelectorAll('.lib-card[data-kind="' + kind + '"]'),
+        function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      onPick(item);
+    });
+    return b;
+  }
+  function dApplyGenreKit(kit) {
+    applyDesign({ palette: kit.palette, gradient: kit.gradient, shape: kit.shape,
+      font: kit.font, backdrop: kit.backdrop, entrance: kit.entrance, exit: designState.exit,
+      transition: kit.transition, slide: kit.slide, slideObj: dSlideById(kit.slide),
+      genre: kit.genre, bannerText: kit.bannerText },
+      { status: "ערכת ״" + kit.name + "״ הופעלה: צבעים, צורה, גופן, באנר, כניסה, מעבר ושקופית פתיח." });
+    if (kit.layout) applyLayout(kit.layout);
+    setDesignBanner(kit.bannerText);
+    clearTemplateMark();
+    playDesignSlide(dSlideById(kit.slide), function () { playDesignEntrance(kit.entrance); });
+  }
+  function renderGenreKits() {
+    var grid = $("genre-grid");
+    grid.innerHTML = "";
+    D_GENRE_KITS.forEach(function (kit) {
+      grid.appendChild(dMakeCard(kit, "genre",
+        D_GENRES[kit.genre] + " · " + dShapeName(kit.shape) + " · " + dFont(kit.font).name,
+        dApplyGenreKit));
+    });
+  }
+  var D_LIB_SECTIONS = [
+    { cat: "banners", title: "באנרים ותגיות", items: function () { return D_BANNERS_LIB; },
+      kind: "banner", meta: function (it) { return D_GENRES[it.genre] + " · " + dShapeName(it.shape); },
+      pick: function (it) {
+        applyDesign({ palette: it.palette, shape: it.shape, genre: it.genre },
+          { status: "באנר ״" + it.text + "״ על המסך בצורת " + dShapeName(it.shape) +
+            ". הטקסט יישאר גם אחרי ״עדכן / שדר״." });
+        setDesignBanner(it.text);
+        playDesignEntrance();
+      } },
+    { cat: "entrances", title: "כניסות כותרת", items: function () { return D_ENTRANCES; },
+      kind: "entrance", meta: function (it) { return D_GENRES[it.genre] + " · כניסה"; },
+      pick: function (it) {
+        if (!designState.on) applyDesign({});
+        designState.entrance = it.id;
+        designStatus("כניסת ״" + it.name + "״ נבחרה — היא תנגן בכל ״עדכן / שדר״.");
+        playDesignEntrance(it.id);
+      } },
+    { cat: "exits", title: "יציאות כותרת", items: function () { return D_EXITS; },
+      kind: "exit", meta: function (it) { return D_GENRES[it.genre] + " · יציאה ואז כניסה חזרה"; },
+      pick: function (it) {
+        if (!designState.on) applyDesign({});
+        designState.exit = it.id;
+        designStatus("יציאת ״" + it.name + "״ — הכותרת יוצאת וחוזרת בכניסה שבחרת.");
+        playDesignExit(it.id, function () { playDesignEntrance(); });
+      } },
+    { cat: "transitions", title: "מעברים בין אייטמים", items: function () { return D_TRANSITIONS; },
+      kind: "transition", meta: function (it) { return D_GENRES[it.genre] + " · מעבר"; },
+      pick: function (it) {
+        if (!designState.on) applyDesign({});
+        designState.transition = it.id;
+        designStatus("מעבר ״" + it.name + "״ נבחר — הוא ינגן ב״עדכן / שדר״ ובמעבר בין פריסות.");
+        playDesignTransition(function () {}, function () { playDesignEntrance(); }, it.id);
+      } },
+    { cat: "slides", title: "שקופיות ופתיחים", items: function () { return D_SLIDES; },
+      kind: "slide", meta: function (it) { return D_GENRES[it.genre] + " · פתיח מלא מסך"; },
+      pick: function (it) {
+        applyDesign({ palette: it.palette, genre: it.genre, slide: it.id, slideObj: it },
+          { status: "שקופית ״" + it.name + "״ — מעכשיו היא גם פתיח התוכנית בלחיצת ״פתיח התוכנית״." });
+        playDesignSlide(it, function () { playDesignEntrance(); });
+      } },
+    { cat: "effects", title: "אפקטים לשידור", items: function () { return D_EFFECTS; },
+      kind: "effect", meta: function (it) { return D_GENRES[it.genre] + " · אפקט מיידי"; },
+      pick: function (it) {
+        if (!designState.on) applyDesign({});
+        designStatus("אפקט ״" + it.name + "״ הופעל על המסך.");
+        playDesignEffect(it.id);
+      } }
+  ];
+  function renderLibraries() {
+    var wrap = $("lib-sections");
+    wrap.innerHTML = "";
+    D_LIB_SECTIONS.forEach(function (sec) {
+      var section = document.createElement("section");
+      section.className = "lib-section";
+      section.dataset.cat = sec.cat;
+      var h = document.createElement("h4");
+      h.appendChild(document.createTextNode(sec.title + " "));
+      var n = document.createElement("span");
+      n.className = "n";
+      n.textContent = sec.items().length;
+      h.appendChild(n);
+      section.appendChild(h);
+      var grid = document.createElement("div");
+      grid.className = "lib-grid";
+      sec.items().forEach(function (it) {
+        grid.appendChild(dMakeCard(it, sec.kind, sec.meta(it), sec.pick));
+      });
+      section.appendChild(grid);
+      wrap.appendChild(section);
+    });
+    var counts = $("lib-counts");
+    counts.innerHTML = "";
+    [["ערכות ז׳אנר", D_GENRE_KITS.length], ["באנרים", D_BANNERS_LIB.length],
+     ["כניסות", D_ENTRANCES.length], ["יציאות", D_EXITS.length],
+     ["מעברים", D_TRANSITIONS.length], ["שקופיות", D_SLIDES.length],
+     ["אפקטים", D_EFFECTS.length], ["פלטות", D_PALETTES.length],
+     ["צורות", D_SHAPES.length], ["גופנים", D_FONTS.length]
+    ].forEach(function (pair) {
+      var s = document.createElement("span");
+      s.className = "cnt";
+      s.innerHTML = pair[0] + " <b>" + pair[1] + "</b>";
+      counts.appendChild(s);
+    });
+    var combos = D_PALETTES.length * D_GRADIENTS.length * D_SHAPES.length * D_FONTS.length *
+      BACKDROPS.length * D_ENTRANCES.length * D_TRANSITIONS.length;
+    $("combo-count").textContent = "מעל " + combos.toLocaleString("he-IL") +
+      " שילובי עיצוב אפשריים — ובצבעים חופשיים, באמת בלי סוף.";
+  }
+  var libFilter = { cat: "all", genre: "all", q: "" };
+  function applyLibFilter() {
+    Array.prototype.forEach.call(document.querySelectorAll(".lib-section"), function (sec) {
+      var visible = 0;
+      Array.prototype.forEach.call(sec.querySelectorAll(".lib-card"), function (card) {
+        var show = (libFilter.cat === "all" || sec.dataset.cat === libFilter.cat) &&
+          (libFilter.genre === "all" || card.dataset.genre === libFilter.genre) &&
+          (!libFilter.q || card.dataset.search.indexOf(libFilter.q) !== -1);
+        card.hidden = !show;
+        if (show) visible++;
+      });
+      sec.hidden = visible === 0;
+    });
+    Array.prototype.forEach.call($("genre-grid").children, function (card) {
+      var show = (libFilter.cat === "all" || libFilter.cat === "genres") &&
+        (libFilter.genre === "all" || card.dataset.genre === libFilter.genre) &&
+        (!libFilter.q || card.dataset.search.indexOf(libFilter.q) !== -1);
+      card.hidden = !show;
+    });
+  }
+  function buildLibFilters() {
+    var cats = [{ id: "all", name: "הכול" }, { id: "genres", name: "ערכות ז׳אנר" },
+      { id: "banners", name: "באנרים" }, { id: "entrances", name: "כניסות" },
+      { id: "exits", name: "יציאות" }, { id: "transitions", name: "מעברים" },
+      { id: "slides", name: "שקופיות" }, { id: "effects", name: "אפקטים" }];
+    buildChips("lib-cat-chips", cats, function (x) { return x.id === libFilter.cat; },
+      function (x) { libFilter.cat = x.id; refreshChips("lib-cat-chips", x.id); applyLibFilter(); });
+    var genres = [{ id: "all", name: "כל הז׳אנרים" }].concat(
+      Object.keys(D_GENRES).map(function (g) { return { id: g, name: D_GENRES[g] }; }));
+    buildChips("lib-genre-chips", genres, function (x) { return x.id === libFilter.genre; },
+      function (x) { libFilter.genre = x.id; refreshChips("lib-genre-chips", x.id); applyLibFilter(); });
+    $("lib-search").addEventListener("input", function () {
+      libFilter.q = this.value.trim().toLowerCase();
+      applyLibFilter();
+    });
+  }
+
+  /* ---------- generator wiring ---------- */
+  function buildGenerator() {
+    buildChips("d-palette-chips", D_PALETTES,
+      function (p) { return p.id === designState.palette; },
+      function (p) {
+        applyDesign({ palette: p.id, genre: p.genre },
+          { status: "פלטת ״" + p.name + "״ הופעלה." });
+        playDesignEntrance();
+      },
+      function (b, p) {
+        var sw = document.createElement("span");
+        sw.className = "sw";
+        sw.style.background = "linear-gradient(120deg," + p.c1 + " 45%," + p.c2 + " 45% 72%," + p.c3 + " 72%)";
+        b.appendChild(sw);
+      });
+    buildChips("d-gradient-chips", D_GRADIENTS,
+      function (x) { return x.id === designState.gradient; },
+      function (x) { applyDesign({ gradient: x.id }); playDesignEntrance(); });
+    buildChips("d-shape-chips", D_SHAPES,
+      function (x) { return x.id === designState.shape; },
+      function (x) { applyDesign({ shape: x.id }); playDesignEntrance(); });
+    buildChips("d-font-chips", D_FONTS,
+      function (x) { return x.id === designState.font; },
+      function (x) { applyDesign({ font: x.id }); playDesignEntrance(); },
+      function (b, f) { b.style.fontFamily = f.css; });
+    buildChips("d-backdrop-chips", BACKDROPS,
+      function (x) { return x.id === designState.backdrop; },
+      function (x) { applyDesign({ backdrop: x.id }); });
+    ["c1", "c2", "c3"].forEach(function (k) {
+      $("d-" + k).addEventListener("input", function () {
+        var partial = { palette: null };
+        partial[k] = this.value;
+        applyDesign(partial, { skipSync: true });
+        refreshChips("d-palette-chips", "__none__");
+      });
+    });
+    [["d-radius", "radius"], ["d-glow", "glow"], ["d-skew", "skew"], ["d-ls", "ls"],
+     ["d-speed", "speed"], ["d-ltscale", "ltScale"]].forEach(function (pair) {
+      $(pair[0]).addEventListener("input", function () {
+        var partial = {};
+        partial[pair[1]] = Number(this.value);
+        applyDesign(partial, { skipSync: true });
+      });
+    });
+    $("btn-design-replay").addEventListener("click", function () {
+      if (!designState.on) applyDesign({});
+      playDesignEntrance();
+    });
+    $("btn-engine-off").addEventListener("click", designOff);
+    var openBtn = $("btn-open-engine");
+    if (openBtn) openBtn.addEventListener("click", function () { switchTab("studiofx"); });
+  }
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100;
+    var k = function (n) { return (n + h / 30) % 12; };
+    var a = s * Math.min(l, 1 - l);
+    var f = function (n) {
+      var v = l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+      return Math.round(255 * v).toString(16).padStart(2, "0");
+    };
+    return "#" + f(0) + f(8) + f(4);
+  }
+  function dRandomOf(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function surpriseDesign() {
+    var pal = dRandomOf(D_PALETTES);
+    var ent = dRandomOf(D_ENTRANCES);
+    var tr = dRandomOf(D_TRANSITIONS);
+    var slide = dRandomOf(D_SLIDES);
+    var fx = dRandomOf(D_EFFECTS);
+    applyDesign({
+      palette: pal.id, genre: pal.genre,
+      gradient: dRandomOf(D_GRADIENTS).id,
+      shape: dRandomOf(D_SHAPES).id,
+      font: dRandomOf(D_FONTS).id,
+      backdrop: dRandomOf(BACKDROPS).id,
+      radius: Math.floor(Math.random() * 26),
+      glow: 4 + Math.floor(Math.random() * 32),
+      skew: Math.floor(Math.random() * 21) - 10,
+      ls: Math.floor(Math.random() * 7),
+      speed: 75 + Math.floor(Math.random() * 80),
+      entrance: ent.id, transition: tr.id, slide: slide.id, slideObj: slide
+    }, { status: "הפתעה: פלטת ״" + pal.name + "״, צורת " + dShapeName(designState.shape) +
+      ", גופן " + dFont(designState.font).name + ", כניסת ״" + ent.name +
+      "״ ומעבר ״" + tr.name + "״. לא אהבת? לחץ שוב." });
+    clearTemplateMark();
+    playDesignEntrance(ent.id);
+    setTimeout(function () { playDesignEffect(fx.id); }, dDur(520));
+  }
+  function renderSavedDesigns() {
+    var box = $("saved-designs");
+    box.innerHTML = "";
+    $("saved-designs-empty").hidden = savedDesigns.length > 0;
+    savedDesigns.forEach(function (saved, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      var sw = document.createElement("span");
+      sw.className = "sw";
+      sw.style.background = "linear-gradient(120deg," + saved.design.c1 + " 50%," + saved.design.c2 + " 50%)";
+      b.appendChild(sw);
+      b.appendChild(document.createTextNode(saved.name));
+      var del = document.createElement("span");
+      del.className = "del";
+      del.textContent = "×";
+      del.title = "מחק עיצוב";
+      del.addEventListener("click", function (e) {
+        e.stopPropagation();
+        savedDesigns.splice(idx, 1);
+        renderSavedDesigns();
+        designStatus("העיצוב ״" + saved.name + "״ נמחק מהרשימה.");
+      });
+      b.appendChild(del);
+      b.addEventListener("click", function () {
+        designApplyProgram(saved.design);
+        playDesignEntrance();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      box.appendChild(b);
+    });
+  }
+  function wireDesignActions() {
+    $("btn-surprise").addEventListener("click", surpriseDesign);
+    $("btn-shuffle-colors").addEventListener("click", function () {
+      if (Math.random() < 0.55) {
+        var pal = dRandomOf(D_PALETTES);
+        applyDesign({ palette: pal.id, genre: pal.genre },
+          { status: "צבעים חדשים: ״" + pal.name + "״." });
+      } else {
+        var h = Math.floor(Math.random() * 360);
+        applyDesign({ palette: null,
+          c1: hslToHex(h, 82, 46), c2: hslToHex((h + 45) % 360, 95, 62),
+          c3: hslToHex((h + 165) % 360, 78, 55) },
+          { status: "פלטה חדשה לגמרי נולדה עכשיו — כזאת שאין באף ספרייה." });
+      }
+      playDesignEntrance();
+    });
+    $("btn-shuffle-shape").addEventListener("click", function () {
+      applyDesign({ shape: dRandomOf(D_SHAPES).id, font: dRandomOf(D_FONTS).id,
+        gradient: dRandomOf(D_GRADIENTS).id, backdrop: dRandomOf(BACKDROPS).id },
+        { status: "צורה, גופן, גרדיאנט ורקע חדשים — הצבעים נשארו." });
+      playDesignEntrance();
+    });
+    $("btn-save-design").addEventListener("click", function () {
+      if (!designState.on) applyDesign({});
+      var name = (designState.palette ? dPalette(designState.palette).name : "צבעים חופשיים") + " · " + dShapeName(designState.shape) +
+        " · " + dFont(designState.font).name;
+      savedDesigns.push({ name: name, design: designSnapshot() });
+      renderSavedDesigns();
+      designStatus("העיצוב נשמר ברשימה שלך ויישמר גם בקובץ ההגדרות.");
+    });
+    $("btn-design-program").addEventListener("click", function () {
+      var name = $("d-prog-name").value.trim();
+      if (!name) {
+        designStatus("תן לתוכנית שם קודם — למשל ״הלילה עם שי-לי״.");
+        $("d-prog-name").focus();
+        return;
+      }
+      if (!designState.on) applyDesign({});
+      var styleMap = { news: "news", sport: "sport", morning: "morning", night: "night",
+        glam: "glam", cinema: "glam", music: "entertainment", ent: "entertainment",
+        reality: "night", kids: "morning", food: "morning", tech: "news", money: "news",
+        nature: "morning" };
+      var tpl = createCustomProgram({
+        name: name,
+        slogan: $("d-prog-slogan").value.trim(),
+        banner: designState.bannerText || "",
+        logo: null,
+        c1: designState.c1, c2: designState.c2,
+        styleKey: styleMap[designState.genre] || "entertainment",
+        design: designSnapshot()
+      }, true);
+      designStatus("התוכנית ״" + tpl.name + "״ נוצרה בעיצוב הזה ונוספה לרשימת התוכניות. " +
+        "אפשר ליצור עוד בלי הגבלה — כל אחת עם עיצוב משלה.");
+      $("d-prog-name").value = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    $("d-slide").addEventListener("click", function () {
+      this.classList.remove("on");
+      if (dSlideTimer) clearTimeout(dSlideTimer);
+      playDesignEntrance();
+    });
+    /* existing pickers hand control back cleanly */
+    $("anim-chips").addEventListener("click", function () { designState.entrance = null; });
+    $("transition-chips").addEventListener("click", function () { designState.transition = null; });
+    $("theme-chips").addEventListener("click", function () {
+      if (designState.on) designOff();
+    });
+    $("backdrop-chips").addEventListener("click", function () {
+      designState.backdrop = state.backdrop;
+      refreshChips("d-backdrop-chips", state.backdrop);
+    });
+  }
+
+  /* ---------- wrap existing players (design choices win when picked) ---------- */
+  var _replayEntrance0 = replayEntrance;
+  replayEntrance = function () {
+    if (designState.entrance) playDesignEntrance();
+    else _replayEntrance0();
+  };
+  var _playTransition0 = playTransition;
+  playTransition = function (midCb, doneCb) {
+    if (designState.transition) playDesignTransition(midCb, doneCb);
+    else _playTransition0(midCb, doneCb);
+  };
+  var _playCurrentIntro0 = playCurrentIntro;
+  playCurrentIntro = function () {
+    if (designState.slideObj) {
+      playDesignSlide(designState.slideObj, function () { replayEntrance(); });
+    } else _playCurrentIntro0();
+  };
+
+  renderGenreKits();
+  renderLibraries();
+  buildLibFilters();
+  buildGenerator();
+  wireDesignActions();
+  renderSavedDesigns();
+
   /* ---------------- v8: organized panel (topic groups, search, collapse) ---------------- */
   var TAB_GROUPS = {
     broadcast: ["programs", "bigbrother", "football"],
     content: ["content", "media"],
-    design: ["design"],
+    design: ["design", "studiofx"],
     cameras: ["cameras"],
     effects: ["effects"],
     production: ["production", "channel", "tools"]
@@ -13595,7 +15535,9 @@
       }
     });
     groups.forEach(function (grp, i) {
-      var open = groups.length <= 2 || i === 0;
+      var gTitle = grp.querySelector(".grp-head span").textContent;
+      var open = groups.length <= 2 || i === 0 ||
+        gTitle.indexOf("ספריות ענק") !== -1 || gTitle.indexOf("מחולל סגנונות") !== -1;
       grp.classList.toggle("open", open);
       grp.querySelector(".grp-head").setAttribute("aria-expanded", open ? "true" : "false");
     });
@@ -13672,7 +15614,7 @@
       Array.prototype.forEach.call(tabBtns, function (b) {
         b.setAttribute("aria-selected", b === btn ? "true" : "false");
       });
-      ["programs", "content", "media", "cameras", "design", "effects", "bigbrother", "channel", "tools", "football", "production"].forEach(function (name) {
+      ["programs", "content", "media", "cameras", "design", "studiofx", "effects", "bigbrother", "channel", "tools", "football", "production"].forEach(function (name) {
         $("tab-" + name).classList.toggle("on", name === btn.dataset.tab);
       });
     });
