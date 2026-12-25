@@ -458,8 +458,10 @@ body.no-nav{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom
    כניסה בלחיצה עם Google (Firebase Auth GoogleAuthProvider, בלי סיסמה,
    בלי SMS ובלי קישור למייל): בוחרים לקוח/בעל עסק, אפשר למלא מספר טלפון
    ליצירת קשר (ללקוח הוא חובה בעת קביעת התור), ולוחצים "המשך עם Google".
-   במחשב signInWithPopup, ובנייד signInWithRedirect (וגם כגיבוי אם החלון
-   הקופץ נחסם). לקוח רואה רק את התורים שלו (לפי uid/אימייל של חשבון
+   בכל המכשירים, כולל נייד, signInWithPopup; signInWithRedirect רק אם
+   החלון הקופץ נחסם ממש — כי redirect בין github.io ל-firebaseapp.com
+   נשבר כשהדפדפן חוסם אחסון צד-שלישי (המשתמש מאשר וחוזר למסך הכניסה).
+   לקוח רואה רק את התורים שלו (לפי uid/אימייל של חשבון
    ה-Google), ובעל עסק רואה רק את העסקים שלו (לפי ownerUid).
    ב-Firebase Console חייבים להפעיל: Authentication > Sign-in method >
    Google, ולהוסיף את דומיין האתר ל-Authorized domains. בלי זה הכניסה תיכשל.
@@ -562,6 +564,7 @@ var DB = {businesses:[],bookings:[],reviews:[],waitlist:[],slots:[]};
 var meta = {role:null,mineBookings:[],mineWaitlist:[],mineBusinesses:[],mineReviews:[],reminded:[],
             contactEmail:'',contactPhone:'',
             pendingEmail:'',pendingPhone:'',pendingRole:null,pendingAfter:null,pendingBizSlug:'',
+            pendingVia:'',pendingAt:0,
             pending:{businesses:{},appointments:{},waitlist:{},reviews:{},slots:{}},pendingDeletes:[]};
 var sync = {mode:'connecting', fs:null, gotFirst:{}};
 var COLLS = ['businesses','appointments','waitlist','reviews','slots'];
@@ -607,6 +610,7 @@ function loadLocal(){
   meta.pendingEmail=meta.pendingEmail||''; meta.pendingPhone=meta.pendingPhone||'';
   meta.pendingRole=meta.pendingRole||null; meta.pendingAfter=meta.pendingAfter||null;
   meta.pendingBizSlug=meta.pendingBizSlug||'';
+  meta.pendingVia=meta.pendingVia||''; meta.pendingAt=meta.pendingAt||0;
   COLLS.forEach(function(c){ meta.pending[c]=meta.pending[c]||{}; });
   applyMine();
 }
@@ -904,9 +908,11 @@ function bizRating(b){
   var sum=revs.reduce(function(a,r){return a+r.stars;},0);
   return {avg:Math.round(sum/revs.length*10)/10,count:revs.length};
 }
+/* הקישור האישי של העסק תמיד לכתובת הציבורית של צ׳יק, כדי שיעבוד אצל
+   הלקוחות מכל מכשיר (ולא כתובת פנימית של סביבת התצוגה) */
+var PUBLIC_BASE='https://shaylikodi.github.io/our-app/chik/';
 function personalLink(b){
-  var base=location.origin&&location.origin!=='null'?location.origin+location.pathname:location.pathname;
-  return base+'#biz='+b.slug;
+  return PUBLIC_BASE+'#biz='+b.slug;
 }
 function logoHTML(b,size){
   if(b.logo) return '<span class="biz-logo '+size+'"><img src="'+esc(b.logo)+'" alt="הלוגו של '+esc(b.name)+'"></span>';
@@ -2115,8 +2121,14 @@ function renderLogin(){
 function authErrorHebrew(err){
   var code=(err&&err.code)||'';
   var msg;
-  if(code==='auth/popup-closed-by-user') msg='חלון הכניסה של Google נסגר לפני שהושלמה הכניסה. לחצו שוב על "המשך עם Google".';
-  else if(code==='auth/popup-blocked') msg='הדפדפן חסם את חלון הכניסה של Google. אפשרו חלונות קופצים לאתר הזה ונסו שוב.';
+  if(code==='auth/popup-closed-by-user'||code==='auth/redirect-cancelled-by-user')
+    msg='חלון הכניסה של Google נסגר לפני שהושלמה הכניסה. לחצו שוב על "המשך עם Google" ובחרו חשבון עד הסוף.';
+  else if(code==='auth/cancelled-popup-request')
+    msg='הכניסה הופרעה באמצע. לחצו שוב על "המשך עם Google" פעם אחת והמתינו לחלון של Google.';
+  else if(code==='auth/popup-blocked')
+    msg='הדפדפן חסם את חלון הכניסה של Google וגם המעבר החלופי לא הושלם. אפשרו חלונות קופצים לאתר הזה ונסו שוב.';
+  else if(code==='auth/invalid-api-key'||code==='auth/api-key-not-valid'||code==='auth/app-not-authorized')
+    msg='מפתח החיבור של האתר ל-Firebase לא תקין או לא מורשה לדומיין הזה. פנו למנהל האפליקציה.';
   else if(code==='auth/operation-not-allowed')
     msg='כניסה עם Google עדיין לא הופעלה עבור האתר הזה (צריך להפעיל Google ב־Firebase Authentication). פנו למנהל האפליקציה.';
   else if(code==='auth/unauthorized-domain')
@@ -2132,9 +2144,40 @@ function authErrorHebrew(err){
   return msg+(code?' (סיבה: '+code+')':'');
 }
 
-/* כניסה בלחיצה עם Google: במחשב חלון קופץ (signInWithPopup), בנייד
-   מעבר ל-Google וחזרה (signInWithRedirect) — וגם כגיבוי אם החלון נחסם.
-   לפני הכניסה שומרים תפקיד/יעד/טלפון, כדי שהחזרה מה-redirect תכניס
+/* משתמש שהתחבר (מ-popup, מ-redirect או מ-onAuthStateChanged) נכנס מיד
+   למצב האפליקציה — לא מחכים לאירוע נוסף, כדי שלא יישאר על מסך הכניסה. */
+function applySignedInUser(user){
+  if(!user) return null;
+  authState.resolved=true; authState.status='ready'; authState.signingIn=false;
+  authState.user={uid:user.uid,email:user.email||'',displayName:user.displayName||'',
+    phoneNumber:user.phoneNumber||profilePhoneFor(user.email)};
+  if(meta.pendingPhone) saveContactProfile(authState.user.email,meta.pendingPhone);
+  else if(authState.user.email&&meta.contactEmail!==authState.user.email){
+    meta.contactEmail=authState.user.email; meta.contactPhone=authState.user.phoneNumber||'';
+  }
+  meta.pendingEmail=''; meta.pendingPhone=''; meta.pendingRole=null; meta.pendingAfter=null;
+  meta.pendingVia=''; meta.pendingAt=0;
+  persistLocal();
+  renderAuthArea();
+  ui.draft.phone=phoneLocal(authState.user.phoneNumber);
+  if(!ui.draft.name&&authState.user.displayName) ui.draft.name=authState.user.displayName;
+  if(!ui.wlDraft.name&&authState.user.displayName) ui.wlDraft.name=authState.user.displayName;
+  startPrivateSync(); maybeClaim();
+  return authState.user;
+}
+function enterAppAfterLogin(){
+  if(!authState.user) return;
+  if(authState.justVerified) toast('נכנסתם כ'+roleLabel()+' ✓');
+  authState.justVerified=false;
+  if(ui.afterLogin) afterLoginNavigate();
+  else entryRoute();
+}
+
+/* כניסה בלחיצה עם Google: signInWithPopup בכל המכשירים, כולל נייד.
+   signInWithRedirect רק אם החלון הקופץ נחסם ממש (auth/popup-blocked),
+   כי redirect מ-github.io ל-firebaseapp.com נשבר כשהדפדפן חוסם אחסון
+   צד-שלישי — המשתמש מאשר ב-Google וחוזר למסך הכניסה בלי להיכנס.
+   לפני הכניסה שומרים תפקיד/יעד/טלפון, כדי שגם חזרה מ-redirect תכניס
    אוטומטית לתפקיד שנבחר ותחזיר לאותו מקום. */
 function signInGoogle(){
   if(authState.status==='unavailable'){ ui.loginError='כניסה עם Google לא פעילה כרגע בגרסה הזו של צ׳יק.'; renderLogin(); return; }
@@ -2150,6 +2193,7 @@ function signInGoogle(){
   meta.pendingRole=ui.role; meta.pendingAfter=ui.afterLogin;
   var b=(ui.afterLogin==='biz'&&ui.bizId)?bizById(ui.bizId):null;
   meta.pendingBizSlug=b?b.slug:''; ui.pendingBizSlug=meta.pendingBizSlug;
+  meta.pendingVia='popup'; meta.pendingAt=Date.now();
   meta.role=ui.role; ui.loginError=''; persistLocal();
   authState.signingIn=true; authState.justVerified=true;
   var btn=document.getElementById('googleBtn');
@@ -2158,23 +2202,25 @@ function signInGoogle(){
   provider.setCustomParameters({prompt:'select_account'});
   function fail(err){
     authState.signingIn=false; authState.justVerified=false;
-    meta.pendingRole=null; meta.pendingAfter=null; meta.pendingBizSlug=''; persistLocal();
+    meta.pendingRole=null; meta.pendingAfter=null; meta.pendingBizSlug='';
+    meta.pendingVia=''; meta.pendingAt=0; persistLocal();
     ui.loginError=authErrorHebrew(err);
     renderLogin();
   }
   function redirect(){
+    /* גיבוי אחרון בלבד: החלון הקופץ נחסם ממש */
+    meta.pendingVia='redirect'; meta.pendingAt=Date.now(); persistLocal();
     firebase.auth().signInWithRedirect(provider).catch(fail);
   }
-  var isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
-  if(isMobile){ redirect(); return; }
-  firebase.auth().signInWithPopup(provider).then(function(){
-    authState.signingIn=false;
-    /* בדרך כלל onAuthStateChanged מעביר למסך המתאים לפי התפקיד שנבחר */
-    if(authState.user&&(ui.view==='login'||ui.view==='loading')) afterLoginNavigate();
+  firebase.auth().signInWithPopup(provider).then(function(result){
+    /* נכנסים מיד עם המשתמש מהתוצאה, בלי לחכות ל-onAuthStateChanged */
+    if(result&&result.user) applySignedInUser(result.user);
+    else authState.signingIn=false;
+    if(authState.user) enterAppAfterLogin();
+    else if(ui.view==='login'||ui.view==='loading') renderLogin();
   }).catch(function(err){
     var code=(err&&err.code)||'';
-    if(code==='auth/popup-blocked'||code==='auth/cancelled-popup-request'||
-       code==='auth/operation-not-supported-in-this-environment'){ redirect(); return; }
+    if(code==='auth/popup-blocked'){ redirect(); return; }
     fail(err);
   });
 }
@@ -2188,6 +2234,7 @@ function signOutUser(){
     clearPrivateData();
     meta.contactEmail=''; meta.contactPhone='';
     meta.pendingEmail=''; meta.pendingPhone=''; meta.pendingRole=null; meta.pendingAfter=null; meta.pendingBizSlug='';
+    meta.pendingVia=''; meta.pendingAt=0;
     ui.loginPhoneRaw=''; ui.pendingBizSlug=''; persistLocal();
     ui.afterLogin=null; ui.loginError=''; ui.guest=false;
     ui.direct=false; document.body.classList.remove('direct'); removeSticky();
@@ -2249,8 +2296,9 @@ function initAuth(){
   try{
     if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     try{ firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}); }catch(e){}
-    /* חזרה מ-redirect של Google? משחזרים תפקיד/יעד/טלפון שנשמרו לפני המעבר */
-    if(meta.pendingRole){
+    /* חזרה מ-redirect של Google? משחזרים תפקיד/יעד/טלפון שנשמרו לפני המעבר
+       (pendingVia ריק = ניסיון ישן מהגרסה ששלחה נייד ל-redirect) */
+    if(meta.pendingRole&&meta.pendingVia!=='popup'){
       authState.completingRedirect=true; authState.justVerified=true;
       ui.role=meta.pendingRole; meta.role=meta.pendingRole;
       ui.afterLogin=meta.pendingAfter||ui.afterLogin;
@@ -2262,53 +2310,49 @@ function initAuth(){
       var first=!authState.resolved;
       var wasEntry=ui.view==='login'||ui.view==='loading';
       authState.resolved=true; authState.status='ready';
-      authState.user=user?{uid:user.uid,email:user.email||'',displayName:user.displayName||'',
-        phoneNumber:user.phoneNumber||profilePhoneFor(user.email)}:null;
-      if(authState.user){
-        if(meta.pendingPhone) saveContactProfile(authState.user.email,meta.pendingPhone);
-        else if(authState.user.email&&meta.contactEmail!==authState.user.email){
-          meta.contactEmail=authState.user.email; meta.contactPhone=authState.user.phoneNumber||'';
-        }
-        meta.pendingEmail=''; meta.pendingPhone=''; meta.pendingRole=null; meta.pendingAfter=null;
-        persistLocal();
-      }
-      renderAuthArea();
-      if(authState.user){
-        ui.draft.phone=phoneLocal(authState.user.phoneNumber);
-        if(!ui.draft.name&&authState.user.displayName) ui.draft.name=authState.user.displayName;
-        if(!ui.wlDraft.name&&authState.user.displayName) ui.wlDraft.name=authState.user.displayName;
-        startPrivateSync(); maybeClaim();
-        if(wasEntry){
-          if(authState.justVerified) toast('נכנסתם כ'+roleLabel()+' ✓');
-          authState.justVerified=false;
-          if(ui.afterLogin) afterLoginNavigate();
-          else entryRoute();
-        }else refreshAfterSync();
-      }else if(authState.completingRedirect){
-        /* באמצע חזרה מ-Google — לא מחזירים למסך הכניסה הרגיל */
-        if(ui.view==='loading') renderLogin();
-      }else{
-        clearPrivateData();
-        if(first) entryRoute();
-        else if(ui.view==='my'||ui.view==='owner'||ui.view==='register'||ui.view==='login'||ui.view==='loading') renderLogin();
+      if(user){
+        /* מחובר — עוברים מיד ממסך הכניסה לאפליקציה */
+        applySignedInUser(user);
+        if(wasEntry) enterAppAfterLogin();
         else refreshAfterSync();
+      }else{
+        authState.user=null; renderAuthArea();
+        if(authState.completingRedirect){
+          /* באמצע חזרה מ-Google — מחכים ל-getRedirectResult, לא חוזרים למסך כניסה רגיל */
+          if(ui.view==='loading') renderLogin();
+        }else{
+          clearPrivateData();
+          if(first) entryRoute();
+          else if(ui.view==='my'||ui.view==='owner'||ui.view==='register'||ui.view==='login'||ui.view==='loading') renderLogin();
+          else refreshAfterSync();
+        }
       }
       renderNav();
     });
     firebase.auth().getRedirectResult().then(function(result){
       authState.completingRedirect=false;
       if(result&&result.user){
+        /* חזרנו מ-Google עם משתמש — נכנסים מיד, גם אם onAuthStateChanged טרם הגיע */
         authState.justVerified=true;
-        if(authState.user&&(ui.view==='login'||ui.view==='loading')) afterLoginNavigate();
-      }else if(!authState.user&&meta.pendingRole){
-        /* לא הייתה חזרה מ-redirect — מנקים מצב ממתין ישן */
-        meta.pendingRole=null; meta.pendingAfter=null; meta.pendingBizSlug=''; persistLocal();
-        authState.justVerified=false;
-        if(ui.view==='loading') entryRoute();
+        applySignedInUser(result.user);
+        if(ui.view==='login'||ui.view==='loading') enterAppAfterLogin();
+      }else if(!authState.user&&meta.pendingRole&&meta.pendingVia!=='popup'){
+        /* יצאנו ל-Google וחזרנו בלי משתמש: הדפדפן חסם אחסון צד-שלישי
+           (github.io מול firebaseapp.com) והכניסה נבלעה בשקט. לא נשארים
+           תקועים — מסבירים בעברית ומכוונים לנסות שוב (עכשיו ב-popup). */
+        var recent=!meta.pendingAt||(Date.now()-meta.pendingAt<15*60*1000);
+        meta.pendingRole=null; meta.pendingAfter=null; meta.pendingBizSlug='';
+        meta.pendingVia=''; meta.pendingAt=0; persistLocal();
+        authState.justVerified=false; authState.signingIn=false;
+        if(recent) ui.loginError='אישרתם ב-Google אבל הדפדפן חסם את השלמת הכניסה (אחסון צד-שלישי חסום), '+
+          'אז חזרתם למסך הכניסה. לחצו שוב על "המשך עם Google" — הכניסה תיפתח כעת בחלון קופץ ותושלם. '+
+          '(סיבה: redirect-no-result)';
+        if(ui.view==='loading'||ui.view==='login') renderLogin();
       }
     }).catch(function(err){
       authState.completingRedirect=false; authState.signingIn=false; authState.justVerified=false;
-      meta.pendingRole=null; meta.pendingAfter=null; meta.pendingBizSlug=''; persistLocal();
+      meta.pendingRole=null; meta.pendingAfter=null; meta.pendingBizSlug='';
+      meta.pendingVia=''; meta.pendingAt=0; persistLocal();
       if(!authState.user){ ui.loginError=authErrorHebrew(err); renderLogin(); }
     });
     setTimeout(function(){
